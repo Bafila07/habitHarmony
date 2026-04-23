@@ -135,16 +135,6 @@
                                     </collectionViewCell>
                                 </cells>
                             </collectionView>
-                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ED2-YK-XH5">
-                                <rect key="frame" x="147" y="599" width="100" height="35"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="filled" title="Add Habit"/>
-                                <connections>
-                                    <action selector="addHabitTapped:" destination="Sp9-qU-G4m" eventType="touchUpInside" id="xbg-co-0ZX"/>
-                                    <segue destination="lqh-k2-YL0" kind="presentation" identifier="habit_description_to_add_habit" id="g3y-rg-Orz"/>
-                                </connections>
-                            </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="XgV-mq-LKZ"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>

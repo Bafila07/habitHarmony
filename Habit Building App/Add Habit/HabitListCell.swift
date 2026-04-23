@@ -16,6 +16,9 @@ class HabitListCell: UICollectionViewCell {
     @IBOutlet weak var traitLabel2: UILabel!
     @IBOutlet weak var traitLabel3: UILabel!
     @IBOutlet weak var mainCardView: UIView!
+    @IBOutlet weak var infoButton: UIButton!
+
+    var onInfoTapped: (() -> Void)?
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -26,6 +29,21 @@ class HabitListCell: UICollectionViewCell {
         mainCardView.layer.shadowOffset = CGSize(width: 0, height: 4)
         mainCardView.layer.shadowRadius = 8
         mainCardView.backgroundColor = .systemGray6
+
+        infoButton.layer.cornerRadius = 12
+        infoButton.clipsToBounds = true
+        infoButton.tintColor = .systemBlue
+        infoButton.backgroundColor = .white
+        infoButton.setImage(UIImage(systemName: "info.circle"), for: .normal)
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        onInfoTapped = nil
+    }
+
+    @IBAction func infoButtonTapped(_ sender: UIButton) {
+        onInfoTapped?()
     }
 
     func configureCell(with habit: HabitList) {
@@ -40,4 +58,3 @@ class HabitListCell: UICollectionViewCell {
         traitLabel3.text = traits.count > 2 ? traits[2].title : ""
     }
 }
-

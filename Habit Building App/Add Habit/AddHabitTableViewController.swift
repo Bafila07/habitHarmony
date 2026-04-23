@@ -20,6 +20,7 @@ final class AddHabitTableViewController: UITableViewController {
 
     var mode: HabitFormMode = .add
     var habitTemplate: HabitList?
+    var initialSelectedPeriod: Int?
 
     private var selectedPeriod: Int = 21
 
@@ -29,6 +30,11 @@ final class AddHabitTableViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+        if let initialSelectedPeriod, initialSelectedPeriod > 0 {
+            selectedPeriod = initialSelectedPeriod
+        }
+
         setupNavigationBar()
         setupUI()
         populateFromTemplateIfNeeded()

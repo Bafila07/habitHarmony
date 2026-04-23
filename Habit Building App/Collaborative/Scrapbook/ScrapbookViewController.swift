@@ -140,12 +140,29 @@ final class ScrapbookViewController: UIViewController {
             self?.closeCaptureFlow()
         }
 
+        detailsVC.onPickCamera = { [weak detailsVC] in
+            detailsVC?.requestCameraPermission()
+        }
+
+        detailsVC.onPickPhotos = { [weak detailsVC] in
+            detailsVC?.requestPhotoLibraryPermission()
+        }
+
+        detailsVC.onImagePicked = { [weak self] image in
+            self?.presentPreview(for: image)
+        }
+
         detailsVC.onDone = { [weak self] title, tag, description in
             guard let self else { return }
             self.momentTitle = title.nonEmpty ?? "Untitled Moment"
             self.momentTag = tag
             self.momentDescription = description
-            self.presentPhotoSourcePicker()
+
+            if let selectedImage = self.selectedImage {
+                self.presentPreview(for: selectedImage)
+            } else {
+                self.closeCaptureFlow()
+            }
         }
 
         let nav = UINavigationController(rootViewController: detailsVC)
@@ -169,92 +186,13 @@ final class ScrapbookViewController: UIViewController {
         }
     }
 
-    private func presentPhotoSourcePicker() {
+    private func showCameraUnavailableAlert() {
         let alert = UIAlertController(
-            title: "Add Photo",
-            message: "Choose camera or photos.",
-            preferredStyle: .actionSheet
-        )
-
-        alert.addAction(UIAlertAction(title: "Open Camera", style: .default) { [weak self] _ in
-            self?.requestCameraPermission()
-        })
-        alert.addAction(UIAlertAction(title: "Open Photos", style: .default) { [weak self] _ in
-            self?.requestPhotoLibraryPermission()
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
-            self?.closeCaptureFlow()
-        })
-
-        present(alert, animated: true)
-    }
-
-    private func requestCameraPermission() {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            openCamera()
-        case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                DispatchQueue.main.async {
-                    granted ? self?.openCamera() : self?.showPermissionDeniedAlert(for: "Camera")
-                }
-            }
-        default:
-            showPermissionDeniedAlert(for: "Camera")
-        }
-    }
-
-    private func requestPhotoLibraryPermission() {
-        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        switch status {
-        case .authorized, .limited:
-            openPhotoLibrary()
-        case .notDetermined:
-            PHPhotoLibrary.requestAuthorization(for: .readWrite) { [weak self] status in
-                DispatchQueue.main.async {
-                    if status == .authorized || status == .limited {
-                        self?.openPhotoLibrary()
-                    } else {
-                        self?.showPermissionDeniedAlert(for: "Photo Library")
-                    }
-                }
-            }
-        default:
-            showPermissionDeniedAlert(for: "Photo Library")
-        }
-    }
-
-    private func openCamera() {
-        guard UIImagePickerController.isSourceTypeAvailable(.camera) else { return }
-
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.delegate = self
-        present(picker, animated: true)
-    }
-
-    private func openPhotoLibrary() {
-        var configuration = PHPickerConfiguration(photoLibrary: .shared())
-        configuration.selectionLimit = 1
-        configuration.filter = .images
-
-        let picker = PHPickerViewController(configuration: configuration)
-        picker.delegate = self
-        present(picker, animated: true)
-    }
-
-    private func showPermissionDeniedAlert(for source: String) {
-        let alert = UIAlertController(
-            title: "\(source) Access Denied",
-            message: "Please enable \(source) access in Settings to continue.",
+            title: "Camera Unavailable",
+            message: "This device or simulator does not support the camera.",
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Open Settings", style: .default) { _ in
-            UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
-            self?.closeCaptureFlow()
-        })
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }
 
@@ -262,18 +200,23 @@ final class ScrapbookViewController: UIViewController {
         selectedImage = image
         navigationController?.setNavigationBarHidden(false, animated: true)
 
-        let previewVC = MemoryPreviewViewController(
-            image: image,
-            titleText: momentTitle,
-            tagText: momentTag,
-            descriptionText: momentDescription,
-            date: Date(),
-            shareAction: { [weak self] preview in
-                self?.presentSaveOptions(from: preview)
-            }
-        )
+        let showPreview = { [weak self] in
+            guard let self else { return }
+            let previewVC = MemoryPreviewViewController(
+                image: image,
+                titleText: momentTitle,
+                tagText: momentTag,
+                descriptionText: momentDescription,
+                date: Date(),
+                shareAction: { [weak self] preview in
+                    self?.presentSaveOptions(from: preview)
+                }
+            )
 
-        navigationController?.pushViewController(previewVC, animated: true)
+            self.navigationController?.pushViewController(previewVC, animated: true)
+        }
+
+        showPreview()
     }
 
     private func presentSaveOptions(from preview: UIViewController) {
@@ -336,45 +279,13 @@ final class ScrapbookViewController: UIViewController {
     }
 }
 
-extension ScrapbookViewController: PHPickerViewControllerDelegate {
-    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-        guard let provider = results.first?.itemProvider else {
-            dismiss(animated: true) { [weak self] in
-                self?.closeCaptureFlow()
-            }
-            return
-        }
-
-        dismiss(animated: true)
-
-        provider.loadObject(ofClass: UIImage.self) { [weak self] image, _ in
-            DispatchQueue.main.async {
-                guard let image = image as? UIImage else { return }
-                self?.presentPreview(for: image)
-            }
-        }
-    }
-}
-
-extension ScrapbookViewController: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-        dismiss(animated: true)
-
-        guard let image = info[.originalImage] as? UIImage else { return }
-        presentPreview(for: image)
-    }
-
-    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-        dismiss(animated: true) { [weak self] in
-            self?.closeCaptureFlow()
-        }
-    }
-}
-
 final class CaptureMomentDetailsViewController: UIViewController {
 
     var onDone: ((String, String, String) -> Void)?
     var onCancel: (() -> Void)?
+    var onPickCamera: (() -> Void)?
+    var onPickPhotos: (() -> Void)?
+    var onImagePicked: ((UIImage) -> Void)?
 
     private let initialTitle: String
     private let initialTag: String
@@ -409,6 +320,8 @@ final class CaptureMomentDetailsViewController: UIViewController {
         return label
     }()
 
+    private let mediaToolbar = CaptureMediaToolbarView()
+
     init(initialTitle: String, initialTag: String, initialDescription: String) {
         self.initialTitle = initialTitle
         self.initialTag = initialTag
@@ -439,6 +352,13 @@ final class CaptureMomentDetailsViewController: UIViewController {
         navigationItem.leftBarButtonItem?.tintColor = .black
         navigationItem.rightBarButtonItem?.tintColor = .systemBlue
         setupUI()
+        mediaToolbar.onCameraTapped = { [weak self] in
+            self?.handleCameraTapped()
+        }
+        mediaToolbar.onPhotosTapped = { [weak self] in
+            self?.handlePhotosTapped()
+        }
+        setupMediaToolbar()
         configure()
     }
 
@@ -479,11 +399,115 @@ final class CaptureMomentDetailsViewController: UIViewController {
         ])
     }
 
+    private func setupMediaToolbar() {
+        view.addSubview(mediaToolbar)
+
+        NSLayoutConstraint.activate([
+            mediaToolbar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            mediaToolbar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            mediaToolbar.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -12)
+        ])
+    }
+
     private func configure() {
         titleField.text = initialTitle
         tagField.text = initialTag
         descriptionView.text = initialDescription
         descriptionPlaceholderLabel.isHidden = !initialDescription.isEmpty
+    }
+
+    private func handleCameraTapped() {
+        view.endEditing(true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            self?.onPickCamera?()
+        }
+    }
+
+    private func handlePhotosTapped() {
+        view.endEditing(true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            self?.onPickPhotos?()
+        }
+    }
+
+    func requestCameraPermission() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            openCamera()
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                DispatchQueue.main.async {
+                    granted ? self?.openCamera() : self?.showPermissionDeniedAlert(for: "Camera")
+                }
+            }
+        default:
+            showPermissionDeniedAlert(for: "Camera")
+        }
+    }
+
+    func requestPhotoLibraryPermission() {
+        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        switch status {
+        case .authorized, .limited:
+            openPhotoLibrary()
+        case .notDetermined:
+            PHPhotoLibrary.requestAuthorization(for: .readWrite) { [weak self] status in
+                DispatchQueue.main.async {
+                    if status == .authorized || status == .limited {
+                        self?.openPhotoLibrary()
+                    } else {
+                        self?.showPermissionDeniedAlert(for: "Photo Library")
+                    }
+                }
+            }
+        default:
+            showPermissionDeniedAlert(for: "Photo Library")
+        }
+    }
+
+    private func openCamera() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            showCameraUnavailableAlert()
+            return
+        }
+
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    private func openPhotoLibrary() {
+        var configuration = PHPickerConfiguration(photoLibrary: .shared())
+        configuration.selectionLimit = 1
+        configuration.filter = .images
+
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    private func showPermissionDeniedAlert(for source: String) {
+        let alert = UIAlertController(
+            title: "\(source) Access Denied",
+            message: "Please enable \(source) access in Settings to continue.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Open Settings", style: .default) { _ in
+            UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func showCameraUnavailableAlert() {
+        let alert = UIAlertController(
+            title: "Camera Unavailable",
+            message: "This device or simulator does not support the camera.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 
     @objc private func cancelTapped() {
@@ -506,6 +530,140 @@ final class CaptureMomentDetailsViewController: UIViewController {
 extension CaptureMomentDetailsViewController: UITextViewDelegate {
     func textViewDidChange(_ textView: UITextView) {
         descriptionPlaceholderLabel.isHidden = !textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
+extension CaptureMomentDetailsViewController: PHPickerViewControllerDelegate {
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        guard let provider = results.first?.itemProvider else {
+            dismiss(animated: true)
+            return
+        }
+
+        dismiss(animated: true) { [weak self] in
+            provider.loadObject(ofClass: UIImage.self) { image, _ in
+                DispatchQueue.main.async {
+                    guard let image = image as? UIImage else { return }
+                    self?.dismiss(animated: true) {
+                        self?.onImagePicked?(image)
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension CaptureMomentDetailsViewController: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+        guard let image = info[.originalImage] as? UIImage else {
+            dismiss(animated: true)
+            return
+        }
+
+        dismiss(animated: true) { [weak self] in
+            self?.dismiss(animated: true) {
+                self?.onImagePicked?(image)
+            }
+        }
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        dismiss(animated: true)
+    }
+}
+
+final class CaptureMediaToolbarView: UIView {
+
+    var onPhotosTapped: (() -> Void)?
+    var onCameraTapped: (() -> Void)?
+
+    private let containerView: UIView = {
+        let view = UIView()
+        view.backgroundColor = .white
+        view.layer.cornerRadius = 20
+        view.layer.shadowColor = UIColor.black.cgColor
+        view.layer.shadowOpacity = 0.10
+        view.layer.shadowRadius = 12
+        view.layer.shadowOffset = CGSize(width: 0, height: 6)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+
+    private let stackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .horizontal
+        stackView.alignment = .center
+        stackView.distribution = .equalSpacing
+        stackView.spacing = 18
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        return stackView
+    }()
+
+    private let photosButton = CaptureIconButton(systemName: "photo.on.rectangle")
+    private let cameraButton = CaptureIconButton(systemName: "camera")
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        translatesAutoresizingMaskIntoConstraints = false
+        heightAnchor.constraint(equalToConstant: 68).isActive = true
+
+        addSubview(containerView)
+        containerView.addSubview(stackView)
+        stackView.addArrangedSubview(photosButton)
+        stackView.addArrangedSubview(cameraButton)
+
+        photosButton.addTarget(self, action: #selector(photosTapped), for: .touchUpInside)
+        cameraButton.addTarget(self, action: #selector(cameraTapped), for: .touchUpInside)
+
+        NSLayoutConstraint.activate([
+            containerView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            containerView.topAnchor.constraint(equalTo: topAnchor),
+            containerView.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            stackView.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
+            stackView.centerYAnchor.constraint(equalTo: containerView.centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: 68)
+    }
+
+    @objc private func photosTapped() {
+        onPhotosTapped?()
+    }
+
+    @objc private func cameraTapped() {
+        onCameraTapped?()
+    }
+}
+
+final class CaptureIconButton: UIButton {
+    init(systemName: String) {
+        super.init(frame: .zero)
+        let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium)
+        let image = UIImage(systemName: systemName, withConfiguration: config)
+        setImage(image, for: .normal)
+        tintColor = UIColor(red: 0.10, green: 0.10, blue: 0.11, alpha: 1)
+        backgroundColor = UIColor.systemGray6
+        layer.cornerRadius = 14
+        clipsToBounds = true
+        translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: 46),
+            heightAnchor.constraint(equalToConstant: 46)
+        ])
+        accessibilityLabel = systemName.contains("camera") ? "Open camera" : "Open photos"
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 

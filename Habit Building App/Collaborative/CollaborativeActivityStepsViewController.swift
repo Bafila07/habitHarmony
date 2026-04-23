@@ -5,7 +5,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
     @IBOutlet weak var tableView: UITableView!
     @IBOutlet weak var headerTitleLabel: UILabel!
     @IBOutlet weak var headerDescriptionLabel: UILabel!
-    @IBOutlet weak var actionButton: UIButton!
+    @IBOutlet weak var cameraButton: UIButton!
 
    
     
@@ -23,23 +23,29 @@ class CollaborativeActivityStepsViewController: UIViewController {
 
         configureTable()
         configureButton()
-        
-        actionButton.setTitle("Start Guide", for: .normal)
-        actionButton.layer.cornerRadius = 18
-        actionButton.clipsToBounds = true
-        actionButton.titleLabel?.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
     }
 
     private func configureTable() {
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none
-        tableView.backgroundColor = .systemGroupedBackground
+        tableView.backgroundColor = .systemBackground
+        tableView.isOpaque = false
     }
 
     private func configureButton() {
-        actionButton.layer.cornerRadius = 16
-        actionButton.clipsToBounds = true
+        cameraButton.backgroundColor = .systemBackground
+        cameraButton.layer.cornerRadius = 31
+        cameraButton.layer.shadowColor = UIColor.black.cgColor
+        cameraButton.layer.shadowOpacity = 0.12
+        cameraButton.layer.shadowRadius = 8
+        cameraButton.layer.shadowOffset = CGSize(width: 0, height: 4)
+        cameraButton.clipsToBounds = false
+
+        let config = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
+        cameraButton.setImage(UIImage(systemName: "camera.fill", withConfiguration: config), for: .normal)
+        cameraButton.tintColor = .systemGray2
+        cameraButton.accessibilityLabel = "Open capture screen"
     }
 }
 
@@ -87,23 +93,7 @@ extension CollaborativeActivityStepsViewController: UITableViewDelegate, UITable
     }
     
     @IBAction func actionButtonTapped(_ sender: UIButton) {
-
-        let next = (expandedIndex ?? -1) + 1
-
-        if next < steps.count {
-            expandedIndex = next
-            tableView.reloadData()
-
-            tableView.scrollToRow(
-                at: IndexPath(row: next, section: 0),
-                at: .middle,
-                animated: true
-            )
-        } else {
-            presentCaptureCoordinator()
-        }
-
-        updateButtonTitle()
+        presentCaptureCoordinator()
     }
 
     private func presentCaptureCoordinator() {
@@ -122,16 +112,4 @@ extension CollaborativeActivityStepsViewController: UITableViewDelegate, UITable
         present(nav, animated: true)
     }
     
-    func updateButtonTitle() {
-
-        if expandedIndex == nil {
-            actionButton.setTitle("Start Guide", for: .normal)
-        }
-        else if expandedIndex == steps.count - 1 {
-            actionButton.setTitle("Capture Activity Moment", for: .normal)
-        }
-        else {
-            actionButton.setTitle("Next Step", for: .normal)
-        }
-    }
 }
