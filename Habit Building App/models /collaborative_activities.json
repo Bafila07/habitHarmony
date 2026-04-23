@@ -1,0 +1,727 @@
+[
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000001",
+    "title": "Special Playtime",
+    "description": "A short daily play session where the child leads and the parent follows.",
+    "activityImage": "special_playtime",
+    "durationMinutes": 10,
+    "preferredAge": 3,
+    "materialsLabel": "None needed",
+    "needsMaterials": false,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Set the Time",
+        "detail": "Choose a quiet 10–15 minute window with no distractions.",
+        "imageName": "step1_special_playtime",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Follow the Child",
+        "detail": "Let your child choose the activity. Give no instructions — just follow their lead.",
+        "imageName": "step2_special_playtime",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Describe & Imitate",
+        "detail": "Narrate what your child is doing like a sports announcer and copy their actions.",
+        "imageName": "step3_special_playtime",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Builds confidence, independence, and a strong parent-child bond while reducing behavioural issues.",
+        "imageName": "benefits",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000002",
+    "title": "Target Practice",
+    "description": "A fun throwing game that builds coordination and counting.",
+    "activityImage": "target_practice",
+    "durationMinutes": 10,
+    "preferredAge": 5,
+    "materialsLabel": "Paper, tape",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Create Targets",
+        "detail": "Cut holes in a cardboard box and assign point values to each hole.",
+        "imageName": "Step 1 Target Practice",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Take Turns",
+        "detail": "Throw soft balls or beanbags from increasing distances.",
+        "imageName": "Step 2 Target Practice",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Count the Score",
+        "detail": "Let the child add up points after each round — sneaky maths practice!",
+        "imageName": "Step 3 Target Practice",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Develops hand-eye coordination, gross motor skills, and basic addition.",
+        "imageName": "Benefits Target Practice",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000003",
+    "title": "Gratitude Sharing",
+    "description": "End the day by sharing things you are thankful for.",
+    "activityImage": "gratitude",
+    "durationMinutes": 10,
+    "preferredAge": 6,
+    "materialsLabel": "None needed",
+    "needsMaterials": false,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Start with Yourself",
+        "detail": "Share one thing you felt grateful for today.",
+        "imageName": "Step 1 Gratitude Sharing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Ask Your Child",
+        "detail": "Encourage them to share even small happy moments.",
+        "imageName": "Step 2 Gratitude Sharing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Appreciate Together",
+        "detail": "Acknowledge each other's thoughts and end with positivity.",
+        "imageName": "Step 3 Gratitude Sharing",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000004",
+    "title": "Feelings Check-In",
+    "description": "A quick daily ritual to name and share emotions together.",
+    "activityImage": "Step 1 Feelings",
+    "durationMinutes": 5,
+    "preferredAge": 4,
+    "materialsLabel": "None needed",
+    "needsMaterials": false,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Pick a Feeling",
+        "detail": "Ask your child: 'What colour does your mood feel like today?' and share yours too.",
+        "imageName": "Step 1 Feelings",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Name the Feeling",
+        "detail": "Help them put a word to it — happy, nervous, excited, tired.",
+        "imageName": "Step 2 Feelings",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Builds emotional vocabulary and makes children feel heard every single day.",
+        "imageName": "Benefits Feelings",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000005",
+    "title": "Gratitude Jar",
+    "description": "Write or draw one thing you're grateful for and drop it in a jar.",
+    "activityImage": "gratitude_jar",
+    "durationMinutes": 5,
+    "preferredAge": 6,
+    "materialsLabel": "Jar, paper, pen",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Decorate the Jar",
+        "detail": "Let your child paint or sticker a glass jar to make it special.",
+        "imageName": "Step 1 Jar",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Write Daily",
+        "detail": "Each evening write one thing that made you happy on a slip of paper and add it.",
+        "imageName": "Step 2 Jar",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Read Together",
+        "detail": "On weekends, read a few slips out loud together.",
+        "imageName": "Step 3 Jar",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Builds a gratitude mindset, positive thinking, and family connection.",
+        "imageName": "Benefits Jar",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000006",
+    "title": "Kitchen Science Lab",
+    "description": "Fun science experiment that introduces chemistry through play.",
+    "activityImage": "science_volcano",
+    "durationMinutes": 25,
+    "preferredAge": 7,
+    "materialsLabel": "Vinegar, baking soda, food colour",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Prepare Materials",
+        "detail": "Place a small bottle in a tray and fill it with baking soda and food colouring.",
+        "imageName": "Step 1 Kitchen",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Create the Reaction",
+        "detail": "Let the child slowly pour vinegar and watch the bubbling explosion.",
+        "imageName": "Step 2 Kitchen",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Discuss Why",
+        "detail": "Ask 'why do you think it bubbled?' and guide them to the acid-base idea.",
+        "imageName": "Step 3 Kitchen",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Teaches cause-and-effect and introduces science concepts visually.",
+        "imageName": "Benefits Kitchen",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000007",
+    "title": "Mealtime Math",
+    "description": "Use everyday meals to teach counting and measurement.",
+    "activityImage": "mealtime_math",
+    "durationMinutes": 20,
+    "preferredAge": 5,
+    "materialsLabel": "Food, paper",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Count Items",
+        "detail": "Ask your child to count plates, spoons, or glasses needed for the family.",
+        "imageName": "Step 1 Mealtime Math",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Estimate Volumes",
+        "detail": "Let the child guess how many spoons of water will fill a cup.",
+        "imageName": "Step 2 Mealtime Math",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Sort & Group",
+        "detail": "Sort food by colour, shape, or size — a sneaky intro to classification.",
+        "imageName": "Step 3 Mealtime Math",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Builds early maths skills, estimation, and logical thinking.",
+        "imageName": "Benefits Mealtime Math",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000008",
+    "title": "Floating Ketchup",
+    "description": "Physics activity demonstrating pressure and buoyancy.",
+    "activityImage": "floating_ketchup",
+    "durationMinutes": 20,
+    "preferredAge": 7,
+    "materialsLabel": "Ketchup packet, plastic bottle",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Set Up Bottle",
+        "detail": "Fill a clear plastic bottle with water and drop in a ketchup packet.",
+        "imageName": "Step 1 Ketchup",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Squeeze & Release",
+        "detail": "Squeeze the bottle to make the packet sink and release to make it float.",
+        "imageName": "Step 2 Ketchup",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Guess Why",
+        "detail": "Ask the child to predict what will happen before each squeeze.",
+        "imageName": "Step 3 Ketchup",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Introduces density and pressure concepts through hands-on play.",
+        "imageName": "Benefits Ketchup",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000009",
+    "title": "Home Writing Centre",
+    "description": "Turn writing into play by setting up a fun little post office at home.",
+    "activityImage": "writing_center",
+    "durationMinutes": 25,
+    "preferredAge": 5,
+    "materialsLabel": "Paper, envelopes, pens",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Set up a fun writing space",
+        "detail": "Create a small writing corner with paper, envelopes, and pens. Tell your child you're opening a 'post office' and they are in charge. This makes the activity feel exciting instead of like a task.",
+        "imageName": "Step 1 Home Writing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Write something meaningful",
+        "detail": "Ask them to write or draw a letter for someone — a family member, friend, or even a toy. If they can't write yet, let them draw and tell you what to write. The goal is expression, not perfection.",
+        "imageName": "Step 2 Home Writing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Deliver the message",
+        "detail": "Deliver letters around the house — under doors or to the kitchen. This makes writing feel real and fun, and children naturally want to do more of it.",
+        "imageName": "Step 3 Home Writing",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000010",
+    "title": "Story Stones",
+    "description": "Paint rocks and use them to invent and tell stories together.",
+    "activityImage": "story_stones",
+    "durationMinutes": 25,
+    "preferredAge": 5,
+    "materialsLabel": "Smooth rocks, paint, brushes",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Paint the Stones",
+        "detail": "Paint simple pictures on smooth rocks — a sun, a house, a dog, a cloud.",
+        "imageName": "Step 1 Story Stones",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Build a Story",
+        "detail": "Take turns picking a stone and adding a sentence to the story.",
+        "imageName": "Step 2 Story Stones",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Sparks narrative thinking, turn-taking, and imaginative language.",
+        "imageName": "Benefits Story Stones",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000011",
+    "title": "Memory Sharing Time",
+    "description": "Share stories from your childhood with your child.",
+    "activityImage": "memory_time",
+    "durationMinutes": 20,
+    "preferredAge": 7,
+    "materialsLabel": "None needed",
+    "needsMaterials": false,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Start with a Story",
+        "detail": "Tell something from your childhood.",
+        "imageName": "Step 1 Memory Sharing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Ask Them",
+        "detail": "Ask if they have similar feelings or stories.",
+        "imageName": "Step 2 Memory Sharing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Laugh Together",
+        "detail": "Keep it light and fun.",
+        "imageName": "Step 3 Memory Sharing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Why it matters",
+        "title": "Builds emotional bond",
+        "detail": "They feel closer to you.",
+        "imageName": "Benefits Memory Sharing",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000012",
+    "title": "Shadow Drawing",
+    "description": "Use sunlight and objects to trace and create shadow art.",
+    "activityImage": "shadow_drawing",
+    "durationMinutes": 20,
+    "preferredAge": 5,
+    "materialsLabel": "Paper, pencil, sunlight",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Set Up Objects",
+        "detail": "Place toys or household items on paper in sunlight near a window.",
+        "imageName": "Step 1 Shadow Drawing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Trace the Shadow",
+        "detail": "Trace the shadow outline and then decorate it however the child likes.",
+        "imageName": "Step 2 Shadow Drawing",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Teaches light and shadow concepts and develops fine motor control.",
+        "imageName": "Benefits Shadow Drawing",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000013",
+    "title": "Nature Scavenger Hunt",
+    "description": "An outdoor adventure that turns a walk into a learning experience.",
+    "activityImage": "nature_hunt",
+    "durationMinutes": 45,
+    "preferredAge": 5,
+    "materialsLabel": "Checklist, basket",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Make a Checklist",
+        "detail": "Create a list of items — a smooth rock, a Y-shaped stick, a yellow flower.",
+        "imageName": "Step 1 Nature",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Explore Together",
+        "detail": "Walk through a park or garden and search for each item together.",
+        "imageName": "Step 2 Nature",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Sort the Finds",
+        "detail": "Back home, sort collected items by size, colour, or texture.",
+        "imageName": "Step 3 Nature",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Improves observation skills, environmental awareness, and physical activity.",
+        "imageName": "Benefits Nature",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000014",
+    "title": "LEGO Museum Tour",
+    "description": "Building play combined with creative storytelling.",
+    "activityImage": "lego_museum",
+    "durationMinutes": 60,
+    "preferredAge": 7,
+    "materialsLabel": "LEGO bricks",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Build Creations",
+        "detail": "Let the child build anything they like — no rules on what to make.",
+        "imageName": "Step 1 Lego",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Museum Tour",
+        "detail": "Ask the child to explain each creation as if guiding visitors around a museum.",
+        "imageName": "Step 2 Lego",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Add Labels",
+        "detail": "Write little title cards for each exhibit like a real museum.",
+        "imageName": "Step 3 Lego",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Develops language skills, confidence, spatial reasoning, and storytelling.",
+        "imageName": "Benefits Lego",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000015",
+    "title": "Build Something Together",
+    "description": "Create something using whatever you have at home.",
+    "activityImage": "build_together",
+    "durationMinutes": 40,
+    "preferredAge": 7,
+    "materialsLabel": "Boxes, paper, etc",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Pick an Idea",
+        "detail": "House, car, robot — anything.",
+        "imageName": "Step 1 Build",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Work Together",
+        "detail": "Divide small tasks.",
+        "imageName": "Step 2 Build",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Show & Explain",
+        "detail": "Let your child explain what they made.",
+        "imageName": "Step 3 Build",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Why it matters",
+        "title": "Encourages teamwork",
+        "detail": "Builds creativity and confidence.",
+        "imageName": "Benefits Build",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000016",
+    "title": "Egg Carton Caterpillar",
+    "description": "A recycled-material craft that builds fine motor skills.",
+    "activityImage": "egg_caterpillar",
+    "durationMinutes": 35,
+    "preferredAge": 4,
+    "materialsLabel": "Egg carton, paint, pipe cleaners",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Prepare Carton",
+        "detail": "Cut an egg carton into a strip — each cup becomes one segment of the caterpillar.",
+        "imageName": "Step 1 Egg",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Paint Together",
+        "detail": "Let the child choose colours and paint each segment.",
+        "imageName": "Step 2 Egg",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Add Details",
+        "detail": "Poke pipe cleaners through for antennae and draw a face on the front.",
+        "imageName": "Step 3 Egg",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Builds fine motor control, creativity, and pride in making something.",
+        "imageName": "Benefits Egg",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000017",
+    "title": "Flashlight Storytelling",
+    "description": "A calm bedtime game using imagination and a torch.",
+    "activityImage": "flashlight_story",
+    "durationMinutes": 30,
+    "preferredAge": 5,
+    "materialsLabel": "Torch / flashlight",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Dim the Room",
+        "detail": "Turn off the lights and use a flashlight to illuminate objects one at a time.",
+        "imageName": "Step 1 Flashlight",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Create Stories",
+        "detail": "Take turns telling a short story about whatever the light lands on.",
+        "imageName": "Step 2 Flashlight",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Continue the Story",
+        "detail": "Each person must continue from where the last person left off.",
+        "imageName": "Step 3 Flashlight",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Boosts language development, creativity, and emotional bonding.",
+        "imageName": "Benefits Flashlight",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000018",
+    "title": "DIY Bird Feeder",
+    "description": "Build a simple bird feeder and observe birds together.",
+    "activityImage": "bird_feeder",
+    "durationMinutes": 40,
+    "preferredAge": 6,
+    "materialsLabel": "Pine cone, peanut butter, birdseed",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Coat the Cone",
+        "detail": "Roll a pine cone in peanut butter until fully covered.",
+        "imageName": "Step 1 Bird",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Add Seeds",
+        "detail": "Roll it in birdseed and tie a string around the top to hang it.",
+        "imageName": "Step 2 Bird",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Observe Together",
+        "detail": "Hang it outside and keep a notebook to record which birds visit.",
+        "imageName": "Step 3 Bird",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Teaches responsibility, patience, and appreciation for nature.",
+        "imageName": "Benefits Bird",
+        "isExpanded": false
+      }
+    ]
+  },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000019",
+    "title": "Mini Garden Project",
+    "description": "Plant and grow a small herb or flower garden together.",
+    "activityImage": "mini_garden",
+    "durationMinutes": 45,
+    "preferredAge": 6,
+    "materialsLabel": "Pot, soil, seeds or seedling",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Pick a Plant",
+        "detail": "Let the child choose a seed — basil, sunflower, and marigold all grow quickly.",
+        "imageName": "Step 1 Garden",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Plant Together",
+        "detail": "Fill a pot with soil, make a hole, drop in the seed, and cover it gently.",
+        "imageName": "Step 2 Garden",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Daily Care",
+        "detail": "Assign the child as the official plant caretaker — water it every morning.",
+        "imageName": "Step 3 Garden",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Benefits",
+        "title": "Why It Helps",
+        "detail": "Teaches responsibility, patience, and the science of plant growth.",
+        "imageName": "Benefits Garden",
+        "isExpanded": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,716 @@
+import UIKit
+
+final class TodayViewController: UIViewController {
+
+    @IBOutlet private weak var tableView: UITableView!
+    @IBOutlet private weak var parentProfileButton: UIButton!
+    @IBOutlet private weak var greetingLabel: UILabel!
+
+    private enum Section: Int, CaseIterable {
+        case memories = 0
+        case calendar = 1
+        case habits = 2
+    }
+
+    private var habits: [Habit] = []
+    private var selectedDate = Date()
+    private var memoryMonths: [MemoryMonthDisplay] = []
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupTableView()
+        setGreeting()
+        observeMemoryChanges()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        loadMemories()
+        reloadHabits()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    private func setupTableView() {
+        tableView.register(
+            MemoriesTableViewCell.self,
+            forCellReuseIdentifier: MemoriesTableViewCell.reuseID
+        )
+        tableView.register(
+            EmptyStateTableViewCell.self,
+            forCellReuseIdentifier: EmptyStateTableViewCell.reuseID
+        )
+        tableView.register(
+            UINib(nibName: "InlineCalendarTableViewCell", bundle: nil),
+            forCellReuseIdentifier: "InlineCalendarTableViewCell"
+        )
+        tableView.register(
+            UINib(nibName: "HabitTableViewCell", bundle: nil),
+            forCellReuseIdentifier: "HabitTableViewCell"
+        )
+
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 74
+        tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
+    }
+
+    private func observeMemoryChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(memoryAdded),
+            name: .memoryAdded,
+            object: nil
+        )
+    }
+
+    private func setGreeting() {
+        let name = UserDefaults.standard.string(forKey: "userName") ?? "User"
+        greetingLabel.text = "Hi \(name)"
+    }
+
+    @IBAction private func addButtonTapped(_ sender: UIButton) {
+        let storyboard = UIStoryboard(name: "Temp", bundle: nil)
+        guard
+            let habitPhaseVC = storyboard.instantiateViewController(
+                withIdentifier: "Add"
+            ) as? HabitPhaseViewController
+        else {
+            return
+        }
+
+        navigationController?.pushViewController(habitPhaseVC, animated: true)
+    }
+
+    @IBAction private func parentProfileTapped(_ sender: UIButton) {
+        dismiss(animated: true)
+    }
+
+    @objc private func memoryAdded() {
+        loadMemories()
+    }
+
+    @objc private func templatesButtonTapped() {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        guard
+            let navVC = storyboard.instantiateViewController(withIdentifier: "TemplatesNavVC")
+                as? UINavigationController
+        else {
+            return
+        }
+
+        navVC.modalPresentationStyle = .pageSheet
+        present(navVC, animated: true)
+    }
+
+    private func loadMemories() {
+        let savedMonths = MemoriesManager.shared.fetchMonthlyHighlights()
+        memoryMonths = savedMonths.isEmpty ? makePlaceholderMonths() : savedMonths
+        tableView.reloadData()
+    }
+
+    private func makePlaceholderMonths() -> [MemoryMonthDisplay] {
+        let grouped = Dictionary(grouping: sampleMemories) { memory in
+            Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: memory.date)) ?? memory.date
+        }
+
+        return grouped.compactMap { monthStart, memories in
+            guard let coverName = memories.sorted(by: { $0.date > $1.date }).first?.imageName,
+                  let coverImage = UIImage(named: coverName) else {
+                return nil
+            }
+
+            return MemoryMonthDisplay(
+                monthStart: monthStart,
+                title: MemoriesManager.shared.monthTitle(for: monthStart),
+                coverImage: coverImage,
+                itemCount: memories.count,
+                memories: []
+            )
+        }
+        .sorted { $0.monthStart > $1.monthStart }
+    }
+
+    private func reloadHabits() {
+        habits = HabitDataModel.shared.getHabits(for: selectedDate)
+        tableView.reloadData()
+    }
+
+    private func showMonth(_ month: MemoryMonthDisplay) {
+        let vc = MonthMemoriesViewController(monthStart: month.monthStart)
+        navigationController?.pushViewController(vc, animated: true)
+    }
+
+    private func showApprovalPopup(for habit: Habit) {
+        let alert = UIAlertController(
+            title: "Review Habit",
+            message: "Approve or reject \(habit.title) for \(formattedSelectedDate()).",
+            preferredStyle: .alert
+        )
+
+        alert.addAction(UIAlertAction(title: "Approve", style: .default) { [weak self] _ in
+            self?.updateHabit(habit, to: .approved)
+        })
+
+        alert.addAction(UIAlertAction(title: "Reject", style: .destructive) { [weak self] _ in
+            self?.updateHabit(habit, to: .rejected)
+        })
+
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func updateHabit(_ habit: Habit, to status: HabitStatus) {
+        HabitDataModel.shared.updateHabitStatus(
+            habitId: habit.habitId,
+            status: status,
+            for: selectedDate
+        )
+
+        switch status {
+        case .approved:
+            HabitStore.shared.parentApproved(habitId: habit.habitId, for: selectedDate)
+        case .rejected:
+            HabitStore.shared.parentRejected(habitId: habit.habitId, for: selectedDate)
+        case .notDone, .pendingApproval:
+            HabitStore.shared.onHabitsUpdated?()
+        }
+
+        reloadHabits()
+    }
+
+    private func confirmDeleteHabit(_ habit: Habit, completion: @escaping () -> Void) {
+        let alert = UIAlertController(
+            title: "Delete Habit?",
+            message: "This will remove \(habit.title) from its assigned days. You can assign it again after deleting it.",
+            preferredStyle: .alert
+        )
+
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+            completion()
+        })
+
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            HabitDataModel.shared.removeUserHabit(habitId: habit.habitId)
+            HabitStore.shared.removeHabit(habitId: habit.habitId)
+            self?.reloadHabits()
+            completion()
+        })
+
+        present(alert, animated: true)
+    }
+
+    private func habitsHeaderTitle() -> String {
+        let calendar = Calendar.current
+
+        if calendar.isDateInToday(selectedDate) {
+            return "Today's Habit Check"
+        }
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d, yyyy"
+        return "Habits for \(formatter.string(from: selectedDate))"
+    }
+
+    private func formattedSelectedDate() -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: selectedDate)
+    }
+}
+
+extension TodayViewController: UITableViewDataSource {
+
+    func numberOfSections(in tableView: UITableView) -> Int {
+        Section.allCases.count
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        switch Section(rawValue: section) {
+        case .memories:
+            return 1
+        case .calendar:
+            return 1
+        case .habits:
+            return habits.isEmpty ? 1 : habits.count
+        case .none:
+            return 0
+        }
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        cellForRowAt indexPath: IndexPath
+    ) -> UITableViewCell {
+        switch Section(rawValue: indexPath.section) {
+        case .memories:
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: MemoriesTableViewCell.reuseID,
+                for: indexPath
+            ) as! MemoriesTableViewCell
+
+            cell.configure(with: memoryMonths)
+            cell.onMonthSelected = { [weak self] month in
+                self?.showMonth(month)
+            }
+            return cell
+
+        case .calendar:
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "InlineCalendarTableViewCell",
+                for: indexPath
+            ) as! InlineCalendarTableViewCell
+
+            cell.configure(selectedDate: selectedDate)
+            cell.onDateSelected = { [weak self] date in
+                self?.selectedDate = date
+                self?.reloadHabits()
+            }
+            return cell
+
+        case .habits:
+            if habits.isEmpty {
+                return tableView.dequeueReusableCell(
+                    withIdentifier: EmptyStateTableViewCell.reuseID,
+                    for: indexPath
+                ) as! EmptyStateTableViewCell
+            }
+
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "HabitTableViewCell",
+                for: indexPath
+            ) as! HabitTableViewCell
+            cell.configure(with: habits[indexPath.row])
+            return cell
+
+        case .none:
+            return UITableViewCell()
+        }
+    }
+}
+
+extension TodayViewController: UITableViewDelegate {
+
+    func tableView(
+        _ tableView: UITableView,
+        heightForRowAt indexPath: IndexPath
+    ) -> CGFloat {
+        switch Section(rawValue: indexPath.section) {
+        case .memories:
+            return UITableView.automaticDimension
+        case .calendar:
+            return 155
+        case .habits:
+            return UITableView.automaticDimension
+        case .none:
+            return 0
+        }
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard Section(rawValue: indexPath.section) == .habits, !habits.isEmpty else {
+            return nil
+        }
+
+        let habit = habits[indexPath.row]
+        let deleteAction = UIContextualAction(
+            style: .destructive,
+            title: "Delete"
+        ) { [weak self] _, _, completion in
+            self?.confirmDeleteHabit(habit) {
+                completion(true)
+            }
+        }
+
+        deleteAction.image = UIImage(systemName: "trash")
+
+        let configuration = UISwipeActionsConfiguration(actions: [deleteAction])
+        configuration.performsFirstActionWithFullSwipe = false
+        return configuration
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard section == Section.habits.rawValue else {
+            return nil
+        }
+
+        let header = UIView()
+        header.backgroundColor = .clear
+
+        let label = UILabel()
+        label.font = UIFont.boldSystemFont(ofSize: 20)
+        label.text = habitsHeaderTitle()
+        label.textColor = .black
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        let templatesButton = UIButton(type: .system)
+        templatesButton.setImage(UIImage(systemName: "photo.artframe"), for: .normal)
+        templatesButton.tintColor = .black
+        templatesButton.translatesAutoresizingMaskIntoConstraints = false
+        templatesButton.addTarget(self, action: #selector(templatesButtonTapped), for: .touchUpInside)
+
+        header.addSubview(label)
+        header.addSubview(templatesButton)
+
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
+            label.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+
+            templatesButton.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
+            templatesButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+            templatesButton.widthAnchor.constraint(equalToConstant: 30),
+            templatesButton.heightAnchor.constraint(equalToConstant: 30)
+        ])
+
+        return header
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        section == Section.habits.rawValue ? 50 : 0
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard Section(rawValue: indexPath.section) == .habits, !habits.isEmpty else {
+            return
+        }
+
+        showApprovalPopup(for: habits[indexPath.row])
+    }
+}
+
+final class MonthMemoriesViewController: UIViewController {
+
+    private let monthStart: Date
+    private var memories: [MemoryCardDisplay] = []
+    private var selectedMemoryIDs = Set<UUID>() {
+        didSet {
+            deleteButton.isHidden = selectedMemoryIDs.isEmpty
+            collectionView.reloadData()
+        }
+    }
+
+    private lazy var collectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumLineSpacing = 14
+        layout.minimumInteritemSpacing = 12
+        layout.sectionInset = UIEdgeInsets(top: 16, left: 16, bottom: 88, right: 16)
+
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.backgroundColor = .systemBackground
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.dataSource = self
+        collectionView.delegate = self
+        collectionView.register(MonthMemoryCell.self, forCellWithReuseIdentifier: MonthMemoryCell.reuseID)
+        return collectionView
+    }()
+
+    private let helperLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Tap a photo to open it. Long press a photo to select it for collage or delete."
+        label.numberOfLines = 0
+        label.font = UIFont.systemFont(ofSize: 14, weight: .medium)
+        label.textColor = .secondaryLabel
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let deleteButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(systemName: "trash"), for: .normal)
+        button.tintColor = .white
+        button.backgroundColor = .systemRed
+        button.layer.cornerRadius = 26
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isHidden = true
+        return button
+    }()
+
+    init(monthStart: Date) {
+        self.monthStart = monthStart
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            image: UIImage(systemName: "rectangle.3.group"),
+            style: .plain,
+            target: self,
+            action: #selector(templateTapped)
+        )
+        setupUI()
+        reloadMemories()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadMemories()
+    }
+
+    private func setupUI() {
+        view.addSubview(helperLabel)
+        view.addSubview(collectionView)
+        view.addSubview(deleteButton)
+
+        deleteButton.addTarget(self, action: #selector(deleteSelectedTapped), for: .touchUpInside)
+
+        NSLayoutConstraint.activate([
+            helperLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            helperLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            helperLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+
+            collectionView.topAnchor.constraint(equalTo: helperLabel.bottomAnchor, constant: 8),
+            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            deleteButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            deleteButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+            deleteButton.widthAnchor.constraint(equalToConstant: 52),
+            deleteButton.heightAnchor.constraint(equalToConstant: 52)
+        ])
+    }
+
+    private func reloadMemories() {
+        memories = MemoriesManager.shared.fetchMemories(inMonth: monthStart)
+        title = MemoriesManager.shared.monthTitle(for: monthStart)
+        helperLabel.isHidden = memories.isEmpty
+        selectedMemoryIDs.removeAll()
+        collectionView.reloadData()
+
+        if memories.isEmpty, navigationController?.topViewController == self {
+            navigationController?.popViewController(animated: true)
+        }
+    }
+
+    @objc private func templateTapped() {
+        guard !memories.isEmpty else { return }
+
+        let selectedMemories = memories.filter { selectedMemoryIDs.contains($0.id) }
+        let collageMemories = selectedMemories.isEmpty ? Array(memories.prefix(4)) : Array(selectedMemories.prefix(4))
+
+        let storyboard = UIStoryboard(name: "ScrapbookScreens", bundle: nil)
+        guard let navVC = storyboard.instantiateInitialViewController() as? UINavigationController,
+              let pickerVC = navVC.viewControllers.first as? TemplatePickerViewController else {
+            return
+        }
+
+        pickerVC.sourceImages = collageMemories.map(\.image)
+        pickerVC.collageTitle = "\(MemoriesManager.shared.monthTitle(for: monthStart)) Collage"
+        navigationController?.pushViewController(pickerVC, animated: true)
+    }
+
+    @objc private func deleteSelectedTapped() {
+        let selected = memories.filter { selectedMemoryIDs.contains($0.id) }
+        guard !selected.isEmpty else { return }
+
+        let alert = UIAlertController(
+            title: "Delete Selected Photos?",
+            message: "This will remove the selected photos from this month.",
+            preferredStyle: .alert
+        )
+
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            selected.forEach { MemoriesManager.shared.deleteMemory(id: $0.id) }
+            self?.reloadMemories()
+        })
+        present(alert, animated: true)
+    }
+
+    private func toggleSelection(for memory: MemoryCardDisplay) {
+        if selectedMemoryIDs.contains(memory.id) {
+            selectedMemoryIDs.remove(memory.id)
+        } else {
+            selectedMemoryIDs.insert(memory.id)
+        }
+    }
+}
+
+extension MonthMemoriesViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        memories.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: MonthMemoryCell.reuseID,
+            for: indexPath
+        ) as! MonthMemoryCell
+
+        let memory = memories[indexPath.item]
+        cell.configure(with: memory, isPicked: selectedMemoryIDs.contains(memory.id))
+        cell.onLongPress = { [weak self] in
+            self?.toggleSelection(for: memory)
+        }
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let previewVC = MemoryPreviewViewController(memory: memories[indexPath.item])
+        navigationController?.pushViewController(previewVC, animated: true)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        let width = (collectionView.bounds.width - 44) / 2
+        return CGSize(width: width, height: width * 1.42)
+    }
+}
+
+final class MonthMemoryCell: UICollectionViewCell {
+
+    static let reuseID = "MonthMemoryCell"
+
+    var onLongPress: (() -> Void)?
+
+    private let imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.layer.cornerRadius = 20
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+
+    private let gradientLayer: CAGradientLayer = {
+        let gradient = CAGradientLayer()
+        gradient.colors = [
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.72).cgColor
+        ]
+        gradient.locations = [0.3, 1.0]
+        return gradient
+    }()
+
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        label.textColor = .white
+        label.numberOfLines = 2
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let descriptionLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 12, weight: .regular)
+        label.textColor = UIColor.white.withAlphaComponent(0.88)
+        label.numberOfLines = 2
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let dateLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 11, weight: .medium)
+        label.textColor = UIColor.white.withAlphaComponent(0.82)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let selectionBadge: UIImageView = {
+        let imageView = UIImageView()
+        imageView.tintColor = .systemBlue
+        imageView.backgroundColor = .white
+        imageView.layer.cornerRadius = 14
+        imageView.clipsToBounds = true
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.isHidden = true
+        return imageView
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientLayer.frame = imageView.bounds
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        onLongPress = nil
+    }
+
+    private func setupUI() {
+        contentView.backgroundColor = .clear
+        contentView.addSubview(imageView)
+        imageView.layer.addSublayer(gradientLayer)
+        imageView.addSubview(titleLabel)
+        imageView.addSubview(descriptionLabel)
+        imageView.addSubview(dateLabel)
+        imageView.addSubview(selectionBadge)
+
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        contentView.addGestureRecognizer(longPress)
+
+        NSLayoutConstraint.activate([
+            imageView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            imageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+
+            selectionBadge.topAnchor.constraint(equalTo: imageView.topAnchor, constant: 10),
+            selectionBadge.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 10),
+            selectionBadge.widthAnchor.constraint(equalToConstant: 28),
+            selectionBadge.heightAnchor.constraint(equalToConstant: 28),
+
+            titleLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 12),
+            titleLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -12),
+            titleLabel.bottomAnchor.constraint(equalTo: descriptionLabel.topAnchor, constant: -4),
+
+            descriptionLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 12),
+            descriptionLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -12),
+            descriptionLabel.bottomAnchor.constraint(equalTo: dateLabel.topAnchor, constant: -4),
+
+            dateLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 12),
+            dateLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -12),
+            dateLabel.bottomAnchor.constraint(equalTo: imageView.bottomAnchor, constant: -12)
+        ])
+    }
+
+    func configure(with memory: MemoryCardDisplay, isPicked: Bool) {
+        imageView.image = memory.image
+        titleLabel.text = memory.title
+        descriptionLabel.text = memory.details.isEmpty ? memory.tag : memory.details
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d, yyyy"
+        dateLabel.text = formatter.string(from: memory.date)
+
+        imageView.layer.borderWidth = isPicked ? 3 : 0
+        imageView.layer.borderColor = UIColor.systemBlue.cgColor
+        selectionBadge.isHidden = !isPicked
+        selectionBadge.image = UIImage(systemName: "checkmark.circle.fill")
+    }
+
+    @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began else { return }
+        onLongPress?()
+    }
+}

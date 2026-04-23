@@ -1,0 +1,1961 @@
+[
+  {
+    "id": "F001",
+    "title": "Make Bed",
+    "icon": "bed.double",
+    "phase": "foundational",
+    "description": "Build discipline by organising your space",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Start day with structure", "icon": "brain"},
+      {"title": "Order", "subtitle": "Maintain neat environment", "icon": "square.grid.2x2"},
+      {"title": "Consistency", "subtitle": "Repeat daily routine", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "A small act that builds discipline",
+      "points": [
+        "Creates a sense of accomplishment early in the day",
+        "Builds structured thinking",
+        "Promotes organized lifestyle"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Skipping affects mindset",
+      "points": [
+        "Encourages laziness",
+        "Creates cluttered thinking",
+        "Reduces routine discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Guide consistently",
+      "points": [
+        "Make it part of morning routine",
+        "Avoid forcing, encourage gently",
+        "Appreciate small efforts"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Start your day with a win!"
+  },
+
+  {
+    "id": "F002",
+    "title": "Drink Water",
+    "icon": "drop.fill",
+    "phase": "foundational",
+    "description": "Stay hydrated throughout the day",
+
+    "traits": [
+      {"title": "Health", "subtitle": "Supports body function", "icon": "heart"},
+      {"title": "Awareness", "subtitle": "Understand body needs", "icon": "eye"},
+      {"title": "Consistency", "subtitle": "Drink regularly", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Hydration is essential for body and brain",
+      "points": [
+        "Improves focus and energy",
+        "Supports brain function",
+        "Builds awareness of body needs"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Dehydration affects performance",
+      "points": [
+        "Causes fatigue",
+        "Reduces concentration",
+        "Impacts overall health"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage naturally",
+      "points": [
+        "Keep water accessible",
+        "Use fun bottles",
+        "Remind without pressure"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Stay fresh, stay focused!"
+  },
+
+  {
+    "id": "F003",
+    "title": "Wash Hands",
+    "icon": "hand.raised",
+    "phase": "foundational",
+    "description": "Practice cleanliness and prevent illness",
+
+    "traits": [
+      {"title": "Health", "subtitle": "Prevents illness", "icon": "heart"},
+      {"title": "Awareness", "subtitle": "Understand hygiene", "icon": "eye"},
+      {"title": "Responsibility", "subtitle": "Protect self & others", "icon": "checkmark.circle"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Clean habits protect health",
+      "points": [
+        "Reduces risk of infections",
+        "Builds hygiene awareness",
+        "Encourages responsibility"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Poor hygiene leads to risk",
+      "points": [
+        "Spreads germs easily",
+        "Increases illness chances",
+        "Creates unhealthy habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Teach through action",
+      "points": [
+        "Demonstrate proper washing",
+        "Make it fun",
+        "Reinforce after meals"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Clean hands, strong health!"
+  },
+
+  {
+    "id": "F004",
+    "title": "Sleep on Time",
+    "icon": "moon.fill",
+    "phase": "foundational",
+    "description": "Ensure proper rest and recovery",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Follow sleep schedule", "icon": "brain"},
+      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "timer"},
+      {"title": "Health", "subtitle": "Supports brain growth", "icon": "heart"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Sleep is critical for development",
+      "points": [
+        "Improves memory and learning",
+        "Supports emotional balance",
+        "Boosts energy levels"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Poor sleep affects performance",
+      "points": [
+        "Causes irritability",
+        "Reduces focus",
+        "Impacts academic performance"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Build bedtime routine",
+      "points": [
+        "Fix a consistent sleep time",
+        "Limit screen before bed",
+        "Create calm environment"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Rest well, perform better!"
+  },
+
+  {
+    "id": "F005",
+    "title": "Brush Teeth",
+    "icon": "sparkles",
+    "phase": "foundational",
+    "description": "Maintain oral hygiene daily",
+
+    "traits": [
+      {"title": "Health", "subtitle": "Protects teeth and gums", "icon": "heart"},
+      {"title": "Consistency", "subtitle": "Daily hygiene routine", "icon": "repeat"},
+      {"title": "Discipline", "subtitle": "Follow morning & night routine", "icon": "brain"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Daily hygiene builds long-term health habits",
+      "points": [
+        "Prevents cavities and dental issues",
+        "Builds consistent hygiene behavior",
+        "Encourages self-care awareness"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Neglect leads to health issues",
+      "points": [
+        "Causes tooth decay",
+        "Creates poor hygiene habits",
+        "Leads to long-term dental problems"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Make hygiene enjoyable",
+      "points": [
+        "Brush together as a routine",
+        "Use fun toothbrushes",
+        "Avoid forcing, guide gently"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Healthy smile, confident child!"
+  },
+
+  {
+    "id": "F006",
+    "title": "Take Bath",
+    "icon": "shower",
+    "phase": "foundational",
+    "description": "Maintain daily cleanliness",
+
+    "traits": [
+      {"title": "Health", "subtitle": "Keeps body clean", "icon": "heart"},
+      {"title": "Order", "subtitle": "Maintain hygiene routine", "icon": "square.grid.2x2"},
+      {"title": "Consistency", "subtitle": "Daily habit formation", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Clean body supports healthy living",
+      "points": [
+        "Prevents infections",
+        "Builds hygiene awareness",
+        "Improves freshness and confidence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Poor hygiene leads to discomfort",
+      "points": [
+        "Increases risk of illness",
+        "Creates discomfort and odor",
+        "Builds careless habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Build routine naturally",
+      "points": [
+        "Fix a daily bath time",
+        "Make it fun and engaging",
+        "Encourage independence"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Fresh body, fresh mind!"
+  },
+
+  {
+    "id": "F007",
+    "title": "Eat on Time",
+    "icon": "clock.fill",
+    "phase": "foundational",
+    "description": "Develop a regular eating schedule",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Follow meal timings", "icon": "brain"},
+      {"title": "Health", "subtitle": "Supports growth", "icon": "heart"},
+      {"title": "Consistency", "subtitle": "Regular eating pattern", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Routine eating supports physical development",
+      "points": [
+        "Maintains energy levels",
+        "Supports digestion",
+        "Builds structured daily routine"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Irregular eating affects health",
+      "points": [
+        "Causes low energy",
+        "Disrupts digestion",
+        "Leads to unhealthy habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage consistency",
+      "points": [
+        "Fix meal timings",
+        "Avoid distractions during meals",
+        "Model healthy eating habits"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Eat right, grow strong!"
+  },
+
+  {
+    "id": "F008",
+    "title": "Keep Toys Back",
+    "icon": "cube.box.fill",
+    "phase": "foundational",
+    "description": "Learn to organize after playing",
+
+    "traits": [
+      {"title": "Responsibility", "subtitle": "Own belongings", "icon": "checkmark.circle"},
+      {"title": "Order", "subtitle": "Maintain organization", "icon": "square.grid.2x2"},
+      {"title": "Independence", "subtitle": "Do tasks alone", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Organization builds responsibility",
+      "points": [
+        "Teaches ownership of belongings",
+        "Builds organized habits",
+        "Encourages independence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Leads to messy habits",
+      "points": [
+        "Creates cluttered environment",
+        "Reduces responsibility",
+        "Builds careless behavior"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage participation",
+      "points": [
+        "Turn cleanup into a game",
+        "Appreciate effort",
+        "Avoid doing it for them"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Clean space, clear mind!"
+  },
+
+  {
+    "id": "F009",
+    "title": "Wake Up on Time",
+    "icon": "sunrise.fill",
+    "phase": "foundational",
+    "description": "Start the day with a fixed routine",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Follow morning routine", "icon": "brain"},
+      {"title": "Consistency", "subtitle": "Wake daily on time", "icon": "repeat"},
+      {"title": "Self-Control", "subtitle": "Avoid oversleeping", "icon": "timer"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Morning routine sets the tone",
+      "points": [
+        "Improves productivity",
+        "Builds structured routine",
+        "Enhances time management"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Irregular mornings affect day",
+      "points": [
+        "Creates rushed mornings",
+        "Reduces productivity",
+        "Builds poor discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Make mornings positive",
+      "points": [
+        "Set fixed sleep-wake cycle",
+        "Avoid harsh waking",
+        "Create calm morning routine"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Win your morning, win your day!"
+  },
+
+  {
+    "id": "F010",
+    "title": "Wear Clean Clothes",
+    "icon": "tshirt.fill",
+    "phase": "foundational",
+    "description": "Maintain personal cleanliness",
+
+    "traits": [
+      {"title": "Health", "subtitle": "Prevents infections", "icon": "heart"},
+      {"title": "Awareness", "subtitle": "Understand hygiene", "icon": "eye"},
+      {"title": "Responsibility", "subtitle": "Care for self", "icon": "checkmark.circle"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Clean habits build confidence",
+      "points": [
+        "Prevents skin problems",
+        "Improves self-confidence",
+        "Builds hygiene awareness"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Poor hygiene impacts well-being",
+      "points": [
+        "Leads to infections",
+        "Reduces confidence",
+        "Creates unhealthy habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage independence",
+      "points": [
+        "Let child choose clothes",
+        "Teach importance of cleanliness",
+        "Appreciate effort"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Look good, feel good!"
+  },
+
+  {
+    "id": "G001",
+    "title": "Daily Reading",
+    "icon": "book.fill",
+    "phase": "growth",
+    "description": "Develop a consistent reading habit",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Improve attention span", "icon": "target"},
+      {"title": "Consistency", "subtitle": "Read daily", "icon": "repeat"},
+      {"title": "Awareness", "subtitle": "Understand new ideas", "icon": "eye"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Reading builds thinking ability",
+      "points": [
+        "Improves vocabulary",
+        "Enhances understanding",
+        "Builds concentration"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Learning ability reduces",
+      "points": [
+        "Weak comprehension",
+        "Low focus",
+        "Limited thinking ability"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage reading habit",
+      "points": [
+        "Read together",
+        "Let child choose books",
+        "Keep it enjoyable"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Read today, lead tomorrow!"
+  },
+
+  {
+    "id": "G002",
+    "title": "Write Journal",
+    "icon": "pencil",
+    "phase": "growth",
+    "description": "Express thoughts and reflect daily",
+
+    "traits": [
+      {"title": "Awareness", "subtitle": "Understand emotions", "icon": "eye"},
+      {"title": "Confidence", "subtitle": "Express freely", "icon": "star"},
+      {"title": "Self-Control", "subtitle": "Process emotions calmly", "icon": "timer"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Writing improves emotional clarity",
+      "points": [
+        "Builds self-awareness",
+        "Improves emotional regulation",
+        "Encourages expression"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Emotions remain unclear",
+      "points": [
+        "Difficulty expressing feelings",
+        "Low emotional understanding",
+        "Inner confusion"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage open writing",
+      "points": [
+        "Do not judge",
+        "Allow freedom",
+        "Appreciate effort"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Your thoughts matter!"
+  },
+
+  {
+    "id": "G003",
+    "title": "Practice Drawing",
+    "icon": "paintbrush",
+    "phase": "growth",
+    "description": "Enhance creativity through drawing",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Stay engaged", "icon": "target"},
+      {"title": "Confidence", "subtitle": "Express ideas visually", "icon": "star"},
+      {"title": "Independence", "subtitle": "Create freely", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Creative activities build thinking",
+      "points": [
+        "Improves creativity",
+        "Enhances imagination",
+        "Builds confidence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Creative skills remain low",
+      "points": [
+        "Reduced creativity",
+        "Low confidence in expression",
+        "Limited imagination"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Support creativity",
+      "points": [
+        "Avoid judging",
+        "Encourage freedom",
+        "Provide materials"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Create without limits!"
+  },
+
+  {
+    "id": "G004",
+    "title": "Storytelling",
+    "icon": "text.bubble.fill",
+    "phase": "growth",
+    "description": "Encourage communication and expression",
+
+    "traits": [
+      {"title": "Confidence", "subtitle": "Speak freely", "icon": "star"},
+      {"title": "Awareness", "subtitle": "Organize thoughts", "icon": "eye"},
+      {"title": "Focus", "subtitle": "Structure ideas", "icon": "target"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Communication builds personality",
+      "points": [
+        "Improves speaking skills",
+        "Builds confidence",
+        "Enhances thinking clarity"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Communication weakens",
+      "points": [
+        "Low confidence",
+        "Difficulty expressing ideas",
+        "Poor communication skills"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage speaking",
+      "points": [
+        "Ask open questions",
+        "Listen patiently",
+        "Avoid interrupting"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Speak your story!"
+  },
+
+  {
+    "id": "G005",
+    "title": "Learn Something New",
+    "icon": "lightbulb.fill",
+    "phase": "growth",
+    "description": "Explore new skills or concepts",
+
+    "traits": [
+      {"title": "Awareness", "subtitle": "Understand new concepts", "icon": "eye"},
+      {"title": "Confidence", "subtitle": "Try new things", "icon": "star"},
+      {"title": "Consistency", "subtitle": "Learn regularly", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Learning builds adaptability",
+      "points": [
+        "Encourages curiosity and growth",
+        "Builds confidence in trying new things",
+        "Enhances thinking ability"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Growth slows down",
+      "points": [
+        "Fear of new challenges",
+        "Reduced learning ability",
+        "Low confidence"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage exploration",
+      "points": [
+        "Support curiosity",
+        "Allow mistakes",
+        "Celebrate effort"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Learn something new every day!"
+  },
+
+  {
+    "id": "G006",
+    "title": "Ask Questions",
+    "icon": "questionmark.circle.fill",
+    "phase": "growth",
+    "description": "Encourage curiosity and inquiry",
+
+    "traits": [
+      {"title": "Confidence", "subtitle": "Speak without fear", "icon": "star"},
+      {"title": "Awareness", "subtitle": "Seek understanding", "icon": "eye"},
+      {"title": "Independence", "subtitle": "Think independently", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Questioning builds intelligence",
+      "points": [
+        "Improves understanding",
+        "Encourages critical thinking",
+        "Builds confidence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Curiosity gets suppressed",
+      "points": [
+        "Fear of asking",
+        "Low understanding",
+        "Passive learning behavior"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage curiosity",
+      "points": [
+        "Never dismiss questions",
+        "Answer patiently",
+        "Encourage thinking"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Curiosity leads to growth!"
+  },
+
+  {
+    "id": "G007",
+    "title": "Practice a Skill",
+    "icon": "hammer.fill",
+    "phase": "growth",
+    "description": "Build skills through regular practice",
+
+    "traits": [
+      {"title": "Consistency", "subtitle": "Practice daily", "icon": "repeat"},
+      {"title": "Focus", "subtitle": "Stay engaged", "icon": "target"},
+      {"title": "Discipline", "subtitle": "Follow routine", "icon": "brain"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Practice builds mastery",
+      "points": [
+        "Improves skill level",
+        "Builds patience",
+        "Enhances focus"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Skills do not develop",
+      "points": [
+        "Lack of improvement",
+        "Low confidence",
+        "Poor discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage consistency",
+      "points": [
+        "Set small goals",
+        "Avoid pressure",
+        "Appreciate progress"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Practice makes progress!"
+  },
+
+  {
+    "id": "G008",
+    "title": "Listen Carefully",
+    "icon": "ear.fill",
+    "phase": "growth",
+    "description": "Develop active listening skills",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Pay attention", "icon": "target"},
+      {"title": "Self-Control", "subtitle": "Avoid interruptions", "icon": "timer"},
+      {"title": "Awareness", "subtitle": "Understand others", "icon": "eye"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Listening builds understanding",
+      "points": [
+        "Improves communication",
+        "Enhances learning",
+        "Builds respect for others"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Communication weakens",
+      "points": [
+        "Poor understanding",
+        "Frequent mistakes",
+        "Weak relationships"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Model listening behavior",
+      "points": [
+        "Listen to your child",
+        "Avoid interrupting",
+        "Encourage patience"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Listen to learn!"
+  },
+
+  {
+    "id": "G009",
+    "title": "Complete Tasks",
+    "icon": "checkmark.circle.fill",
+    "phase": "growth",
+    "description": "Finish what you start",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Complete responsibilities", "icon": "brain"},
+      {"title": "Consistency", "subtitle": "Follow through", "icon": "repeat"},
+      {"title": "Confidence", "subtitle": "Build self-belief", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Completion builds responsibility",
+      "points": [
+        "Builds accountability",
+        "Improves confidence",
+        "Develops discipline"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Incomplete habits form",
+      "points": [
+        "Lack of responsibility",
+        "Low confidence",
+        "Poor discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage completion",
+      "points": [
+        "Give small tasks",
+        "Appreciate finishing",
+        "Avoid doing it for them"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Finish strong!"
+  },
+
+  {
+    "id": "G010",
+    "title": "Think Before Acting",
+    "icon": "brain.head.profile",
+    "phase": "growth",
+    "description": "Develop thoughtful decision-making",
+
+    "traits": [
+      {"title": "Self-Control", "subtitle": "Control impulses", "icon": "timer"},
+      {"title": "Awareness", "subtitle": "Understand consequences", "icon": "eye"},
+      {"title": "Independence", "subtitle": "Make decisions wisely", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Thinking builds maturity",
+      "points": [
+        "Improves decision-making",
+        "Builds emotional control",
+        "Encourages responsible behavior"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Impulsive behavior increases",
+      "points": [
+        "Poor decisions",
+        "Emotional reactions",
+        "Lack of control"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Guide decision-making",
+      "points": [
+        "Ask reflective questions",
+        "Teach consequences",
+        "Encourage patience"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Pause. Think. Act."
+  },
+
+  {
+    "id": "R001",
+    "title": "Pack School Bag",
+    "icon": "backpack.fill",
+    "phase": "responsibility",
+    "description": "Plan ahead for school responsibilities",
+
+    "traits": [
+      {"title": "Responsibility", "subtitle": "Prepare for school", "icon": "checkmark.circle"},
+      {"title": "Discipline", "subtitle": "Follow routine", "icon": "brain"},
+      {"title": "Independence", "subtitle": "Do it without help", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Preparation builds responsibility",
+      "points": [
+        "Encourages planning skills",
+        "Builds accountability",
+        "Reduces last-minute stress"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Lack of preparation creates issues",
+      "points": [
+        "Forgetting important items",
+        "Increased dependency",
+        "Stressful mornings"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Guide, don’t do",
+      "points": [
+        "Let child pack independently",
+        "Create checklist",
+        "Avoid last-minute fixing"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Be prepared, stay ahead!"
+  },
+
+  {
+    "id": "R002",
+    "title": "Clean Room",
+    "icon": "house.fill",
+    "phase": "responsibility",
+    "description": "Maintain cleanliness and ownership",
+
+    "traits": [
+      {"title": "Responsibility", "subtitle": "Own your space", "icon": "checkmark.circle"},
+      {"title": "Discipline", "subtitle": "Maintain routine", "icon": "brain"},
+      {"title": "Order", "subtitle": "Keep things organized", "icon": "square.grid.2x2"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Clean environment builds mindset",
+      "points": [
+        "Encourages ownership",
+        "Improves mental clarity",
+        "Builds discipline"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Mess leads to disorder",
+      "points": [
+        "Creates cluttered thinking",
+        "Reduces responsibility",
+        "Builds careless habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage ownership",
+      "points": [
+        "Assign responsibility",
+        "Avoid doing it yourself",
+        "Appreciate effort"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Own your space!"
+  },
+
+  {
+    "id": "R003",
+    "title": "Help Parents",
+    "icon": "person.2.fill",
+    "phase": "responsibility",
+    "description": "Support family members at home",
+
+    "traits": [
+      {"title": "Responsibility", "subtitle": "Support family", "icon": "checkmark.circle"},
+      {"title": "Awareness", "subtitle": "Understand needs", "icon": "eye"},
+      {"title": "Confidence", "subtitle": "Contribute actively", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Helping builds empathy",
+      "points": [
+        "Encourages empathy",
+        "Builds responsibility",
+        "Strengthens family bond"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Lack of contribution affects behavior",
+      "points": [
+        "Creates dependency",
+        "Reduces empathy",
+        "Builds selfish habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage involvement",
+      "points": [
+        "Assign small tasks",
+        "Appreciate help",
+        "Avoid overburdening"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Helping hands, strong bonds!"
+  },
+
+  {
+    "id": "R004",
+    "title": "Follow Instructions",
+    "icon": "list.bullet",
+    "phase": "responsibility",
+    "description": "Learn to follow directions properly",
+
+    "traits": [
+      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "timer"},
+      {"title": "Focus", "subtitle": "Pay attention", "icon": "target"},
+      {"title": "Discipline", "subtitle": "Follow rules", "icon": "brain"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Following instructions builds discipline",
+      "points": [
+        "Improves learning ability",
+        "Builds focus",
+        "Encourages structured behavior"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Ignoring leads to mistakes",
+      "points": [
+        "Frequent errors",
+        "Poor understanding",
+        "Lack of discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Guide patiently",
+      "points": [
+        "Give clear instructions",
+        "Ensure understanding",
+        "Avoid shouting"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Listen, follow, succeed!"
+  },
+
+  {
+    "id": "R005",
+    "title": "Complete Homework",
+    "icon": "doc.text.fill",
+    "phase": "responsibility",
+    "description": "Finish assigned tasks on time",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Follow study routine", "icon": "brain"},
+      {"title": "Responsibility", "subtitle": "Complete tasks", "icon": "checkmark.circle"},
+      {"title": "Consistency", "subtitle": "Daily effort", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Completing work builds accountability",
+      "points": [
+        "Builds discipline",
+        "Improves academic performance",
+        "Encourages responsibility"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Incomplete work affects growth",
+      "points": [
+        "Poor academic performance",
+        "Lack of responsibility",
+        "Weak discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage routine",
+      "points": [
+        "Set fixed study time",
+        "Avoid distractions",
+        "Support but don’t do"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Finish what you start!"
+  },
+
+  {
+    "id": "R006",
+    "title": "Manage Time",
+    "icon": "clock.fill",
+    "phase": "responsibility",
+    "description": "Learn to manage daily time effectively",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Follow schedule", "icon": "brain"},
+      {"title": "Focus", "subtitle": "Prioritize tasks", "icon": "target"},
+      {"title": "Consistency", "subtitle": "Stick to routine", "icon": "repeat"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Time management builds efficiency",
+      "points": [
+        "Improves productivity",
+        "Reduces stress",
+        "Builds structured thinking"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Poor time use creates problems",
+      "points": [
+        "Missed deadlines",
+        "Increased stress",
+        "Lack of discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Teach planning",
+      "points": [
+        "Use simple schedules",
+        "Set clear priorities",
+        "Encourage routine"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Time is your power!"
+  },
+
+  {
+    "id": "R007",
+    "title": "Take Care of Belongings",
+    "icon": "bag.fill",
+    "phase": "responsibility",
+    "description": "Maintain and protect personal items",
+
+    "traits": [
+      {"title": "Responsibility", "subtitle": "Care for own things", "icon": "checkmark.circle"},
+      {"title": "Awareness", "subtitle": "Understand value", "icon": "eye"},
+      {"title": "Independence", "subtitle": "Manage without help", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Ownership builds maturity",
+      "points": [
+        "Encourages accountability",
+        "Builds respect for belongings",
+        "Promotes independence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Carelessness increases",
+      "points": [
+        "Losing items frequently",
+        "Lack of responsibility",
+        "Dependency on others"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage ownership",
+      "points": [
+        "Avoid replacing lost items immediately",
+        "Teach value of belongings",
+        "Appreciate responsibility"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Take care, take charge!"
+  },
+
+  {
+    "id": "R008",
+    "title": "Be On Time",
+    "icon": "alarm.fill",
+    "phase": "responsibility",
+    "description": "Develop punctuality in daily life",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Respect time", "icon": "brain"},
+      {"title": "Consistency", "subtitle": "Be punctual daily", "icon": "repeat"},
+      {"title": "Responsibility", "subtitle": "Value commitments", "icon": "checkmark.circle"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Punctuality builds reliability",
+      "points": [
+        "Creates trust",
+        "Improves time management",
+        "Builds discipline"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Delays affect behavior",
+      "points": [
+        "Missed opportunities",
+        "Creates bad impression",
+        "Lack of discipline"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Build time awareness",
+      "points": [
+        "Start preparation early",
+        "Avoid last-minute rush",
+        "Model punctuality"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Be on time, every time!"
+  },
+
+  {
+    "id": "R009",
+    "title": "Make Simple Decisions",
+    "icon": "checkmark.seal.fill",
+    "phase": "responsibility",
+    "description": "Encourage independent decision-making",
+
+    "traits": [
+      {"title": "Independence", "subtitle": "Make own choices", "icon": "person"},
+      {"title": "Confidence", "subtitle": "Trust decisions", "icon": "star"},
+      {"title": "Awareness", "subtitle": "Understand outcomes", "icon": "eye"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Decision-making builds maturity",
+      "points": [
+        "Improves confidence",
+        "Encourages independence",
+        "Builds critical thinking"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Dependency increases",
+      "points": [
+        "Fear of decision-making",
+        "Low confidence",
+        "Over-dependence on others"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Guide decisions",
+      "points": [
+        "Give choices",
+        "Discuss outcomes",
+        "Avoid controlling"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Choose wisely, grow confidently!"
+  },
+
+  {
+    "id": "R010",
+    "title": "Follow Rules",
+    "icon": "shield.fill",
+    "phase": "responsibility",
+    "description": "Understand and follow basic rules",
+
+    "traits": [
+      {"title": "Self-Control", "subtitle": "Control behavior", "icon": "timer"},
+      {"title": "Discipline", "subtitle": "Respect rules", "icon": "brain"},
+      {"title": "Awareness", "subtitle": "Understand limits", "icon": "eye"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Rules build structure",
+      "points": [
+        "Develops discipline",
+        "Ensures safety",
+        "Builds responsible behavior"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Lack of control creates issues",
+      "points": [
+        "Impulsive behavior",
+        "Disrespect for boundaries",
+        "Unsafe actions"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Teach with clarity",
+      "points": [
+        "Explain rules clearly",
+        "Be consistent",
+        "Avoid harsh punishment"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Rules guide success!"
+  },
+
+  {
+    "id": "A001",
+    "title": "Math Practice",
+    "icon": "plus.slash.minus",
+    "phase": "academics",
+    "description": "Build confidence in mathematics",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Solve problems carefully", "icon": "target"},
+      {"title": "Consistency", "subtitle": "Practice daily", "icon": "repeat"},
+      {"title": "Confidence", "subtitle": "Trust your ability", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Practice builds logical thinking",
+      "points": [
+        "Improves problem-solving skills",
+        "Builds confidence in numbers",
+        "Enhances logical reasoning"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Math fear develops",
+      "points": [
+        "Weak problem-solving ability",
+        "Low confidence",
+        "Avoidance of challenges"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Make learning stress-free",
+      "points": [
+        "Encourage practice without pressure",
+        "Celebrate small wins",
+        "Avoid comparison"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Practice makes you powerful!"
+  },
+
+  {
+    "id": "A002",
+    "title": "Learn New Words",
+    "icon": "text.book.closed",
+    "phase": "academics",
+    "description": "Enhance vocabulary and language skills",
+
+    "traits": [
+      {"title": "Awareness", "subtitle": "Understand meanings", "icon": "eye"},
+      {"title": "Consistency", "subtitle": "Learn daily", "icon": "repeat"},
+      {"title": "Confidence", "subtitle": "Use new words", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Vocabulary builds communication",
+      "points": [
+        "Improves speaking skills",
+        "Enhances understanding",
+        "Builds confidence in communication"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Language skills weaken",
+      "points": [
+        "Limited vocabulary",
+        "Difficulty expressing ideas",
+        "Low confidence"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage usage",
+      "points": [
+        "Use words in conversation",
+        "Make it fun",
+        "Avoid forcing memorization"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Words build your world!"
+  },
+
+  {
+    "id": "A003",
+    "title": "Solve Puzzles",
+    "icon": "brain.head.profile",
+    "phase": "academics",
+    "description": "Improve logical and analytical skills",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Stay engaged", "icon": "target"},
+      {"title": "Awareness", "subtitle": "Recognize patterns", "icon": "eye"},
+      {"title": "Confidence", "subtitle": "Solve challenges", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Puzzles build thinking ability",
+      "points": [
+        "Enhances logical reasoning",
+        "Improves problem-solving",
+        "Builds patience"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Thinking skills reduce",
+      "points": [
+        "Weak reasoning ability",
+        "Low problem-solving skills",
+        "Reduced mental engagement"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage thinking",
+      "points": [
+        "Provide age-appropriate puzzles",
+        "Avoid giving answers quickly",
+        "Appreciate effort"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Think smart, grow sharp!"
+  },
+
+  {
+    "id": "A004",
+    "title": "Revise Daily",
+    "icon": "arrow.clockwise",
+    "phase": "academics",
+    "description": "Strengthen memory through revision",
+
+    "traits": [
+      {"title": "Consistency", "subtitle": "Revise regularly", "icon": "repeat"},
+      {"title": "Discipline", "subtitle": "Follow study plan", "icon": "brain"},
+      {"title": "Focus", "subtitle": "Stay attentive", "icon": "target"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Revision strengthens memory",
+      "points": [
+        "Improves retention",
+        "Reduces exam stress",
+        "Builds strong foundation"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Forgetting increases",
+      "points": [
+        "Poor memory retention",
+        "Exam stress",
+        "Weak understanding"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage routine",
+      "points": [
+        "Set short revision sessions",
+        "Avoid overload",
+        "Keep it consistent"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Revise to rise!"
+  },
+
+  {
+    "id": "A005",
+    "title": "Ask Doubts",
+    "icon": "questionmark.circle.fill",
+    "phase": "academics",
+    "description": "Clarify concepts by asking questions",
+
+    "traits": [
+      {"title": "Confidence", "subtitle": "Ask without fear", "icon": "star"},
+      {"title": "Awareness", "subtitle": "Identify gaps", "icon": "eye"},
+      {"title": "Independence", "subtitle": "Seek clarity", "icon": "person"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Clarity builds strong learning",
+      "points": [
+        "Improves understanding",
+        "Builds confidence",
+        "Encourages active learning"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Confusion builds up",
+      "points": [
+        "Weak concepts",
+        "Low confidence",
+        "Fear of subjects"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage questioning",
+      "points": [
+        "Never shame questions",
+        "Support curiosity",
+        "Promote discussion"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Ask to understand!"
+  },
+
+  {
+    "id": "A006",
+    "title": "Writing Practice",
+    "icon": "pencil.and.outline",
+    "phase": "academics",
+    "description": "Improve writing skills through regular practice",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Write with attention", "icon": "target"},
+      {"title": "Consistency", "subtitle": "Practice regularly", "icon": "repeat"},
+      {"title": "Confidence", "subtitle": "Express clearly", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Writing builds expression and clarity",
+      "points": [
+        "Improves communication skills",
+        "Enhances clarity of thought",
+        "Builds confidence in expression"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Expression becomes weak",
+      "points": [
+        "Poor writing skills",
+        "Difficulty expressing ideas",
+        "Low confidence"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage writing",
+      "points": [
+        "Give small writing tasks",
+        "Avoid over-correcting",
+        "Appreciate effort"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Write to express!"
+  },
+
+  {
+    "id": "A007",
+    "title": "Read and Understand",
+    "icon": "doc.text.magnifyingglass",
+    "phase": "academics",
+    "description": "Focus on understanding concepts while reading",
+
+    "traits": [
+      {"title": "Focus", "subtitle": "Read attentively", "icon": "target"},
+      {"title": "Awareness", "subtitle": "Understand concepts", "icon": "eye"},
+      {"title": "Discipline", "subtitle": "Avoid distractions", "icon": "brain"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Understanding builds strong learning",
+      "points": [
+        "Improves comprehension",
+        "Strengthens concepts",
+        "Enhances thinking ability"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Surface learning happens",
+      "points": [
+        "Weak understanding",
+        "Poor performance",
+        "Rote learning habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage understanding",
+      "points": [
+        "Ask what they understood",
+        "Avoid forcing memorization",
+        "Encourage discussion"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Understand, don’t memorize!"
+  },
+
+  {
+    "id": "A008",
+    "title": "Make Notes",
+    "icon": "note.text",
+    "phase": "academics",
+    "description": "Organize learning through note-making",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Maintain study habit", "icon": "brain"},
+      {"title": "Focus", "subtitle": "Capture key points", "icon": "target"},
+      {"title": "Responsibility", "subtitle": "Own your learning", "icon": "checkmark.circle"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Notes improve retention",
+      "points": [
+        "Helps organize information",
+        "Improves memory",
+        "Enhances revision"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Learning becomes scattered",
+      "points": [
+        "Difficulty revising",
+        "Weak retention",
+        "Poor organization"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage note-making",
+      "points": [
+        "Teach simple note formats",
+        "Avoid over-complication",
+        "Encourage consistency"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Write it, remember it!"
+  },
+
+  {
+    "id": "A009",
+    "title": "Self Study",
+    "icon": "person.fill.checkmark",
+    "phase": "academics",
+    "description": "Develop independent learning habits",
+
+    "traits": [
+      {"title": "Independence", "subtitle": "Study on your own", "icon": "person"},
+      {"title": "Discipline", "subtitle": "Follow study routine", "icon": "brain"},
+      {"title": "Confidence", "subtitle": "Trust your ability", "icon": "star"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Independent learning builds strength",
+      "points": [
+        "Builds self-reliance",
+        "Improves understanding",
+        "Boosts confidence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Dependency increases",
+      "points": [
+        "Over-reliance on others",
+        "Low confidence",
+        "Weak learning habits"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Encourage independence",
+      "points": [
+        "Avoid constant help",
+        "Let them try first",
+        "Support when needed"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Learn on your own!"
+  },
+
+  {
+    "id": "A010",
+    "title": "Prepare for Tests",
+    "icon": "checkmark.seal",
+    "phase": "academics",
+    "description": "Develop effective test preparation habits",
+
+    "traits": [
+      {"title": "Discipline", "subtitle": "Follow study plan", "icon": "brain"},
+      {"title": "Consistency", "subtitle": "Prepare regularly", "icon": "repeat"},
+      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "timer"}
+    ],
+
+    "whyItMatters": {
+      "title": "Why This Matters",
+      "subtitle": "Preparation builds performance",
+      "points": [
+        "Reduces exam stress",
+        "Improves performance",
+        "Builds confidence"
+      ],
+      "type": "positive"
+    },
+
+    "ifIgnored": {
+      "title": "If Ignored",
+      "subtitle": "Lack of preparation causes stress",
+      "points": [
+        "Poor performance",
+        "High stress",
+        "Low confidence"
+      ],
+      "type": "negative"
+    },
+
+    "parentTips": {
+      "title": "Tips for Parents",
+      "subtitle": "Support preparation",
+      "points": [
+        "Create study plan",
+        "Avoid pressure",
+        "Encourage breaks"
+      ],
+      "type": "neutral"
+    },
+
+    "motivationLine": "Prepare today, succeed tomorrow!"
+  }
+]

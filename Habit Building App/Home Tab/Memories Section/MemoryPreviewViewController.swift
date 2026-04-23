@@ -1,0 +1,190 @@
+import UIKit
+
+final class MemoryPreviewViewController: UIViewController {
+
+    private let previewImage: UIImage
+    private let titleText: String
+    private let tagText: String
+    private let descriptionText: String
+    private let date: Date?
+    private let shareAction: ((MemoryPreviewViewController) -> Void)?
+    private let showsInfoPanel: Bool
+
+    private let imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+
+    private let infoContainer: UIView = {
+        let view = UIView()
+        view.backgroundColor = .white
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        label.textColor = .black
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let dateLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+        label.textColor = UIColor.black.withAlphaComponent(0.7)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let tagLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        label.textColor = UIColor.systemBlue
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let descriptionLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+        label.textColor = UIColor.black.withAlphaComponent(0.82)
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    init(
+        memory: MemoryCardDisplay,
+        showsInfoPanel: Bool = true,
+        shareAction: ((MemoryPreviewViewController) -> Void)? = nil
+    ) {
+        self.previewImage = memory.image
+        self.titleText = memory.title
+        self.tagText = memory.tag
+        self.descriptionText = memory.details
+        self.date = memory.date
+        self.shareAction = shareAction
+        self.showsInfoPanel = showsInfoPanel
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    init(
+        image: UIImage,
+        titleText: String,
+        tagText: String = "",
+        descriptionText: String,
+        date: Date? = nil,
+        showsInfoPanel: Bool = true,
+        shareAction: ((MemoryPreviewViewController) -> Void)? = nil
+    ) {
+        self.previewImage = image
+        self.titleText = titleText
+        self.tagText = tagText
+        self.descriptionText = descriptionText
+        self.date = date
+        self.shareAction = shareAction
+        self.showsInfoPanel = showsInfoPanel
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupUI()
+        configure()
+    }
+
+    private func setupUI() {
+        view.backgroundColor = .white
+
+        if shareAction != nil {
+            navigationItem.rightBarButtonItem = UIBarButtonItem(
+                image: UIImage(systemName: "square.and.arrow.up"),
+                style: .plain,
+                target: self,
+                action: #selector(shareTapped)
+            )
+            navigationItem.rightBarButtonItem?.tintColor = .black
+        }
+
+        if !showsInfoPanel {
+            navigationItem.title = titleText
+        }
+
+        view.addSubview(imageView)
+
+        if showsInfoPanel {
+            view.addSubview(infoContainer)
+            infoContainer.addSubview(titleLabel)
+            infoContainer.addSubview(dateLabel)
+            infoContainer.addSubview(tagLabel)
+            infoContainer.addSubview(descriptionLabel)
+
+            let imageHeight = UIScreen.main.bounds.height * 0.52
+
+            NSLayoutConstraint.activate([
+                imageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                imageView.heightAnchor.constraint(equalToConstant: imageHeight),
+
+                infoContainer.topAnchor.constraint(equalTo: imageView.bottomAnchor),
+                infoContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                infoContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                infoContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+                titleLabel.topAnchor.constraint(equalTo: infoContainer.topAnchor, constant: 20),
+                titleLabel.leadingAnchor.constraint(equalTo: infoContainer.leadingAnchor, constant: 20),
+                titleLabel.trailingAnchor.constraint(equalTo: infoContainer.trailingAnchor, constant: -20),
+
+                dateLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
+                dateLabel.leadingAnchor.constraint(equalTo: infoContainer.leadingAnchor, constant: 20),
+                dateLabel.trailingAnchor.constraint(equalTo: infoContainer.trailingAnchor, constant: -20),
+
+                tagLabel.topAnchor.constraint(equalTo: dateLabel.bottomAnchor, constant: 12),
+                tagLabel.leadingAnchor.constraint(equalTo: infoContainer.leadingAnchor, constant: 20),
+                tagLabel.trailingAnchor.constraint(equalTo: infoContainer.trailingAnchor, constant: -20),
+
+                descriptionLabel.topAnchor.constraint(equalTo: tagLabel.bottomAnchor, constant: 10),
+                descriptionLabel.leadingAnchor.constraint(equalTo: infoContainer.leadingAnchor, constant: 20),
+                descriptionLabel.trailingAnchor.constraint(equalTo: infoContainer.trailingAnchor, constant: -20)
+            ])
+        } else {
+            NSLayoutConstraint.activate([
+                imageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                imageView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            ])
+        }
+    }
+
+    private func configure() {
+        imageView.image = previewImage
+        titleLabel.text = titleText
+        tagLabel.text = tagText.isEmpty ? nil : "Tag: \(tagText)"
+        descriptionLabel.text = descriptionText.isEmpty ? "No description added yet." : descriptionText
+
+        if let date {
+            let formatter = DateFormatter()
+            formatter.dateStyle = .medium
+            dateLabel.text = formatter.string(from: date)
+        } else {
+            dateLabel.text = nil
+        }
+    }
+
+    @objc private func shareTapped() {
+        shareAction?(self)
+    }
+}
