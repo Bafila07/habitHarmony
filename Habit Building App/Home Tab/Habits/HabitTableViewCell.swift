@@ -8,7 +8,7 @@ final class HabitTableViewCell: UITableViewCell {
     @IBOutlet weak var iconContainerView: UIView!
     @IBOutlet weak var iconImageView: UIImageView!
     @IBOutlet weak var habitTitleLabel: UILabel!
-    @IBOutlet weak var statusLabel: UILabel?
+    @IBOutlet weak var statusLabel: TagPaddingLabel?
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -31,7 +31,7 @@ final class HabitTableViewCell: UITableViewCell {
         cardView.layer.masksToBounds = false
         contentView.clipsToBounds = true
 
-        // Add subtle shadow for premium feel
+        // Subtle shadow for premium feel
         cardView.layer.shadowColor = UIColor.black.cgColor
         cardView.layer.shadowOffset = CGSize(width: 0, height: 2)
         cardView.layer.shadowRadius = 4
@@ -45,34 +45,42 @@ final class HabitTableViewCell: UITableViewCell {
 
         habitTitleLabel.font = UIFont.systemFont(ofSize: 16, weight: .medium)
 
-        statusLabel?.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        // Capsule badge setup
+        statusLabel?.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
+        statusLabel?.textAlignment = .center
+        statusLabel?.clipsToBounds = true
+        statusLabel?.layer.cornerRadius = 11  // half of ~22pt height = perfect pill
     }
 
     private func applyStyle(for status: HabitStatus) {
         switch status {
         case .approved:
-            cardView.backgroundColor = UIColor(red: 0.88, green: 0.96, blue: 0.91, alpha: 1.0)  // Light green
+            cardView.backgroundColor = UIColor(red: 0.88, green: 0.96, blue: 0.91, alpha: 1.0)
             habitTitleLabel.textColor = UIColor(red: 0.05, green: 0.32, blue: 0.13, alpha: 1.0)
-            statusLabel?.textColor = UIColor(red: 0.20, green: 0.60, blue: 0.35, alpha: 1.0)
             iconImageView.tintColor = UIColor(red: 0.20, green: 0.60, blue: 0.35, alpha: 1.0)
+            statusLabel?.textColor = UIColor(red: 0.10, green: 0.48, blue: 0.24, alpha: 1.0)
+            statusLabel?.backgroundColor = UIColor(red: 0.82, green: 0.96, blue: 0.87, alpha: 1.0)
 
         case .rejected:
-            cardView.backgroundColor = UIColor(red: 1.00, green: 0.92, blue: 0.92, alpha: 1.0)  // Light red
+            cardView.backgroundColor = UIColor(red: 1.00, green: 0.92, blue: 0.92, alpha: 1.0)
             habitTitleLabel.textColor = UIColor(red: 0.60, green: 0.10, blue: 0.10, alpha: 1.0)
-            statusLabel?.textColor = .systemRed
             iconImageView.tintColor = .systemRed
+            statusLabel?.textColor = UIColor(red: 0.75, green: 0.10, blue: 0.10, alpha: 1.0)
+            statusLabel?.backgroundColor = UIColor(red: 1.00, green: 0.82, blue: 0.82, alpha: 1.0)
 
         case .pendingApproval:
-            cardView.backgroundColor = UIColor(red: 1.00, green: 0.97, blue: 0.88, alpha: 1.0)  // Light orange
+            cardView.backgroundColor = UIColor(red: 1.00, green: 0.97, blue: 0.88, alpha: 1.0)
             habitTitleLabel.textColor = .label
-            statusLabel?.textColor = .systemOrange
             iconImageView.tintColor = .systemOrange
+            statusLabel?.textColor = UIColor(red: 0.82, green: 0.48, blue: 0.00, alpha: 1.0)
+            statusLabel?.backgroundColor = UIColor(red: 1.00, green: 0.92, blue: 0.76, alpha: 1.0)
 
         case .notDone:
             cardView.backgroundColor = UIColor.secondarySystemGroupedBackground
             habitTitleLabel.textColor = .label
-            statusLabel?.textColor = .secondaryLabel
             iconImageView.tintColor = .systemGray
+            statusLabel?.textColor = .secondaryLabel
+            statusLabel?.backgroundColor = UIColor.systemGray5
         }
     }
 }
