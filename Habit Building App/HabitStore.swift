@@ -20,6 +20,7 @@ class HabitStore {
         let parentHabit = Habit(
             habitId: habitId,
             title: title,
+            icon: icon,
             status: .notDone,
             assignedDates: assignedDates
         )
@@ -32,7 +33,6 @@ class HabitStore {
         parentHabits.removeAll { $0.habitId == habitId }
         onHabitsUpdated?()
     }
-
 
     func parentApproved(habitId: String) {
         if let pi = parentHabits.firstIndex(where: { $0.habitId == habitId }) {

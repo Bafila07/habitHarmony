@@ -3,6 +3,9 @@
 //  Habit Harmony
 //
 
+//made changes by priyanshu bafila
+//made changes by nandini khandelwal
+
 import UIKit
 
 final class AddHabitTableViewController: UITableViewController {
@@ -52,7 +55,8 @@ final class AddHabitTableViewController: UITableViewController {
 
     @objc private func doneTapped() {
         guard let name = habitNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !name.isEmpty else {
+            !name.isEmpty
+        else {
             print("DEBUG: name is empty, returning")
             return
         }
@@ -71,46 +75,48 @@ final class AddHabitTableViewController: UITableViewController {
         switch mode {
 
         case .add:
-            let alert = UIAlertController(title: "Coming soon", message: nil, preferredStyle: .alert)
-            
-//            let habitList = HabitList(
-//                id: UUID().uuidString,
-//                title: name,
-//                icon: habitTemplate?.icon ?? "star",
-//                phase: habitTemplate?.phase ?? .growth,
-//                description: description,
-//                traits: habitTemplate?.traits ?? [],
-//                benefits: habitTemplate?.benefits ?? [],
-//                harms: habitTemplate?.harms ?? [],
-////                points:0,
-////                periodInDays: selectedPeriod
-//            )
-//            HabitDataModel.shared.addHabit(habitList)
-//
-//            let todayHabit = Habit(
-//                habitId: habitList.id,
-//                title: name,
-//                status: .notDone,
-//                assignedDates: assignedDates
-//            )
-//            HabitDataModel.shared.addUserHabit(todayHabit)
-//            HabitStore.shared.addHabit(
-//                habitId: habitList.id,
-//                title: name,
-//                icon: habitTemplate?.icon ?? "star",
-//                assignedDates: assignedDates
-//            )
+            let alert = UIAlertController(
+                title: "Coming soon", message: nil, preferredStyle: .alert)
+
+        //            let habitList = HabitList(
+        //                id: UUID().uuidString,
+        //                title: name,
+        //                icon: habitTemplate?.icon ?? "star",
+        //                phase: habitTemplate?.phase ?? .growth,
+        //                description: description,
+        //                traits: habitTemplate?.traits ?? [],
+        //                benefits: habitTemplate?.benefits ?? [],
+        //                harms: habitTemplate?.harms ?? [],
+        ////                points:0,
+        ////                periodInDays: selectedPeriod
+        //            )
+        //            HabitDataModel.shared.addHabit(habitList)
+        //
+        //            let todayHabit = Habit(
+        //                habitId: habitList.id,
+        //                title: name,
+        //                status: .notDone,
+        //                assignedDates: assignedDates
+        //            )
+        //            HabitDataModel.shared.addUserHabit(todayHabit)
+        //            HabitStore.shared.addHabit(
+        //                habitId: habitList.id,
+        //                title: name,
+        //                icon: habitTemplate?.icon ?? "star",
+        //                assignedDates: assignedDates
+        //            )
 
         case .edit:
             guard var updatedHabit = habitTemplate else { return }
             updatedHabit.title = name
             updatedHabit.description = description
-//            updatedHabit.periodInDays = selectedPeriod
+            //            updatedHabit.periodInDays = selectedPeriod
             HabitDataModel.shared.updateHabit(updatedHabit)
 
             let todayHabit = Habit(
                 habitId: updatedHabit.id,
                 title: name,
+                icon: updatedHabit.icon,
                 status: .notDone,
                 assignedDates: assignedDates
             )
@@ -136,7 +142,7 @@ final class AddHabitTableViewController: UITableViewController {
         guard let habit = habitTemplate else { return }
         habitNameTextField.text = habit.title
         habitDescriptionTextField.text = habit.description
-//        selectedPeriod = habit.periodInDays
+        //        selectedPeriod = habit.periodInDays
         updatePeriodButton()
     }
 
@@ -164,7 +170,8 @@ final class AddHabitTableViewController: UITableViewController {
         }
         let confirmAction = UIAlertAction(title: "Confirm", style: .default) { _ in
             if let text = alert.textFields?.first?.text,
-               let days = Int(text), days > 0 {
+                let days = Int(text), days > 0
+            {
                 self.selectedPeriod = days
                 self.updatePeriodButton()
             }
@@ -184,7 +191,8 @@ final class AddHabitTableViewController: UITableViewController {
 
         let alert = UIAlertController(
             title: "Habit Already Assigned",
-            message: "\(habit.title) is already assigned until \(endDateText). Delete it first before assigning it again.",
+            message:
+                "\(habit.title) is already assigned until \(endDateText). Delete it first before assigning it again.",
             preferredStyle: .alert
         )
 
@@ -199,9 +207,10 @@ final class AddHabitTableViewController: UITableViewController {
             preferredStyle: .alert
         )
 
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
-            self.dismiss(animated: true)
-        })
+        alert.addAction(
+            UIAlertAction(title: "OK", style: .default) { _ in
+                self.dismiss(animated: true)
+            })
 
         present(alert, animated: true)
     }
