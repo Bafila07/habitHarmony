@@ -16,7 +16,7 @@
                 <rect key="frame" x="0.0" y="0.0" width="547" height="391"/>
                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                 <subviews>
-                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" translatesAutoresizingMaskIntoConstraints="NO" id="xK0-7f-UbT">
+                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fill" translatesAutoresizingMaskIntoConstraints="NO" id="xK0-7f-UbT">
                         <rect key="frame" x="0.0" y="0.0" width="547" height="391"/>
                         <subviews>
                             <stackView opaque="NO" contentMode="scaleToFill" distribution="fillProportionally" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="Ja0-zp-AR5">

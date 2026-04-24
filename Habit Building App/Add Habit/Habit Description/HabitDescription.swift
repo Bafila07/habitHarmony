@@ -63,29 +63,35 @@ class HabitDescription: UIViewController, UICollectionViewDelegate, UICollection
             .header,
             .info(habit.whyItMatters),
             .info(habit.ifIgnored),
-            .info(habit.parentTips)
+            .info(habit.parentTips),
         ]
 
         collectionView.reloadData()
     }
 
     // MARK: - DATASOURCE
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int)
+        -> Int
+    {
         return sections.count
     }
 
-    func collectionView(_ collectionView: UICollectionView,
-                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
 
         let currentSection = sections[indexPath.item]
 
         switch currentSection {
 
         case .header:
-            guard let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: "HeaderCell",
-                for: indexPath
-            ) as? HeaderCollectionViewCell else {
+            guard
+                let cell = collectionView.dequeueReusableCell(
+                    withReuseIdentifier: "HeaderCell",
+                    for: indexPath
+                ) as? HeaderCollectionViewCell
+            else {
                 return UICollectionViewCell()
             }
 
@@ -96,10 +102,12 @@ class HabitDescription: UIViewController, UICollectionViewDelegate, UICollection
             return cell
 
         case .info(let sectionData):
-            guard let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: "InfoCardsCollectionViewCell",
-                for: indexPath
-            ) as? InfoCardsCollectionViewCell else {
+            guard
+                let cell = collectionView.dequeueReusableCell(
+                    withReuseIdentifier: "InfoCardsCollectionViewCell",
+                    for: indexPath
+                ) as? InfoCardsCollectionViewCell
+            else {
                 return UICollectionViewCell()
             }
 
@@ -141,15 +149,19 @@ class HabitDescription: UIViewController, UICollectionViewDelegate, UICollection
 
     // MARK: - ACTIONS
     @IBAction func addHabitTapped(_ sender: UIButton) {
-        guard presentedViewController == nil else { return }
+        // Walk up to the root presenter (TabBarController) to avoid double-present crash
+        var presenter: UIViewController = self
+        while let parent = presenter.parent { presenter = parent }
+        guard presenter.presentedViewController == nil else { return }
         performSegue(withIdentifier: "habit_description_to_add_habit", sender: nil)
     }
 
     // MARK: - NAVIGATION
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "habit_description_to_add_habit",
-           let navController = segue.destination as? UINavigationController,
-           let addHabitVC = navController.topViewController as? AddHabitTableViewController {
+            let navController = segue.destination as? UINavigationController,
+            let addHabitVC = navController.topViewController as? AddHabitTableViewController
+        {
 
             addHabitVC.mode = .edit
             addHabitVC.habitTemplate = habit

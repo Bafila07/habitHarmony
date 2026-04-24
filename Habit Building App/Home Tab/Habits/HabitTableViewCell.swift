@@ -2,90 +2,77 @@ import UIKit
 
 final class HabitTableViewCell: UITableViewCell {
 
+    static let reuseID = "HabitTableViewCell"
+
     @IBOutlet weak var cardView: UIView!
+    @IBOutlet weak var iconContainerView: UIView!
+    @IBOutlet weak var iconImageView: UIImageView!
     @IBOutlet weak var habitTitleLabel: UILabel!
     @IBOutlet weak var statusLabel: UILabel?
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        setupCard()
+        setupUI()
     }
 
     func configure(with habit: Habit) {
         habitTitleLabel.text = habit.title
+        iconImageView.image = UIImage(systemName: habit.icon) ?? UIImage(systemName: "star.fill")
         statusLabel?.text = habit.status.displayText
         applyStyle(for: habit.status)
     }
 
-    private func setupCard() {
+    private func setupUI() {
         selectionStyle = .none
         backgroundColor = .clear
         contentView.backgroundColor = .clear
 
-        cardView.layer.cornerRadius = 16
-        cardView.clipsToBounds = true
-        cardView.translatesAutoresizingMaskIntoConstraints = false
-        setupStatusLabelIfNeeded()
+        cardView.layer.cornerRadius = 18
+        cardView.layer.masksToBounds = false
+        contentView.clipsToBounds = true
 
-        NSLayoutConstraint.activate([
-            cardView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
-            cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
-            cardView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            cardView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            cardView.heightAnchor.constraint(equalToConstant: 56)
-        ])
-    }
+        // Add subtle shadow for premium feel
+        cardView.layer.shadowColor = UIColor.black.cgColor
+        cardView.layer.shadowOffset = CGSize(width: 0, height: 2)
+        cardView.layer.shadowRadius = 4
+        cardView.layer.shadowOpacity = 0.05
 
-    private func setupStatusLabelIfNeeded() {
-        guard statusLabel == nil else { return }
+        iconContainerView.layer.cornerRadius = 12
+        iconContainerView.backgroundColor = .white
 
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        label.textAlignment = .right
-        label.setContentCompressionResistancePriority(.required, for: .horizontal)
-        label.setContentHuggingPriority(.required, for: .horizontal)
-        label.translatesAutoresizingMaskIntoConstraints = false
+        iconImageView.contentMode = .scaleAspectFit
+        iconImageView.tintColor = .systemGreen
 
-        if let stackView = habitTitleLabel.superview as? UIStackView {
-            stackView.alignment = .center
-            stackView.distribution = .fill
-            stackView.addArrangedSubview(label)
-        } else {
-            cardView.addSubview(label)
+        habitTitleLabel.font = UIFont.systemFont(ofSize: 16, weight: .medium)
 
-            habitTitleLabel.translatesAutoresizingMaskIntoConstraints = false
-
-            NSLayoutConstraint.activate([
-                label.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
-                label.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
-
-                habitTitleLabel.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
-                habitTitleLabel.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
-                habitTitleLabel.trailingAnchor.constraint(lessThanOrEqualTo: label.leadingAnchor, constant: -12)
-            ])
-        }
-
-        statusLabel = label
+        statusLabel?.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
     }
 
     private func applyStyle(for status: HabitStatus) {
         switch status {
         case .approved:
-            cardView.backgroundColor = UIColor.systemGreen.withAlphaComponent(0.22)
+            cardView.backgroundColor = UIColor(red: 0.88, green: 0.96, blue: 0.91, alpha: 1.0)  // Light green
             habitTitleLabel.textColor = UIColor(red: 0.05, green: 0.32, blue: 0.13, alpha: 1.0)
-            statusLabel?.textColor = UIColor.systemGreen
+            statusLabel?.textColor = UIColor(red: 0.20, green: 0.60, blue: 0.35, alpha: 1.0)
+            iconImageView.tintColor = UIColor(red: 0.20, green: 0.60, blue: 0.35, alpha: 1.0)
+
         case .rejected:
-            cardView.backgroundColor = UIColor.systemRed.withAlphaComponent(0.18)
-            habitTitleLabel.textColor = UIColor(red: 0.55, green: 0.06, blue: 0.06, alpha: 1.0)
-            statusLabel?.textColor = UIColor.systemRed
+            cardView.backgroundColor = UIColor(red: 1.00, green: 0.92, blue: 0.92, alpha: 1.0)  // Light red
+            habitTitleLabel.textColor = UIColor(red: 0.60, green: 0.10, blue: 0.10, alpha: 1.0)
+            statusLabel?.textColor = .systemRed
+            iconImageView.tintColor = .systemRed
+
         case .pendingApproval:
-            cardView.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.2)
-            habitTitleLabel.textColor = UIColor.label
-            statusLabel?.textColor = UIColor.systemOrange
+            cardView.backgroundColor = UIColor(red: 1.00, green: 0.97, blue: 0.88, alpha: 1.0)  // Light orange
+            habitTitleLabel.textColor = .label
+            statusLabel?.textColor = .systemOrange
+            iconImageView.tintColor = .systemOrange
+
         case .notDone:
-            cardView.backgroundColor = .white
-            habitTitleLabel.textColor = UIColor.label
-            statusLabel?.textColor = UIColor.secondaryLabel
+            cardView.backgroundColor = UIColor.secondarySystemGroupedBackground
+            habitTitleLabel.textColor = .label
+            statusLabel?.textColor = .secondaryLabel
+            iconImageView.tintColor = .systemGray
         }
     }
 }

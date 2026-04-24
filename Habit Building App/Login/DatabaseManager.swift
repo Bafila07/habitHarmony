@@ -5,8 +5,8 @@
 //  Created by GEU on 28/03/26.
 //
 
-import SQLite3
 import Foundation
+import SQLite3
 
 class DatabaseManager {
 
@@ -33,11 +33,11 @@ class DatabaseManager {
     // MARK: - Create Table
     func createTable() {
         let query = """
-        CREATE TABLE IF NOT EXISTS users(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        email TEXT UNIQUE,
-        password TEXT);
-        """
+            CREATE TABLE IF NOT EXISTS users(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT UNIQUE,
+            password TEXT);
+            """
 
         var stmt: OpaquePointer?
         if sqlite3_prepare_v2(db, query, -1, &stmt, nil) == SQLITE_OK {
@@ -45,36 +45,37 @@ class DatabaseManager {
         }
         sqlite3_finalize(stmt)
     }
-    
+
     func getAllHabits() -> [Habit] {
-        
+
         var habits: [Habit] = []
-        
+
         let query = "SELECT * FROM habits"
-        
+
         var statement: OpaquePointer?
-        
+
         if sqlite3_prepare_v2(db, query, -1, &statement, nil) == SQLITE_OK {
-            
+
             while sqlite3_step(statement) == SQLITE_ROW {
-                
+
                 let id = String(cString: sqlite3_column_text(statement, 0))
                 let title = String(cString: sqlite3_column_text(statement, 1))
-                
+
                 // TEMP (adjust based on your DB structure)
                 let habit = Habit(
                     habitId: id,
                     title: title,
+                    icon: "star",  // Default icon
                     status: .pendingApproval,
                     assignedDates: []
                 )
-                
+
                 habits.append(habit)
             }
         }
-        
+
         sqlite3_finalize(statement)
-        
+
         return habits
     }
 
