@@ -38,6 +38,8 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
         habitsCollectionView.dataSource = self
         habitsCollectionView.delegate = self
         habitsCollectionView.setCollectionViewLayout(generateHabitListLayout(), animated: true)
+        view.backgroundColor = .white
+        habitsCollectionView.backgroundColor = .white
 
     }
 
