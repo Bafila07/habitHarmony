@@ -10,7 +10,7 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
-        <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="gTV-IL-0wX" customClass="HabitListCell" customModule="Habit_Harmony" customModuleProvider="target">
+        <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="gTV-IL-0wX" customClass="HabitListCell" customModule="Habit_Building_App" customModuleProvider="target">
             <rect key="frame" x="0.0" y="0.0" width="357" height="234"/>
             <autoresizingMask key="autoresizingMask"/>
             <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
@@ -59,11 +59,25 @@
                             </stackView>
                         </subviews>
                     </stackView>
+                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="iCn-fI-4sS">
+                        <rect key="frame" x="318" y="18" width="24" height="24"/>
+                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                        <state key="normal" title=""/>
+                        <buttonConfiguration key="configuration" style="plain" title=""/>
+                        <connections>
+                            <action selector="infoButtonTapped:" destination="gTV-IL-0wX" eventType="touchUpInside" id="H2x-4A-dqv"/>
+                        </connections>
+                    </button>
                 </subviews>
             </view>
             <viewLayoutGuide key="safeArea" id="ZTg-uK-7eu"/>
             <constraints>
                 <constraint firstItem="yhx-ZS-ubl" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" constant="10" id="3ln-Gx-gq1"/>
+                <constraint firstItem="iCn-fI-4sS" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" constant="18" id="4SM-DH-6Qw"/>
+                <constraint firstItem="gTV-IL-0wX" firstAttribute="trailing" secondItem="iCn-fI-4sS" secondAttribute="trailing" constant="18" id="9Pn-6b-Zm1"/>
+                <constraint firstItem="iCn-fI-4sS" firstAttribute="width" constant="24" id="N5Y-Sq-TJQ"/>
+                <constraint firstItem="iCn-fI-4sS" firstAttribute="height" constant="24" id="R3u-7u-6MZ"/>
                 <constraint firstAttribute="bottom" secondItem="yhx-ZS-ubl" secondAttribute="bottom" constant="10" id="Kzd-ly-Gnd"/>
                 <constraint firstItem="yhx-ZS-ubl" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" constant="10" id="uq9-Ku-EYX"/>
                 <constraint firstAttribute="trailing" secondItem="yhx-ZS-ubl" secondAttribute="trailing" constant="10" id="xus-au-IpG"/>
@@ -71,6 +85,7 @@
             <size key="customSize" width="357" height="234"/>
             <connections>
                 <outlet property="iconImage" destination="Cl1-7A-YLd" id="pDt-12-Zbe"/>
+                <outlet property="infoButton" destination="iCn-fI-4sS" id="fQy-l9-Wfd"/>
                 <outlet property="mainCardView" destination="yhx-ZS-ubl" id="gnx-76-Y0E"/>
                 <outlet property="titleLabel" destination="XTj-8d-0fP" id="q9Z-QV-UpH"/>
                 <outlet property="traitLabel1" destination="WBP-zU-DRh" id="dp5-ad-8L1"/>

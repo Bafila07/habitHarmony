@@ -502,15 +502,6 @@
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="A1X-eQ-gkQ">
                                 <rect key="frame" x="0.0" y="293.33333333333326" width="393" height="441.66666666666674"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                                <button key="tableFooterView" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" id="jF3-YZ-VMI">
-                                    <rect key="frame" x="0.0" y="245" width="393" height="48"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                    <state key="normal" title="Button"/>
-                                    <buttonConfiguration key="configuration" style="filled" title="Button" cornerStyle="capsule"/>
-                                    <connections>
-                                        <action selector="actionButtonTapped:" destination="eNI-lN-UYg" eventType="touchUpInside" id="bXy-ZN-92r"/>
-                                    </connections>
-                                </button>
                                 <prototypes>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="step_cell" rowHeight="167" id="0E8-jg-KAE" customClass="CollaborativeActivityStepCell" customModule="Habit_Building_App" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="50" width="393" height="167"/>
@@ -594,22 +585,34 @@
                                     </tableViewCell>
                                 </prototypes>
                             </tableView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="jF3-YZ-VMI">
+                                <rect key="frame" x="165.5" y="737" width="62" height="62"/>
+                                <state key="normal" title=""/>
+                                <buttonConfiguration key="configuration" style="plain" title="" cornerStyle="capsule"/>
+                                <connections>
+                                    <action selector="actionButtonTapped:" destination="eNI-lN-UYg" eventType="touchUpInside" id="bXy-ZN-92r"/>
+                                </connections>
+                            </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="l6e-gF-6lD"/>
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
-                            <constraint firstItem="A1X-eQ-gkQ" firstAttribute="bottom" secondItem="l6e-gF-6lD" secondAttribute="bottom" id="78G-GS-Ul4"/>
+                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="centerX" secondItem="l6e-gF-6lD" secondAttribute="centerX" id="2fK-2B-WWm"/>
+                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="bottom" secondItem="l6e-gF-6lD" secondAttribute="bottom" constant="-20" id="78G-GS-Ul4"/>
+                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="width" constant="62" id="5bz-ZN-MRu"/>
+                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="height" constant="62" id="KjV-4N-WQq"/>
                             <constraint firstItem="A1X-eQ-gkQ" firstAttribute="trailing" secondItem="l6e-gF-6lD" secondAttribute="trailing" id="Evz-ey-ibf"/>
                             <constraint firstItem="5lI-dw-o9z" firstAttribute="top" secondItem="l6e-gF-6lD" secondAttribute="top" constant="16" id="WAR-zh-HVf"/>
                             <constraint firstItem="5lI-dw-o9z" firstAttribute="leading" secondItem="l6e-gF-6lD" secondAttribute="leading" constant="20" id="af7-se-IJg"/>
                             <constraint firstItem="l6e-gF-6lD" firstAttribute="trailing" secondItem="5lI-dw-o9z" secondAttribute="trailing" constant="20" id="qou-sW-RsD"/>
                             <constraint firstItem="A1X-eQ-gkQ" firstAttribute="leading" secondItem="l6e-gF-6lD" secondAttribute="leading" id="vs2-1i-Os2"/>
                             <constraint firstItem="A1X-eQ-gkQ" firstAttribute="top" secondItem="5lI-dw-o9z" secondAttribute="bottom" constant="16" id="yfk-ry-Lwe"/>
+                            <constraint firstItem="A1X-eQ-gkQ" firstAttribute="bottom" secondItem="jF3-YZ-VMI" secondAttribute="top" constant="-16" id="i2W-SN-5Xq"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="jc3-G1-qtl"/>
                     <connections>
-                        <outlet property="actionButton" destination="jF3-YZ-VMI" id="Rcc-Sg-AyB"/>
+                        <outlet property="cameraButton" destination="jF3-YZ-VMI" id="Rcc-Sg-AyB"/>
                         <outlet property="headerDescriptionLabel" destination="TzZ-XK-X3x" id="4ex-qb-ac3"/>
                         <outlet property="headerTitleLabel" destination="lIl-Wc-gvo" id="DLq-eQ-cl7"/>
                         <outlet property="tableView" destination="A1X-eQ-gkQ" id="3Ua-2f-8M0"/>
