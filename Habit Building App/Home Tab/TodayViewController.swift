@@ -15,6 +15,15 @@ final class TodayViewController: UIViewController {
     private var habits: [Habit] = []
     private var selectedDate = Date()
     private var memoryMonths: [MemoryMonthDisplay] = []
+    private var visibleSections: [Section] {
+        var sections: [Section] = []
+        if !memoryMonths.isEmpty {
+            sections.append(.memories)
+        }
+        sections.append(.calendar)
+        sections.append(.habits)
+        return sections
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -107,31 +116,8 @@ final class TodayViewController: UIViewController {
     }
 
     private func loadMemories() {
-        let savedMonths = MemoriesManager.shared.fetchMonthlyHighlights()
-        memoryMonths = savedMonths.isEmpty ? makePlaceholderMonths() : savedMonths
+        memoryMonths = MemoriesManager.shared.fetchMonthlyHighlights()
         tableView.reloadData()
-    }
-
-    private func makePlaceholderMonths() -> [MemoryMonthDisplay] {
-        let grouped = Dictionary(grouping: sampleMemories) { memory in
-            Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: memory.date)) ?? memory.date
-        }
-
-        return grouped.compactMap { monthStart, memories in
-            guard let coverName = memories.sorted(by: { $0.date > $1.date }).first?.imageName,
-                  let coverImage = UIImage(named: coverName) else {
-                return nil
-            }
-
-            return MemoryMonthDisplay(
-                monthStart: monthStart,
-                title: MemoriesManager.shared.monthTitle(for: monthStart),
-                coverImage: coverImage,
-                itemCount: memories.count,
-                memories: []
-            )
-        }
-        .sorted { $0.monthStart > $1.monthStart }
     }
 
     private func reloadHabits() {
@@ -226,19 +212,19 @@ final class TodayViewController: UIViewController {
 extension TodayViewController: UITableViewDataSource {
 
     func numberOfSections(in tableView: UITableView) -> Int {
-        Section.allCases.count
+        visibleSections.count
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        switch Section(rawValue: section) {
+        guard section < visibleSections.count else { return 0 }
+
+        switch visibleSections[section] {
         case .memories:
             return 1
         case .calendar:
             return 1
         case .habits:
             return habits.isEmpty ? 1 : habits.count
-        case .none:
-            return 0
         }
     }
 
@@ -246,7 +232,11 @@ extension TodayViewController: UITableViewDataSource {
         _ tableView: UITableView,
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
-        switch Section(rawValue: indexPath.section) {
+        guard indexPath.section < visibleSections.count else {
+            return UITableViewCell()
+        }
+
+        switch visibleSections[indexPath.section] {
         case .memories:
             let cell = tableView.dequeueReusableCell(
                 withIdentifier: MemoriesTableViewCell.reuseID,
@@ -286,9 +276,6 @@ extension TodayViewController: UITableViewDataSource {
             ) as! HabitTableViewCell
             cell.configure(with: habits[indexPath.row])
             return cell
-
-        case .none:
-            return UITableViewCell()
         }
     }
 }
@@ -299,15 +286,15 @@ extension TodayViewController: UITableViewDelegate {
         _ tableView: UITableView,
         heightForRowAt indexPath: IndexPath
     ) -> CGFloat {
-        switch Section(rawValue: indexPath.section) {
+        guard indexPath.section < visibleSections.count else { return 0 }
+
+        switch visibleSections[indexPath.section] {
         case .memories:
             return UITableView.automaticDimension
         case .calendar:
             return 155
         case .habits:
             return UITableView.automaticDimension
-        case .none:
-            return 0
         }
     }
 
@@ -315,7 +302,9 @@ extension TodayViewController: UITableViewDelegate {
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard Section(rawValue: indexPath.section) == .habits, !habits.isEmpty else {
+        guard indexPath.section < visibleSections.count,
+              visibleSections[indexPath.section] == .habits,
+              !habits.isEmpty else {
             return nil
         }
 
@@ -337,7 +326,8 @@ extension TodayViewController: UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        guard section == Section.habits.rawValue else {
+        guard section < visibleSections.count,
+              visibleSections[section] == .habits else {
             return nil
         }
 
@@ -373,12 +363,19 @@ extension TodayViewController: UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        section == Section.habits.rawValue ? 50 : 0
+        guard section < visibleSections.count,
+              visibleSections[section] == .habits else {
+            return 0
+        }
+
+        return 50
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard Section(rawValue: indexPath.section) == .habits, !habits.isEmpty else {
+        guard indexPath.section < visibleSections.count,
+              visibleSections[indexPath.section] == .habits,
+              !habits.isEmpty else {
             return
         }
 

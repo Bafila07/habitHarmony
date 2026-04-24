@@ -66,10 +66,3 @@ struct MemoryModel: Codable {
         source = try container.decodeIfPresent(MemorySource.self, forKey: .source) ?? .collaborativeCapture
     }
 }
-// MARK: - Sample Data
-let sampleMemories: [Memory] = [
-    Memory(id: UUID(), title: "First Steps",  date: Calendar.current.date(from: DateComponents(year: 2026, month: 4, day: 5))!,  imageName: "memory_first_steps"),
-    Memory(id: UUID(), title: "Park Day",     date: Calendar.current.date(from: DateComponents(year: 2026, month: 4, day: 7))!,  imageName: "memory_park_day"),
-    Memory(id: UUID(), title: "Baking Fun",   date: Calendar.current.date(from: DateComponents(year: 2026, month: 4, day: 9))!,  imageName: "memory_baking"),
-    Memory(id: UUID(), title: "Art Time",     date: Calendar.current.date(from: DateComponents(year: 2026, month: 4, day: 10))!, imageName: "memory_art"),
-]
