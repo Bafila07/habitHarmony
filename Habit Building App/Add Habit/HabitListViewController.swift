@@ -213,6 +213,7 @@ extension HabitListViewController {
 
         let createdHabit = Habit(
             habitId: UUID().uuidString,
+            
             title: habit.title,
             icon:habit.icon,
             status: .notDone,

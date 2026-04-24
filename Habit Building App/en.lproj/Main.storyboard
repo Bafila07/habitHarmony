@@ -10,23 +10,100 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--Progress-->
+        <!--Insights-->
         <scene sceneID="pDt-Sc-ta2">
             <objects>
-                <viewController id="Npa-Ua-rPr" sceneMemberID="viewController">
+                <viewController id="Npa-Ua-rPr" customClass="ProgressViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="zAF-vR-QHR">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="hmH-5b-47d">
+                                <rect key="frame" x="0.0" y="232" width="393" height="503"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="TNE-jn-AWD">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="247.66666666666666"/>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                    </view>
+                                    <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="uNg-Hk-32G">
+                                        <rect key="frame" x="0.0" y="255.66666666666669" width="393" height="247.33333333333331"/>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                        <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="MAv-MY-NaK">
+                                            <size key="itemSize" width="128" height="128"/>
+                                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                                            <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                                        </collectionViewFlowLayout>
+                                        <cells>
+                                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="mQZ-YW-YfR">
+                                                <rect key="frame" x="0.0" y="0.0" width="127.99999999999997" height="128"/>
+                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                                <collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="q9B-rY-n1P">
+                                                    <rect key="frame" x="0.0" y="0.0" width="127.99999999999997" height="128"/>
+                                                    <autoresizingMask key="autoresizingMask"/>
+                                                </collectionViewCellContentView>
+                                                <connections>
+                                                    <segue destination="kZu-up-n9Z" kind="show" id="w8a-PD-LBK"/>
+                                                </connections>
+                                            </collectionViewCell>
+                                        </cells>
+                                    </collectionView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
                         <viewLayoutGuide key="safeArea" id="RPF-lq-Rp6"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="RPF-lq-Rp6" firstAttribute="bottom" secondItem="hmH-5b-47d" secondAttribute="bottom" id="4jC-Z0-awC"/>
+                            <constraint firstItem="hmH-5b-47d" firstAttribute="top" secondItem="RPF-lq-Rp6" secondAttribute="top" constant="8" id="9dZ-kJ-m6f"/>
+                            <constraint firstItem="RPF-lq-Rp6" firstAttribute="trailing" secondItem="hmH-5b-47d" secondAttribute="trailing" id="VzV-re-V1E"/>
+                            <constraint firstItem="hmH-5b-47d" firstAttribute="leading" secondItem="RPF-lq-Rp6" secondAttribute="leading" id="Zc1-6B-p9y"/>
+                        </constraints>
                     </view>
-                    <tabBarItem key="tabBarItem" title="Progress" image="chart.bar.fill" catalog="system" id="3DU-Ma-1uX">
-                        <imageReference key="selectedImage" image="chart.bar.fill" catalog="system" variableValue="0.80000000000000004"/>
-                    </tabBarItem>
+                    <navigationItem key="navigationItem" title="Insights" largeTitleDisplayMode="always" id="GEh-Yc-NZM"/>
+                    <connections>
+                        <outlet property="chartContainerView" destination="TNE-jn-AWD" id="wVH-5l-uoF"/>
+                        <outlet property="collectionView" destination="uNg-Hk-32G" id="B9i-kS-MDa"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="2iA-if-dSa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="7628" y="-233"/>
+            <point key="canvasLocation" x="8553.4351145038163" y="-233.09859154929578"/>
+        </scene>
+        <!--All Habits View Controller-->
+        <scene sceneID="dFR-eX-bMZ">
+            <objects>
+                <viewController id="oDg-62-PMW" customClass="AllHabitsViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="gLa-ju-wts">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="0gM-NW-d3n"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="6Mu-5Z-pCO"/>
+                    <connections>
+                        <segue destination="aW6-q1-sUW" kind="show" id="dql-0s-Fp8"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="J1q-hI-5tN" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="10544.274809160304" y="-237.32394366197184"/>
+        </scene>
+        <!--Habit Detail View Controller-->
+        <scene sceneID="iuR-5J-ew2">
+            <objects>
+                <viewController id="aW6-q1-sUW" customClass="HabitDetailViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Hvc-FX-UTk">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="vj4-t5-OJs"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="1ti-gv-HGN"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="7je-ZG-qyz" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="11620.6106870229" y="-237.32394366197184"/>
         </scene>
         <!--Add RewardVC-->
         <scene sceneID="d9Q-7a-Ur5">
@@ -239,7 +316,7 @@
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="9vE-vL-T4P" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="12841.984732824427" y="-428.16901408450707"/>
+            <point key="canvasLocation" x="14695.419847328243" y="-428.16901408450707"/>
         </scene>
         <!--Add-->
         <scene sceneID="PhG-Hn-qNX">
@@ -264,7 +341,7 @@
                     <connections>
                         <segue destination="rFR-2L-AsI" kind="relationship" relationship="viewControllers" id="v5d-ji-j4M"/>
                         <segue destination="RKW-NI-MyW" kind="relationship" relationship="viewControllers" id="5jc-Ft-P6f"/>
-                        <segue destination="Npa-Ua-rPr" kind="relationship" relationship="viewControllers" id="a7h-ZW-yuQ"/>
+                        <segue destination="Rgy-qp-BhI" kind="relationship" relationship="viewControllers" id="a7h-ZW-yuQ"/>
                     </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="D2I-B7-15T" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -277,8 +354,8 @@
                 <navigationController automaticallyAdjustsScrollViewInsets="NO" id="rFR-2L-AsI" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="Home" image="house.fill" catalog="system" selectedImage="house.fill" id="7Pg-00-7Yk"/>
                     <toolbarItems/>
-                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="nZj-et-4aa">
-                        <rect key="frame" x="0.0" y="118" width="393" height="54"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" largeTitles="YES" id="nZj-et-4aa">
+                        <rect key="frame" x="0.0" y="118" width="393" height="106"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </navigationBar>
                     <nil name="viewControllers"/>
@@ -395,7 +472,7 @@
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="bKh-id-aup" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="11834.351145038167" y="-428.16901408450707"/>
+            <point key="canvasLocation" x="13686.259541984733" y="-428.16901408450707"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="5dx-49-NwC">
@@ -500,7 +577,7 @@
                                 </subviews>
                             </stackView>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="A1X-eQ-gkQ">
-                                <rect key="frame" x="0.0" y="293.33333333333326" width="393" height="441.66666666666674"/>
+                                <rect key="frame" x="0.0" y="293.33333333333326" width="393" height="343.66666666666674"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <prototypes>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="step_cell" rowHeight="167" id="0E8-jg-KAE" customClass="CollaborativeActivityStepCell" customModule="Habit_Building_App" customModuleProvider="target">
@@ -586,7 +663,7 @@
                                 </prototypes>
                             </tableView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="jF3-YZ-VMI">
-                                <rect key="frame" x="165.5" y="737" width="62" height="62"/>
+                                <rect key="frame" x="165.66666666666666" y="653" width="62" height="62"/>
                                 <state key="normal" title=""/>
                                 <buttonConfiguration key="configuration" style="plain" title="" cornerStyle="capsule"/>
                                 <connections>
@@ -598,16 +675,16 @@
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
                             <constraint firstItem="jF3-YZ-VMI" firstAttribute="centerX" secondItem="l6e-gF-6lD" secondAttribute="centerX" id="2fK-2B-WWm"/>
-                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="bottom" secondItem="l6e-gF-6lD" secondAttribute="bottom" constant="-20" id="78G-GS-Ul4"/>
                             <constraint firstItem="jF3-YZ-VMI" firstAttribute="width" constant="62" id="5bz-ZN-MRu"/>
-                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="height" constant="62" id="KjV-4N-WQq"/>
+                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="bottom" secondItem="l6e-gF-6lD" secondAttribute="bottom" constant="-20" id="78G-GS-Ul4"/>
                             <constraint firstItem="A1X-eQ-gkQ" firstAttribute="trailing" secondItem="l6e-gF-6lD" secondAttribute="trailing" id="Evz-ey-ibf"/>
+                            <constraint firstItem="jF3-YZ-VMI" firstAttribute="height" constant="62" id="KjV-4N-WQq"/>
                             <constraint firstItem="5lI-dw-o9z" firstAttribute="top" secondItem="l6e-gF-6lD" secondAttribute="top" constant="16" id="WAR-zh-HVf"/>
                             <constraint firstItem="5lI-dw-o9z" firstAttribute="leading" secondItem="l6e-gF-6lD" secondAttribute="leading" constant="20" id="af7-se-IJg"/>
+                            <constraint firstItem="A1X-eQ-gkQ" firstAttribute="bottom" secondItem="jF3-YZ-VMI" secondAttribute="top" constant="-16" id="i2W-SN-5Xq"/>
                             <constraint firstItem="l6e-gF-6lD" firstAttribute="trailing" secondItem="5lI-dw-o9z" secondAttribute="trailing" constant="20" id="qou-sW-RsD"/>
                             <constraint firstItem="A1X-eQ-gkQ" firstAttribute="leading" secondItem="l6e-gF-6lD" secondAttribute="leading" id="vs2-1i-Os2"/>
                             <constraint firstItem="A1X-eQ-gkQ" firstAttribute="top" secondItem="5lI-dw-o9z" secondAttribute="bottom" constant="16" id="yfk-ry-Lwe"/>
-                            <constraint firstItem="A1X-eQ-gkQ" firstAttribute="bottom" secondItem="jF3-YZ-VMI" secondAttribute="top" constant="-16" id="i2W-SN-5Xq"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="jc3-G1-qtl"/>
@@ -638,7 +715,7 @@
             <objects>
                 <viewController modalPresentationStyle="overFullScreen" id="xF6-hT-jmV" customClass="CaptureActivityViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="N1i-Ws-b4S">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <viewLayoutGuide key="safeArea" id="nvr-VY-YvN"/>
                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -676,7 +753,7 @@
                 <navigationController automaticallyAdjustsScrollViewInsets="NO" id="YNv-Cd-Cd0" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="Reward" image="gift.fill" catalog="system" selectedImage="gift.fill" id="vom-m5-FaE"/>
                     <toolbarItems/>
-                    <navigationItem key="navigationItem" id="IHB-2E-0yY"/>
+                    <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="IHB-2E-0yY"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="HM0-vm-SrI">
                         <rect key="frame" x="0.0" y="118" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -854,7 +931,7 @@
             </objects>
             <point key="canvasLocation" x="-2956" y="2294"/>
         </scene>
-        <!--Today View Controller-->
+        <!--Home-->
         <scene sceneID="F4c-i7-sI4">
             <objects>
                 <viewController storyboardIdentifier="HabitPhaseVC" modalPresentationStyle="fullScreen" id="3iE-wu-O5e" customClass="TodayViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
@@ -862,21 +939,15 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Hi Nandini" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="JMM-Oi-sYM">
-                                <rect key="frame" x="24" y="176" width="150.66666666666666" height="40.666666666666657"/>
-                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle0"/>
-                                <nil key="textColor"/>
-                                <nil key="highlightedColor"/>
-                            </label>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="CFQ-zZ-kxW">
-                                <rect key="frame" x="0.0" y="216.66666666666669" width="393" height="518.33333333333326"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="563"/>
                                 <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                             </tableView>
-                            <button opaque="NO" contentMode="scaleToFill" misplaced="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="wGY-9k-ao5">
-                                <rect key="frame" x="317" y="659" width="48" height="50"/>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="wGY-9k-ao5">
+                                <rect key="frame" x="317" y="659" width="56" height="56"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="56" id="naS-Rw-A7D"/>
-                                    <constraint firstAttribute="height" constant="56" id="wx9-VZ-eLV"/>
+                                    <constraint firstAttribute="height" constant="56" id="ak3-cR-uEs"/>
+                                    <constraint firstAttribute="width" constant="56" id="tTb-V3-1R3"/>
                                 </constraints>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="filled" image="plus" catalog="system">
@@ -895,17 +966,16 @@
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="WEZ-Pw-ZUK"/>
                         <constraints>
-                            <constraint firstItem="WEZ-Pw-ZUK" firstAttribute="trailing" secondItem="wGY-9k-ao5" secondAttribute="trailing" constant="20" id="E0F-GM-PpV"/>
-                            <constraint firstItem="JMM-Oi-sYM" firstAttribute="leading" secondItem="WEZ-Pw-ZUK" secondAttribute="leading" constant="24" id="Lw4-Zu-dcB"/>
-                            <constraint firstItem="WEZ-Pw-ZUK" firstAttribute="bottom" secondItem="wGY-9k-ao5" secondAttribute="bottom" constant="20" id="Q8o-mP-uVJ"/>
-                            <constraint firstItem="CFQ-zZ-kxW" firstAttribute="leading" secondItem="WEZ-Pw-ZUK" secondAttribute="leading" id="Z94-em-1UY"/>
-                            <constraint firstItem="WEZ-Pw-ZUK" firstAttribute="bottom" secondItem="CFQ-zZ-kxW" secondAttribute="bottom" id="d4r-y5-xsR"/>
-                            <constraint firstItem="JMM-Oi-sYM" firstAttribute="top" secondItem="WEZ-Pw-ZUK" secondAttribute="top" constant="4" id="mgg-RL-NvZ"/>
-                            <constraint firstItem="WEZ-Pw-ZUK" firstAttribute="trailing" secondItem="CFQ-zZ-kxW" secondAttribute="trailing" id="oXH-dS-qWr"/>
-                            <constraint firstItem="CFQ-zZ-kxW" firstAttribute="top" secondItem="JMM-Oi-sYM" secondAttribute="bottom" id="odR-uE-51j"/>
+                            <constraint firstItem="wGY-9k-ao5" firstAttribute="top" secondItem="WEZ-Pw-ZUK" secondAttribute="top" constant="487" id="GJf-Sd-g2O"/>
+                            <constraint firstItem="CFQ-zZ-kxW" firstAttribute="leading" secondItem="WEZ-Pw-ZUK" secondAttribute="leading" id="R18-K1-SXE"/>
+                            <constraint firstItem="CFQ-zZ-kxW" firstAttribute="top" secondItem="WEZ-Pw-ZUK" secondAttribute="top" id="Y4N-m3-nvJ"/>
+                            <constraint firstItem="wGY-9k-ao5" firstAttribute="leading" secondItem="WEZ-Pw-ZUK" secondAttribute="leading" constant="317" id="ql7-ka-oBb"/>
+                            <constraint firstItem="WEZ-Pw-ZUK" firstAttribute="trailing" secondItem="wGY-9k-ao5" secondAttribute="trailing" constant="20" id="rJl-yJ-JkA"/>
+                            <constraint firstItem="WEZ-Pw-ZUK" firstAttribute="bottom" secondItem="CFQ-zZ-kxW" secondAttribute="bottom" id="xu0-4E-7Qd"/>
+                            <constraint firstAttribute="trailing" secondItem="CFQ-zZ-kxW" secondAttribute="trailing" id="ynf-7h-unC"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" id="fRP-EM-Sql">
+                    <navigationItem key="navigationItem" title="Home" largeTitleDisplayMode="always" id="fRP-EM-Sql">
                         <rightBarButtonItems>
                             <barButtonItem title="Item" image="person.crop.circle" catalog="system" id="7Mo-bL-iCd"/>
                             <barButtonItem title="Item" image="gift.fill" catalog="system" id="xjr-pA-FVa">
@@ -916,20 +986,19 @@
                         </rightBarButtonItems>
                     </navigationItem>
                     <connections>
-                        <outlet property="greetingLabel" destination="JMM-Oi-sYM" id="c3b-2d-Y6o"/>
                         <outlet property="tableView" destination="CFQ-zZ-kxW" id="Kjf-NU-rzD"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="OEu-Dl-adV" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-2648" y="577"/>
+            <point key="canvasLocation" x="-2648.0916030534349" y="576.76056338028172"/>
         </scene>
-        <!--Templates-->
+        <!--Home-->
         <scene sceneID="9Jr-cy-4UD">
             <objects>
                 <navigationController storyboardIdentifier="TemplatesNavVC" automaticallyAdjustsScrollViewInsets="NO" id="7QX-dR-RZK" sceneMemberID="viewController">
                     <toolbarItems/>
-                    <navigationItem key="navigationItem" title="Templates" id="Mua-34-gp6"/>
+                    <navigationItem key="navigationItem" title="Home" largeTitleDisplayMode="always" id="Mua-34-gp6"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="ez6-Pd-lfj">
                         <rect key="frame" x="0.0" y="118" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -1049,6 +1118,46 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="1WH-SF-gUt" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-150" y="577"/>
+        </scene>
+        <!--Progress-->
+        <scene sceneID="QQz-kx-1da">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="Rgy-qp-BhI" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="Progress" image="chart.bar.fill" catalog="system" id="3DU-Ma-1uX">
+                        <imageReference key="selectedImage" image="chart.bar.fill" catalog="system" variableValue="0.80000000000000004"/>
+                    </tabBarItem>
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" largeTitles="YES" id="gfK-9y-nZd">
+                        <rect key="frame" x="0.0" y="118" width="393" height="106"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="Npa-Ua-rPr" kind="relationship" relationship="rootViewController" id="X2j-Nu-pbL"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="ujn-se-l3W" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="7626.7175572519081" y="-233.09859154929578"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="81L-Iw-Vkk">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="kZu-up-n9Z" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="IpT-0h-it0"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="Enz-KV-Vhb">
+                        <rect key="frame" x="0.0" y="118" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="oDg-62-PMW" kind="relationship" relationship="rootViewController" id="Ztz-NQ-4Xl"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="xDs-ir-3Vb" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="9617.5572519083962" y="-237.32394366197184"/>
         </scene>
     </scenes>
     <resources>

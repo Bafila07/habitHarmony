@@ -19,7 +19,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="C7d-o1-k15">
-                                <rect key="frame" x="0.0" y="118" width="393" height="666"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="CXR-pd-jkD">
                                     <size key="itemSize" width="128" height="128"/>
@@ -48,7 +48,7 @@
                             <constraint firstItem="C7d-o1-k15" firstAttribute="leading" secondItem="KTH-uw-0qI" secondAttribute="leading" id="x31-4B-g6x"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="HabitHub" id="arg-SN-B96"/>
+                    <navigationItem key="navigationItem" title="HabitHub" largeTitleDisplayMode="never" id="arg-SN-B96"/>
                     <connections>
                         <outlet property="phaseCollectionView" destination="C7d-o1-k15" id="LQT-zP-jxI"/>
                         <segue destination="fYB-CG-OyS" kind="show" identifier="phases_to_habits" id="9Yr-p8-c9e"/>
@@ -56,18 +56,18 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="4yl-Sy-gSo" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1018" y="508"/>
+            <point key="canvasLocation" x="-92.36641221374046" y="507.74647887323948"/>
         </scene>
         <!--Habit List View Controller-->
         <scene sceneID="nQg-kc-RwZ">
             <objects>
                 <viewController id="fYB-CG-OyS" customClass="HabitListViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="SHY-tN-jA4">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="CT8-oO-zU7">
-                                <rect key="frame" x="0.0" y="59" width="393" height="734"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="9n8-bl-Gim">
                                     <size key="itemSize" width="128" height="128"/>
@@ -96,7 +96,7 @@
                             <constraint firstItem="CT8-oO-zU7" firstAttribute="leading" secondItem="geu-jb-IPN" secondAttribute="leading" id="zHA-5N-hEQ"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" id="Q6B-n7-TRA"/>
+                    <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="Q6B-n7-TRA"/>
                     <connections>
                         <outlet property="habitsCollectionView" destination="CT8-oO-zU7" id="KTl-LT-ASd"/>
                         <segue destination="Sp9-qU-G4m" kind="show" identifier="habit_list_to_description" id="F6A-b9-ieB"/>
@@ -104,14 +104,14 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="fc8-Se-oAJ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-42" y="511"/>
+            <point key="canvasLocation" x="883.20610687022895" y="510.56338028169017"/>
         </scene>
         <!--Habit Description-->
         <scene sceneID="NNe-Ej-30v">
             <objects>
                 <viewController id="Sp9-qU-G4m" customClass="HabitDescription" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="UML-tJ-NBG">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ceU-sl-D0n">
@@ -151,7 +151,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="npf-4o-2Tf" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1072.5190839694656" y="510.56338028169017"/>
+            <point key="canvasLocation" x="1999.2366412213739" y="510.56338028169017"/>
         </scene>
         <!--Title-->
         <scene sceneID="wKs-tX-fhq">
@@ -325,7 +325,7 @@
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="7WN-xF-Esm" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4778" y="508"/>
+            <point key="canvasLocation" x="5704.5801526717551" y="507.74647887323948"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="nU9-di-mfE">
@@ -343,7 +343,7 @@
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="TkZ-UO-ngC" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2265" y="511"/>
+            <point key="canvasLocation" x="3191.6030534351144" y="510.56338028169017"/>
         </scene>
         <!--Title-->
         <scene sceneID="9gW-9Z-uSy">
@@ -525,7 +525,25 @@
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="V2l-eK-1sV" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3213" y="511"/>
+            <point key="canvasLocation" x="4139.6946564885493" y="510.56338028169017"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="VMT-5b-oQu">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="ZeK-pS-IwV" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="S8N-0x-zaU">
+                        <rect key="frame" x="0.0" y="118" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="2Rg-1f-KWB" kind="relationship" relationship="rootViewController" id="HZc-Ih-z2Q"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="OCz-VK-e5S" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1019.0839694656488" y="507.74647887323948"/>
         </scene>
     </scenes>
     <resources>
