@@ -51,7 +51,7 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
 
         // Icon
         iconImageView.tintColor = .white
-        iconImageView.layer.cornerRadius = 18
+        iconImageView.layer.cornerRadius = 12
         iconImageView.clipsToBounds = true
 
         // Card Styling

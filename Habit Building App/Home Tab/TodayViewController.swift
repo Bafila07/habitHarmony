@@ -4,7 +4,7 @@ final class TodayViewController: UIViewController {
 
     @IBOutlet private weak var tableView: UITableView!
     @IBOutlet private weak var parentProfileButton: UIButton!
-    @IBOutlet private weak var greetingLabel: UILabel!
+
 
     private enum Section: Int, CaseIterable {
         case memories = 0
@@ -28,7 +28,6 @@ final class TodayViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView()
-        setGreeting()
         observeMemoryChanges()
     }
 
@@ -76,10 +75,6 @@ final class TodayViewController: UIViewController {
         )
     }
 
-    private func setGreeting() {
-        let name = UserDefaults.standard.string(forKey: "userName") ?? "User"
-        greetingLabel.text = "Hi \(name)"
-    }
 
     @IBAction private func addButtonTapped(_ sender: UIButton) {
         let storyboard = UIStoryboard(name: "Temp", bundle: nil)
