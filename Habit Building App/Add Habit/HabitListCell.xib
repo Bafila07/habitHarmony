@@ -24,16 +24,16 @@
                                 <rect key="frame" x="0.0" y="0.0" width="357" height="207.66666666666666"/>
                                 <subviews>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Cl1-7A-YLd">
-                                        <rect key="frame" x="0.0" y="79" width="50" height="50"/>
+                                        <rect key="frame" x="0.0" y="77" width="54" height="54"/>
                                     </imageView>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="255" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="XTj-8d-0fP">
-                                        <rect key="frame" x="66" y="89.666666666666671" width="49.666666666666657" height="28.666666666666671"/>
+                                        <rect key="frame" x="70" y="89.666666666666671" width="59.666666666666657" height="28.666666666666671"/>
                                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="24"/>
                                         <nil key="textColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="tXz-gE-R3n">
-                                        <rect key="frame" x="131.66666666666663" y="79" width="181.33333333333337" height="50"/>
+                                        <rect key="frame" x="145.66666666666663" y="79" width="167.33333333333337" height="50"/>
                                     </view>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="iCn-fI-4sS">
                                         <rect key="frame" x="329" y="90" width="28" height="28"/>
@@ -47,24 +47,24 @@
                                     </button>
                                 </subviews>
                             </stackView>
-                            <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="AEQ-YP-I6I">
+                            <stackView opaque="NO" contentMode="scaleToFill" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="AEQ-YP-I6I">
                                 <rect key="frame" x="0.0" y="219.66666666666666" width="357" height="14.333333333333343"/>
                                 <subviews>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WBP-zU-DRh" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
-                                        <rect key="frame" x="0.0" y="0.0" width="111" height="14.333333333333343"/>
-                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="10"/>
-                                        <color key="textColor" systemColor="systemGrayColor"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="NYG-rJ-UiV" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
-                                        <rect key="frame" x="123" y="0.0" width="111" height="14.333333333333343"/>
+                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" verticalHuggingPriority="251" horizontalCompressionResistancePriority="1000" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WBP-zU-DRh" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="112.33333333333333" height="14.333333333333334"/>
                                         <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
                                         <color key="textColor" systemColor="systemGrayColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VK1-n9-4Gk" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
-                                        <rect key="frame" x="246" y="0.0" width="111" height="14.333333333333343"/>
-                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="11"/>
+                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="NYG-rJ-UiV" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
+                                        <rect key="frame" x="122.33333333333334" y="0.0" width="112.33333333333334" height="14.333333333333334"/>
+                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
+                                        <color key="textColor" systemColor="systemGrayColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VK1-n9-4Gk" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
+                                        <rect key="frame" x="244.66666666666666" y="0.0" width="112.33333333333334" height="14.333333333333334"/>
+                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
                                         <color key="textColor" systemColor="systemGrayColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
@@ -80,8 +80,8 @@
                 <constraint firstAttribute="bottom" secondItem="yhx-ZS-ubl" secondAttribute="bottom" id="Kzd-ly-Gnd"/>
                 <constraint firstItem="iCn-fI-4sS" firstAttribute="width" constant="28" id="N5Y-Sq-TJQ"/>
                 <constraint firstItem="iCn-fI-4sS" firstAttribute="height" constant="28" id="R3u-7u-6MZ"/>
-                <constraint firstItem="Cl1-7A-YLd" firstAttribute="width" constant="50" id="eT9-kb-2zR"/>
-                <constraint firstItem="Cl1-7A-YLd" firstAttribute="height" constant="50" id="q2W-UH-01J"/>
+                <constraint firstItem="Cl1-7A-YLd" firstAttribute="width" constant="54" id="eT9-kb-2zR"/>
+                <constraint firstItem="Cl1-7A-YLd" firstAttribute="height" constant="54" id="q2W-UH-01J"/>
                 <constraint firstItem="yhx-ZS-ubl" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" id="uq9-Ku-EYX"/>
                 <constraint firstAttribute="trailing" secondItem="yhx-ZS-ubl" secondAttribute="trailing" id="xus-au-IpG"/>
             </constraints>

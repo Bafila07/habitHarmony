@@ -42,7 +42,7 @@ class HabitListCell: UICollectionViewCell {
     }
 
     func configureCell(with habit: HabitList) {
-        let iconConfig = UIImage.SymbolConfiguration(pointSize: 24, weight: .regular)
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: 29, weight: .regular)
         iconImage.image = UIImage(systemName: habit.icon, withConfiguration: iconConfig)
         titleLabel.text = habit.title
         
@@ -58,7 +58,8 @@ private extension HabitListCell {
         // Card shape on contentView; shadow on cell layer.
         contentView.layer.cornerRadius = 20
         contentView.layer.masksToBounds = true
-        contentView.backgroundColor = UIColor.systemGray6
+//        contentView.backgroundColor = UIColor.systemGray6
+        contentView.backgroundColor = UIColor.systemGray.withAlphaComponent(0.08)
 
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.08
@@ -72,7 +73,7 @@ private extension HabitListCell {
     }
 
     func setupIconBox() {
-        iconImage.backgroundColor = .systemGray5
+        iconImage.backgroundColor = .white
         iconImage.layer.cornerRadius = 16
         iconImage.clipsToBounds = true
         iconImage.contentMode = .center
@@ -91,16 +92,18 @@ private extension HabitListCell {
 
     func setupTraitCapsules() {
         [traitLabel1, traitLabel2, traitLabel3].forEach { label in
-            label.backgroundColor = UIColor.systemGray4.withAlphaComponent(0.4)
-            label.layer.borderWidth = 0.5
-            label.layer.borderColor = UIColor.systemGray3.cgColor
+            label.backgroundColor = UIColor.white.withAlphaComponent(0.6)
+            label.layer.borderWidth = 0.8
+            label.layer.borderColor = UIColor.systemGray4.cgColor
+            
             label.textColor = .systemBlue
-            label.font = .systemFont(ofSize: 12, weight: .medium)
+            label.font = .systemFont(ofSize: 13, weight: .medium)
+            
             label.textAlignment = .center
-            label.layer.cornerRadius = 13
+            label.layer.cornerRadius = 14
             label.layer.masksToBounds = true
             label.numberOfLines = 1
-            label.lineBreakMode = .byTruncatingTail
+            label.lineBreakMode = .byClipping
             
             label.layer.shadowColor = UIColor.white.cgColor
             label.layer.shadowOpacity = 0.3
@@ -108,13 +111,13 @@ private extension HabitListCell {
             label.layer.shadowRadius = 2
             
             
-            label.adjustsFontSizeToFitWidth = true
-            label.minimumScaleFactor = 0.8
+//            label.adjustsFontSizeToFitWidth = true
+//            label.minimumScaleFactor = 0.8
 
-            label.topInset = 5
-            label.bottomInset = 5
-            label.leftInset = 10
-            label.rightInset = 10
+            label.topInset = 7
+            label.bottomInset = 7
+            label.leftInset = 8
+            label.rightInset = 8
         }
     }
 
@@ -126,15 +129,17 @@ private extension HabitListCell {
         }
 
         let baseFont = label.font ?? .systemFont(ofSize: 14, weight: .medium)
-        let iconConfig = UIImage.SymbolConfiguration(font: baseFont)
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
         let traitIconImage = UIImage(systemName: trait.icon, withConfiguration: iconConfig)?
             .withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal)
 
         let attachment = NSTextAttachment()
         attachment.image = traitIconImage
+        
+        
         // Nudge down slightly so it aligns with text baseline.
-        attachment.bounds = CGRect(x: 0, y: -1, width: baseFont.pointSize - 1, height: baseFont.pointSize - 1)
-
+//        attachment.bounds = CGRect(x: 0, y: -1, width: baseFont.pointSize - 1, height: baseFont.pointSize - 1)
+        attachment.bounds = CGRect(x: 0, y: -2, width: 14, height: 14)
         let attributed = NSMutableAttributedString(attachment: attachment)
         attributed.append(NSAttributedString(string: "  \(trait.title)"))
         label.attributedText = attributed
