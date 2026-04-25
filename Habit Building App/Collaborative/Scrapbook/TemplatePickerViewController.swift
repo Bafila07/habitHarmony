@@ -76,7 +76,7 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
                     UIImageWriteToSavedPhotosAlbum(collage, nil, nil, nil)
                 })
 
-                alert.addAction(UIAlertAction(title: "Share / Download", style: .default) { _ in
+                alert.addAction(UIAlertAction(title: "Download", style: .default) { _ in
                     let activityVC = UIActivityViewController(activityItems: [collage], applicationActivities: nil)
                     if let popover = activityVC.popoverPresentationController {
                         popover.sourceView = preview.view
