@@ -34,17 +34,18 @@ class CollaborativeActivityStepsViewController: UIViewController {
     }
 
     private func configureButton() {
-        cameraButton.backgroundColor = .systemBackground
-        cameraButton.layer.cornerRadius = 31
-        cameraButton.layer.shadowColor = UIColor.black.cgColor
-        cameraButton.layer.shadowOpacity = 0.12
-        cameraButton.layer.shadowRadius = 8
+        cameraButton.setImage(nil, for: .normal)
+        cameraButton.setTitle("Capture Moment", for: .normal)
+        cameraButton.setTitleColor(.systemBlue, for: .normal)
+        cameraButton.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        cameraButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.12)
+        cameraButton.layer.cornerRadius = 18
+        cameraButton.layer.shadowColor = UIColor.systemBlue.cgColor
+        cameraButton.layer.shadowOpacity = 0.08
+        cameraButton.layer.shadowRadius = 10
         cameraButton.layer.shadowOffset = CGSize(width: 0, height: 4)
         cameraButton.clipsToBounds = false
-
-        let config = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
-        cameraButton.setImage(UIImage(systemName: "camera.fill", withConfiguration: config), for: .normal)
-        cameraButton.tintColor = .systemGray2
+        cameraButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 18, bottom: 0, right: 18)
         cameraButton.accessibilityLabel = "Open capture screen"
     }
 }

@@ -30,11 +30,17 @@ class HabitListCell: UICollectionViewCell {
         mainCardView.layer.shadowRadius = 8
         mainCardView.backgroundColor = .systemGray6
 
-        infoButton.layer.cornerRadius = 12
+        infoButton.layer.cornerRadius = 10
         infoButton.clipsToBounds = true
         infoButton.tintColor = .systemBlue
         infoButton.backgroundColor = .white
-        infoButton.setImage(UIImage(systemName: "info.circle"), for: .normal)
+        infoButton.setImage(
+            UIImage(
+                systemName: "info.circle",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+            ),
+            for: .normal
+        )
     }
 
     override func prepareForReuse() {
