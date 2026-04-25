@@ -36,7 +36,7 @@
                                         <rect key="frame" x="145.66666666666663" y="79" width="171.33333333333337" height="50"/>
                                     </view>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="iCn-fI-4sS">
-                                        <rect key="frame" x="333" y="92" width="24" height="24"/>
+                                        <rect key="frame" x="333" y="97" width="24" height="14"/>
                                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <fontDescription key="fontDescription" type="system" pointSize="15"/>
                                         <state key="normal" title=""/>
@@ -51,19 +51,19 @@
                                 <rect key="frame" x="0.0" y="219.66666666666666" width="357" height="14.333333333333343"/>
                                 <subviews>
                                     <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" verticalHuggingPriority="251" horizontalCompressionResistancePriority="1000" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WBP-zU-DRh" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
-                                        <rect key="frame" x="0.0" y="0.0" width="112.33333333333333" height="14.333333333333334"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="116.66666666666667" height="14.333333333333334"/>
                                         <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
                                         <color key="textColor" systemColor="systemGrayColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="NYG-rJ-UiV" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
-                                        <rect key="frame" x="122.33333333333334" y="0.0" width="112.33333333333334" height="14.333333333333334"/>
+                                        <rect key="frame" x="126.66666666666669" y="0.0" width="117" height="14.333333333333334"/>
                                         <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
                                         <color key="textColor" systemColor="systemGrayColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="VK1-n9-4Gk" customClass="TagPaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
-                                        <rect key="frame" x="244.66666666666666" y="0.0" width="112.33333333333334" height="14.333333333333334"/>
+                                        <rect key="frame" x="253.66666666666666" y="0.0" width="103.33333333333334" height="14.333333333333334"/>
                                         <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
                                         <color key="textColor" systemColor="systemGrayColor"/>
                                         <nil key="highlightedColor"/>
