@@ -8,17 +8,6 @@ class HabitDescription: UIViewController {
     // MARK: - UI
     @IBOutlet weak var collectionView: UICollectionView!
 
-    private let backButton: UIButton = {
-        let btn = UIButton(type: .system)
-        btn.setImage(UIImage(systemName: "chevron.left"), for: .normal)
-        btn.tintColor = .label
-        btn.backgroundColor = UIColor.systemGray6
-        btn.layer.cornerRadius = 18
-        btn.clipsToBounds = true
-        btn.translatesAutoresizingMaskIntoConstraints = false
-        return btn
-    }()
-
     // Header labels (above collectionView)
     private let pageTitleLabel: UILabel = {
         let l = UILabel()
@@ -56,23 +45,15 @@ class HabitDescription: UIViewController {
 
     // MARK: - SETUP
     private func setupPageHeader() {
-        navigationController?.setNavigationBarHidden(true, animated: false)
+        navigationController?.setNavigationBarHidden(false, animated: false)
+        navigationItem.hidesBackButton = false
 
-        view.addSubview(backButton)
         view.addSubview(pageTitleLabel)
         view.addSubview(pageSubtitleLabel)
-        backButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
+
 
         NSLayoutConstraint.activate([
-            // Back button — top-left pill
-            backButton.topAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            backButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            backButton.widthAnchor.constraint(equalToConstant: 36),
-            backButton.heightAnchor.constraint(equalToConstant: 36),
 
-            // Page title below back button
-            pageTitleLabel.topAnchor.constraint(equalTo: backButton.bottomAnchor, constant: 14),
             pageTitleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             pageTitleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
@@ -83,6 +64,8 @@ class HabitDescription: UIViewController {
                 equalTo: view.trailingAnchor, constant: -20),
         ])
     }
+    
+    
 
     private func setupCollectionView() {
         collectionView.delegate = self
@@ -104,7 +87,7 @@ class HabitDescription: UIViewController {
 
     // MARK: - BACK
     @objc @IBAction func backTapped(_ sender: Any) {
-        dismiss(animated: true)
+        navigationController?.popViewController(animated: true)
     }
 
     private func registerCells() {

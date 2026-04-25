@@ -9,7 +9,7 @@
     "traits": [
       {"title": "Discipline", "subtitle": "Start day with structure", "icon": "brain"},
       {"title": "Order", "subtitle": "Maintain neat environment", "icon": "square.grid.2x2"},
-      {"title": "Consistency", "subtitle": "Repeat daily routine", "icon": "repeat"}
+      {"title": "Consistency", "subtitle": "Repeat daily routine", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -57,8 +57,8 @@
 
     "traits": [
       {"title": "Health", "subtitle": "Supports body function", "icon": "heart"},
-      {"title": "Awareness", "subtitle": "Understand body needs", "icon": "eye"},
-      {"title": "Consistency", "subtitle": "Drink regularly", "icon": "repeat"}
+      {"title": "Awareness", "subtitle": "Understand body needs", "icon": "lightbulb"},
+      {"title": "Consistency", "subtitle": "Drink regularly", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -106,7 +106,7 @@
 
     "traits": [
       {"title": "Health", "subtitle": "Prevents illness", "icon": "heart"},
-      {"title": "Awareness", "subtitle": "Understand hygiene", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Understand hygiene", "icon": "lightbulb"},
       {"title": "Responsibility", "subtitle": "Protect self & others", "icon": "checkmark.circle"}
     ],
 
@@ -155,7 +155,7 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Follow sleep schedule", "icon": "brain"},
-      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "timer"},
+      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "brain.head.profile"},
       {"title": "Health", "subtitle": "Supports brain growth", "icon": "heart"}
     ],
 
@@ -204,7 +204,7 @@
 
     "traits": [
       {"title": "Health", "subtitle": "Protects teeth and gums", "icon": "heart"},
-      {"title": "Consistency", "subtitle": "Daily hygiene routine", "icon": "repeat"},
+      {"title": "Consistency", "subtitle": "Daily hygiene routine", "icon": "calendar"},
       {"title": "Discipline", "subtitle": "Follow morning & night routine", "icon": "brain"}
     ],
 
@@ -254,7 +254,7 @@
     "traits": [
       {"title": "Health", "subtitle": "Keeps body clean", "icon": "heart"},
       {"title": "Order", "subtitle": "Maintain hygiene routine", "icon": "square.grid.2x2"},
-      {"title": "Consistency", "subtitle": "Daily habit formation", "icon": "repeat"}
+      {"title": "Consistency", "subtitle": "Daily habit formation", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -303,7 +303,7 @@
     "traits": [
       {"title": "Discipline", "subtitle": "Follow meal timings", "icon": "brain"},
       {"title": "Health", "subtitle": "Supports growth", "icon": "heart"},
-      {"title": "Consistency", "subtitle": "Regular eating pattern", "icon": "repeat"}
+      {"title": "Consistency", "subtitle": "Regular eating pattern", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -400,8 +400,8 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Follow morning routine", "icon": "brain"},
-      {"title": "Consistency", "subtitle": "Wake daily on time", "icon": "repeat"},
-      {"title": "Self-Control", "subtitle": "Avoid oversleeping", "icon": "timer"}
+      {"title": "Consistency", "subtitle": "Wake daily on time", "icon": "calendar"},
+      {"title": "Self-Control", "subtitle": "Avoid oversleeping", "icon": "brain.head.profile"}
     ],
 
     "whyItMatters": {
@@ -449,7 +449,7 @@
 
     "traits": [
       {"title": "Health", "subtitle": "Prevents infections", "icon": "heart"},
-      {"title": "Awareness", "subtitle": "Understand hygiene", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Understand hygiene", "icon": "lightbulb"},
       {"title": "Responsibility", "subtitle": "Care for self", "icon": "checkmark.circle"}
     ],
 
@@ -497,9 +497,9 @@
     "description": "Develop a consistent reading habit",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Improve attention span", "icon": "target"},
-      {"title": "Consistency", "subtitle": "Read daily", "icon": "repeat"},
-      {"title": "Awareness", "subtitle": "Understand new ideas", "icon": "eye"}
+      {"title": "Focus", "subtitle": "Improve attention span", "icon": "scope"},
+      {"title": "Consistency", "subtitle": "Read daily", "icon": "calendar"},
+      {"title": "Awareness", "subtitle": "Understand new ideas", "icon": "lightbulb"}
     ],
 
     "whyItMatters": {
@@ -546,9 +546,9 @@
     "description": "Express thoughts and reflect daily",
 
     "traits": [
-      {"title": "Awareness", "subtitle": "Understand emotions", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Understand emotions", "icon": "lightbulb"},
       {"title": "Confidence", "subtitle": "Express freely", "icon": "star"},
-      {"title": "Self-Control", "subtitle": "Process emotions calmly", "icon": "timer"}
+      {"title": "Self-Control", "subtitle": "Process emotions calmly", "icon": "brain.head.profile"}
     ],
 
     "whyItMatters": {
@@ -595,7 +595,7 @@
     "description": "Enhance creativity through drawing",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Stay engaged", "icon": "target"},
+      {"title": "Focus", "subtitle": "Stay engaged", "icon": "scope"},
       {"title": "Confidence", "subtitle": "Express ideas visually", "icon": "star"},
       {"title": "Independence", "subtitle": "Create freely", "icon": "person"}
     ],
@@ -645,8 +645,8 @@
 
     "traits": [
       {"title": "Confidence", "subtitle": "Speak freely", "icon": "star"},
-      {"title": "Awareness", "subtitle": "Organize thoughts", "icon": "eye"},
-      {"title": "Focus", "subtitle": "Structure ideas", "icon": "target"}
+      {"title": "Awareness", "subtitle": "Organize thoughts", "icon": "lightbulb"},
+      {"title": "Focus", "subtitle": "Structure ideas", "icon": "scope"}
     ],
 
     "whyItMatters": {
@@ -693,9 +693,9 @@
     "description": "Explore new skills or concepts",
 
     "traits": [
-      {"title": "Awareness", "subtitle": "Understand new concepts", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Understand new concepts", "icon": "lightbulb"},
       {"title": "Confidence", "subtitle": "Try new things", "icon": "star"},
-      {"title": "Consistency", "subtitle": "Learn regularly", "icon": "repeat"}
+      {"title": "Consistency", "subtitle": "Learn regularly", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -743,7 +743,7 @@
 
     "traits": [
       {"title": "Confidence", "subtitle": "Speak without fear", "icon": "star"},
-      {"title": "Awareness", "subtitle": "Seek understanding", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Seek understanding", "icon": "lightbulb"},
       {"title": "Independence", "subtitle": "Think independently", "icon": "person"}
     ],
 
@@ -791,8 +791,8 @@
     "description": "Build skills through regular practice",
 
     "traits": [
-      {"title": "Consistency", "subtitle": "Practice daily", "icon": "repeat"},
-      {"title": "Focus", "subtitle": "Stay engaged", "icon": "target"},
+      {"title": "Consistency", "subtitle": "Practice daily", "icon": "calendar"},
+      {"title": "Focus", "subtitle": "Stay engaged", "icon": "scope"},
       {"title": "Discipline", "subtitle": "Follow routine", "icon": "brain"}
     ],
 
@@ -840,9 +840,9 @@
     "description": "Develop active listening skills",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Pay attention", "icon": "target"},
-      {"title": "Self-Control", "subtitle": "Avoid interruptions", "icon": "timer"},
-      {"title": "Awareness", "subtitle": "Understand others", "icon": "eye"}
+      {"title": "Focus", "subtitle": "Pay attention", "icon": "scope"},
+      {"title": "Self-Control", "subtitle": "Avoid interruptions", "icon": "brain.head.profile"},
+      {"title": "Awareness", "subtitle": "Understand others", "icon": "lightbulb"}
     ],
 
     "whyItMatters": {
@@ -890,7 +890,7 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Complete responsibilities", "icon": "brain"},
-      {"title": "Consistency", "subtitle": "Follow through", "icon": "repeat"},
+      {"title": "Consistency", "subtitle": "Follow through", "icon": "calendar"},
       {"title": "Confidence", "subtitle": "Build self-belief", "icon": "star"}
     ],
 
@@ -938,8 +938,8 @@
     "description": "Develop thoughtful decision-making",
 
     "traits": [
-      {"title": "Self-Control", "subtitle": "Control impulses", "icon": "timer"},
-      {"title": "Awareness", "subtitle": "Understand consequences", "icon": "eye"},
+      {"title": "Self-Control", "subtitle": "Control impulses", "icon": "brain.head.profile"},
+      {"title": "Awareness", "subtitle": "Understand consequences", "icon": "lightbulb"},
       {"title": "Independence", "subtitle": "Make decisions wisely", "icon": "person"}
     ],
 
@@ -1086,7 +1086,7 @@
 
     "traits": [
       {"title": "Responsibility", "subtitle": "Support family", "icon": "checkmark.circle"},
-      {"title": "Awareness", "subtitle": "Understand needs", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Understand needs", "icon": "lightbulb"},
       {"title": "Confidence", "subtitle": "Contribute actively", "icon": "star"}
     ],
 
@@ -1134,8 +1134,8 @@
     "description": "Learn to follow directions properly",
 
     "traits": [
-      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "timer"},
-      {"title": "Focus", "subtitle": "Pay attention", "icon": "target"},
+      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "brain.head.profile"},
+      {"title": "Focus", "subtitle": "Pay attention", "icon": "scope"},
       {"title": "Discipline", "subtitle": "Follow rules", "icon": "brain"}
     ],
 
@@ -1185,7 +1185,7 @@
     "traits": [
       {"title": "Discipline", "subtitle": "Follow study routine", "icon": "brain"},
       {"title": "Responsibility", "subtitle": "Complete tasks", "icon": "checkmark.circle"},
-      {"title": "Consistency", "subtitle": "Daily effort", "icon": "repeat"}
+      {"title": "Consistency", "subtitle": "Daily effort", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -1233,8 +1233,8 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Follow schedule", "icon": "brain"},
-      {"title": "Focus", "subtitle": "Prioritize tasks", "icon": "target"},
-      {"title": "Consistency", "subtitle": "Stick to routine", "icon": "repeat"}
+      {"title": "Focus", "subtitle": "Prioritize tasks", "icon": "scope"},
+      {"title": "Consistency", "subtitle": "Stick to routine", "icon": "calendar"}
     ],
 
     "whyItMatters": {
@@ -1282,7 +1282,7 @@
 
     "traits": [
       {"title": "Responsibility", "subtitle": "Care for own things", "icon": "checkmark.circle"},
-      {"title": "Awareness", "subtitle": "Understand value", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Understand value", "icon": "lightbulb"},
       {"title": "Independence", "subtitle": "Manage without help", "icon": "person"}
     ],
 
@@ -1331,7 +1331,7 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Respect time", "icon": "brain"},
-      {"title": "Consistency", "subtitle": "Be punctual daily", "icon": "repeat"},
+      {"title": "Consistency", "subtitle": "Be punctual daily", "icon": "calendar"},
       {"title": "Responsibility", "subtitle": "Value commitments", "icon": "checkmark.circle"}
     ],
 
@@ -1381,7 +1381,7 @@
     "traits": [
       {"title": "Independence", "subtitle": "Make own choices", "icon": "person"},
       {"title": "Confidence", "subtitle": "Trust decisions", "icon": "star"},
-      {"title": "Awareness", "subtitle": "Understand outcomes", "icon": "eye"}
+      {"title": "Awareness", "subtitle": "Understand outcomes", "icon": "lightbulb"}
     ],
 
     "whyItMatters": {
@@ -1428,9 +1428,9 @@
     "description": "Understand and follow basic rules",
 
     "traits": [
-      {"title": "Self-Control", "subtitle": "Control behavior", "icon": "timer"},
+      {"title": "Self-Control", "subtitle": "Control behavior", "icon": "brain.head.profile"},
       {"title": "Discipline", "subtitle": "Respect rules", "icon": "brain"},
-      {"title": "Awareness", "subtitle": "Understand limits", "icon": "eye"}
+      {"title": "Awareness", "subtitle": "Understand limits", "icon": "lightbulb"}
     ],
 
     "whyItMatters": {
@@ -1477,8 +1477,8 @@
     "description": "Build confidence in mathematics",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Solve problems carefully", "icon": "target"},
-      {"title": "Consistency", "subtitle": "Practice daily", "icon": "repeat"},
+      {"title": "Focus", "subtitle": "Solve problems carefully", "icon": "scope"},
+      {"title": "Consistency", "subtitle": "Practice daily", "icon": "calendar"},
       {"title": "Confidence", "subtitle": "Trust your ability", "icon": "star"}
     ],
 
@@ -1526,8 +1526,8 @@
     "description": "Enhance vocabulary and language skills",
 
     "traits": [
-      {"title": "Awareness", "subtitle": "Understand meanings", "icon": "eye"},
-      {"title": "Consistency", "subtitle": "Learn daily", "icon": "repeat"},
+      {"title": "Awareness", "subtitle": "Understand meanings", "icon": "lightbulb"},
+      {"title": "Consistency", "subtitle": "Learn daily", "icon": "calendar"},
       {"title": "Confidence", "subtitle": "Use new words", "icon": "star"}
     ],
 
@@ -1575,8 +1575,8 @@
     "description": "Improve logical and analytical skills",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Stay engaged", "icon": "target"},
-      {"title": "Awareness", "subtitle": "Recognize patterns", "icon": "eye"},
+      {"title": "Focus", "subtitle": "Stay engaged", "icon": "scope"},
+      {"title": "Awareness", "subtitle": "Recognize patterns", "icon": "lightbulb"},
       {"title": "Confidence", "subtitle": "Solve challenges", "icon": "star"}
     ],
 
@@ -1624,9 +1624,9 @@
     "description": "Strengthen memory through revision",
 
     "traits": [
-      {"title": "Consistency", "subtitle": "Revise regularly", "icon": "repeat"},
+      {"title": "Consistency", "subtitle": "Revise regularly", "icon": "calendar"},
       {"title": "Discipline", "subtitle": "Follow study plan", "icon": "brain"},
-      {"title": "Focus", "subtitle": "Stay attentive", "icon": "target"}
+      {"title": "Focus", "subtitle": "Stay attentive", "icon": "scope"}
     ],
 
     "whyItMatters": {
@@ -1674,7 +1674,7 @@
 
     "traits": [
       {"title": "Confidence", "subtitle": "Ask without fear", "icon": "star"},
-      {"title": "Awareness", "subtitle": "Identify gaps", "icon": "eye"},
+      {"title": "Awareness", "subtitle": "Identify gaps", "icon": "lightbulb"},
       {"title": "Independence", "subtitle": "Seek clarity", "icon": "person"}
     ],
 
@@ -1722,8 +1722,8 @@
     "description": "Improve writing skills through regular practice",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Write with attention", "icon": "target"},
-      {"title": "Consistency", "subtitle": "Practice regularly", "icon": "repeat"},
+      {"title": "Focus", "subtitle": "Write with attention", "icon": "scope"},
+      {"title": "Consistency", "subtitle": "Practice regularly", "icon": "calendar"},
       {"title": "Confidence", "subtitle": "Express clearly", "icon": "star"}
     ],
 
@@ -1771,8 +1771,8 @@
     "description": "Focus on understanding concepts while reading",
 
     "traits": [
-      {"title": "Focus", "subtitle": "Read attentively", "icon": "target"},
-      {"title": "Awareness", "subtitle": "Understand concepts", "icon": "eye"},
+      {"title": "Focus", "subtitle": "Read attentively", "icon": "scope"},
+      {"title": "Awareness", "subtitle": "Understand concepts", "icon": "lightbulb"},
       {"title": "Discipline", "subtitle": "Avoid distractions", "icon": "brain"}
     ],
 
@@ -1821,7 +1821,7 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Maintain study habit", "icon": "brain"},
-      {"title": "Focus", "subtitle": "Capture key points", "icon": "target"},
+      {"title": "Focus", "subtitle": "Capture key points", "icon": "scope"},
       {"title": "Responsibility", "subtitle": "Own your learning", "icon": "checkmark.circle"}
     ],
 
@@ -1919,8 +1919,8 @@
 
     "traits": [
       {"title": "Discipline", "subtitle": "Follow study plan", "icon": "brain"},
-      {"title": "Consistency", "subtitle": "Prepare regularly", "icon": "repeat"},
-      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "timer"}
+      {"title": "Consistency", "subtitle": "Prepare regularly", "icon": "calendar"},
+      {"title": "Self-Control", "subtitle": "Avoid distractions", "icon": "brain.head.profile"}
     ],
 
     "whyItMatters": {
