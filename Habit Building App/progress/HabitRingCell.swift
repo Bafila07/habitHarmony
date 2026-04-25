@@ -63,7 +63,7 @@ final class HabitRingCell: UICollectionViewCell {
 
         NSLayoutConstraint.activate([
 
-            // 🔵 Ring
+            //  Ring
             circularView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 14),
             circularView.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
             circularView.widthAnchor.constraint(equalToConstant: 70),
