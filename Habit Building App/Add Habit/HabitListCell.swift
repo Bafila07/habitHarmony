@@ -19,6 +19,7 @@ class HabitListCell: UICollectionViewCell {
     @IBOutlet weak var infoButton: UIButton!
 
     var onInfoTapped: (() -> Void)?
+    
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -120,7 +121,7 @@ private extension HabitListCell {
             label.font = .systemFont(ofSize: 12, weight: .medium)
 
             label.textAlignment = .center
-            label.layer.cornerRadius = 13
+            label.layer.cornerRadius = 10
             label.layer.masksToBounds = true
             label.numberOfLines = 1
             label.lineBreakMode = .byTruncatingTail
@@ -166,4 +167,5 @@ private extension Array {
         return self[index]
     }
 }
+
 
