@@ -59,29 +59,29 @@ final class HabitTableViewCell: UITableViewCell {
             cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
-            statusLabel?.textColor = UIColor(red: 0.10, green: 0.52, blue: 0.24, alpha: 1.0)
-            statusLabel?.backgroundColor = UIColor.systemGray5
+            statusLabel?.textColor = UIColor(red: 0.12, green: 0.65, blue: 0.24, alpha: 1.0)
+            statusLabel?.backgroundColor = UIColor.white
 
         case .rejected:
             cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
-            statusLabel?.textColor = UIColor(red: 0.80, green: 0.10, blue: 0.10, alpha: 1.0)
-            statusLabel?.backgroundColor = UIColor.systemGray5
+            statusLabel?.textColor = UIColor(red: 0.90, green: 0.10, blue: 0.10, alpha: 1.0)
+            statusLabel?.backgroundColor = UIColor.white
 
         case .pendingApproval:
             cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
             statusLabel?.textColor = UIColor(red: 0.82, green: 0.48, blue: 0.00, alpha: 1.0)
-            statusLabel?.backgroundColor = UIColor.systemGray5
+            statusLabel?.backgroundColor = UIColor.white
 
         case .notDone:
             cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
             statusLabel?.textColor = .secondaryLabel
-            statusLabel?.backgroundColor = UIColor.systemGray5
+            statusLabel?.backgroundColor = UIColor.white
         }
     }
 }

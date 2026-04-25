@@ -230,6 +230,7 @@ extension HabitListViewController {
             assignedDates: assignedDates
         )
         HabitStore.shared.onHabitsUpdated?()
+        showHabitSavedAlert(for: createdHabit)
     }
 
     private func generateDates(for days: Int) -> [Date] {
@@ -250,6 +251,16 @@ extension HabitListViewController {
         let alert = UIAlertController(
             title: "Habit Already Assigned",
             message: "\(habit.title) is already assigned for this period.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
+    private func showHabitSavedAlert(for habit: Habit) {
+        let alert = UIAlertController(
+            title: "Habit Added",
+            message: "\(habit.title) was successfully added.",
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "OK", style: .default))
