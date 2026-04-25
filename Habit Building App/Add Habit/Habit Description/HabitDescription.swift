@@ -54,6 +54,8 @@ class HabitDescription: UIViewController {
 
         NSLayoutConstraint.activate([
 
+            pageTitleLabel.topAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 64),
             pageTitleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             pageTitleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 

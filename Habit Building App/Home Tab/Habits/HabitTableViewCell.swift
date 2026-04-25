@@ -36,6 +36,7 @@ final class HabitTableViewCell: UITableViewCell {
         cardView.layer.shadowOffset = CGSize(width: 0, height: 2)
         cardView.layer.shadowRadius = 4
         cardView.layer.shadowOpacity = 0.05
+        cardView.backgroundColor = UIColor.systemGray6
 
         iconContainerView.layer.cornerRadius = 12
         iconContainerView.backgroundColor = .white
@@ -55,28 +56,28 @@ final class HabitTableViewCell: UITableViewCell {
     private func applyStyle(for status: HabitStatus) {
         switch status {
         case .approved:
-            cardView.backgroundColor = UIColor.secondarySystemGroupedBackground
+            cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
             statusLabel?.textColor = UIColor(red: 0.10, green: 0.52, blue: 0.24, alpha: 1.0)
             statusLabel?.backgroundColor = UIColor.systemGray5
 
         case .rejected:
-            cardView.backgroundColor = UIColor.secondarySystemGroupedBackground
+            cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
             statusLabel?.textColor = UIColor(red: 0.80, green: 0.10, blue: 0.10, alpha: 1.0)
             statusLabel?.backgroundColor = UIColor.systemGray5
 
         case .pendingApproval:
-            cardView.backgroundColor = UIColor(red: 1.00, green: 0.97, blue: 0.88, alpha: 1.0)
+            cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
-            iconImageView.tintColor = .systemOrange
+            iconImageView.tintColor = .systemGray
             statusLabel?.textColor = UIColor(red: 0.82, green: 0.48, blue: 0.00, alpha: 1.0)
-            statusLabel?.backgroundColor = UIColor(red: 1.00, green: 0.92, blue: 0.76, alpha: 1.0)
+            statusLabel?.backgroundColor = UIColor.systemGray5
 
         case .notDone:
-            cardView.backgroundColor = UIColor.secondarySystemGroupedBackground
+            cardView.backgroundColor = UIColor.systemGray6
             habitTitleLabel.textColor = .label
             iconImageView.tintColor = .systemGray
             statusLabel?.textColor = .secondaryLabel

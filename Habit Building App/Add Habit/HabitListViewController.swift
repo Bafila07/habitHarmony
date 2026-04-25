@@ -230,8 +230,6 @@ extension HabitListViewController {
             assignedDates: assignedDates
         )
         HabitStore.shared.onHabitsUpdated?()
-
-        popBackToHome()
     }
 
     private func generateDates(for days: Int) -> [Date] {
@@ -258,11 +256,4 @@ extension HabitListViewController {
         present(alert, animated: true)
     }
 
-    private func popBackToHome() {
-        if let navController = navigationController {
-            navController.popToRootViewController(animated: true)
-        } else {
-            dismiss(animated: true)
-        }
-    }
 }

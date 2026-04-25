@@ -149,6 +149,8 @@ final class AddAccountTableViewController: UITableViewController {
 
         if success {
             UserDefaults.standard.set(name, forKey: "userName")
+            UserDefaults.standard.set(childNameTextField.text ?? "", forKey: "childName")
+            UserDefaults.standard.set(gender, forKey: "parentGender")
             showAccountCreatedAlert()
         } else {
             showAlert(message: "User already exists or error occurred")

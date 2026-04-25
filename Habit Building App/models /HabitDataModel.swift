@@ -185,5 +185,15 @@ let sampleRewards: [Reward] = [
     Reward(id: UUID(), name: "Watch a Movie Together on Weekend",    entries: []),
     Reward(id: UUID(), name: "Special Pizza Night at Home",          entries: []),
     Reward(id: UUID(), name: "Choose the Dinner Menu for the Day",   entries: []),
-    Reward(id: UUID(), name: "Extra 30 Minutes of Cartoon Time",     entries: [])
+    Reward(id: UUID(), name: "Extra 30 Minutes of Cartoon Time",     entries: []),
+    Reward(id: UUID(), name: "Family Game Night",                    entries: []),
+    Reward(id: UUID(), name: "Pick Tomorrow's Breakfast",            entries: []),
+    Reward(id: UUID(), name: "Bake Cookies Together",                entries: []),
+    Reward(id: UUID(), name: "Choose the Weekend Dessert",           entries: []),
+    Reward(id: UUID(), name: "Story Time with a Favorite Book",      entries: []),
+    Reward(id: UUID(), name: "Trip to the Park or Playground",       entries: []),
+    Reward(id: UUID(), name: "Pick the Music for the Car Ride",      entries: []),
+    Reward(id: UUID(), name: "Build a Fort at Home",                 entries: []),
+    Reward(id: UUID(), name: "Choose a Family Activity",             entries: []),
+    Reward(id: UUID(), name: "Extra Bedtime Story",                  entries: [])
 ]

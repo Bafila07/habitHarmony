@@ -27,6 +27,7 @@ class HabitListCell: UICollectionViewCell {
         setupTraitCapsules()
         setupIconBox()
         setupInfoButton()
+        repositionInfoButton()
 
         titleLabel.font = .systemFont(ofSize: 20, weight: .semibold)
         titleLabel.textColor = .label
@@ -82,12 +83,31 @@ private extension HabitListCell {
 
     func setupInfoButton() {
         var config = UIButton.Configuration.plain()
-        let infoSymbolConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .regular)
+        let infoSymbolConfig = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
         config.image = UIImage(systemName: "info.circle", withConfiguration: infoSymbolConfig)
         config.baseForegroundColor = .secondaryLabel
-        config.contentInsets = NSDirectionalEdgeInsets(top: 2, leading: 2, bottom: 2, trailing: 2)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
         infoButton.configuration = config
         infoButton.backgroundColor = .clear
+    }
+
+    func repositionInfoButton() {
+        guard let superview = infoButton.superview else { return }
+
+        if let stackView = superview as? UIStackView {
+            stackView.removeArrangedSubview(infoButton)
+        }
+
+        infoButton.removeFromSuperview()
+        contentView.addSubview(infoButton)
+        infoButton.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            infoButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 16),
+            infoButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            infoButton.widthAnchor.constraint(equalToConstant: 22),
+            infoButton.heightAnchor.constraint(equalToConstant: 22)
+        ])
     }
 
     func setupTraitCapsules() {
@@ -97,7 +117,7 @@ private extension HabitListCell {
             label.layer.borderColor = UIColor.systemGray4.cgColor
             
             label.textColor = .systemBlue
-            label.font = .systemFont(ofSize: 13, weight: .medium)
+            label.font = .systemFont(ofSize: 12, weight: .medium)
             
             label.textAlignment = .center
             label.layer.cornerRadius = 14
