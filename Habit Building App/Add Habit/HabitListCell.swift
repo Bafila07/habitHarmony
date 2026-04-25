@@ -43,7 +43,7 @@ class HabitListCell: UICollectionViewCell {
     }
 
     func configureCell(with habit: HabitList) {
-        let iconConfig = UIImage.SymbolConfiguration(pointSize: 29, weight: .regular)
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: 24, weight: .regular)
         iconImage.image = UIImage(systemName: habit.icon, withConfiguration: iconConfig)
         titleLabel.text = habit.title
         
@@ -74,11 +74,11 @@ private extension HabitListCell {
     }
 
     func setupIconBox() {
-        iconImage.backgroundColor = .white
-        iconImage.layer.cornerRadius = 16
+        iconImage.backgroundColor = .systemGray6
+        iconImage.layer.cornerRadius = 18
         iconImage.clipsToBounds = true
         iconImage.contentMode = .center
-        iconImage.tintColor = .systemBlue
+        iconImage.tintColor = .label
     }
 
     func setupInfoButton() {
@@ -112,32 +112,27 @@ private extension HabitListCell {
 
     func setupTraitCapsules() {
         [traitLabel1, traitLabel2, traitLabel3].forEach { label in
-            label.backgroundColor = UIColor.white.withAlphaComponent(0.6)
-            label.layer.borderWidth = 0.8
-            label.layer.borderColor = UIColor.systemGray4.cgColor
-            
-            label.textColor = .systemBlue
+            label.backgroundColor = .systemGray6
+            label.layer.borderWidth = 0
+            label.layer.borderColor = nil
+
+            label.textColor = .secondaryLabel
             label.font = .systemFont(ofSize: 12, weight: .medium)
-            
+
             label.textAlignment = .center
-            label.layer.cornerRadius = 14
+            label.layer.cornerRadius = 16
             label.layer.masksToBounds = true
             label.numberOfLines = 1
-            label.lineBreakMode = .byClipping
-            
-            label.layer.shadowColor = UIColor.white.cgColor
-            label.layer.shadowOpacity = 0.3
-            label.layer.shadowOffset = CGSize(width: 0, height: 1)
-            label.layer.shadowRadius = 2
-            
-            
-//            label.adjustsFontSizeToFitWidth = true
-//            label.minimumScaleFactor = 0.8
+            label.lineBreakMode = .byTruncatingTail
+            label.allowsDefaultTighteningForTruncation = true
+            label.baselineAdjustment = .alignCenters
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor = 0.85
 
-            label.topInset = 7
-            label.bottomInset = 7
-            label.leftInset = 8
-            label.rightInset = 8
+            label.topInset = 5
+            label.bottomInset = 5
+            label.leftInset = 10
+            label.rightInset = 10
         }
     }
 
@@ -148,8 +143,8 @@ private extension HabitListCell {
             return
         }
 
-        let baseFont = label.font ?? .systemFont(ofSize: 14, weight: .medium)
-        let iconConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        let baseFont = label.font ?? .systemFont(ofSize: 12, weight: .medium)
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: baseFont.pointSize, weight: .regular)
         let traitIconImage = UIImage(systemName: trait.icon, withConfiguration: iconConfig)?
             .withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal)
 
@@ -158,8 +153,7 @@ private extension HabitListCell {
         
         
         // Nudge down slightly so it aligns with text baseline.
-//        attachment.bounds = CGRect(x: 0, y: -1, width: baseFont.pointSize - 1, height: baseFont.pointSize - 1)
-        attachment.bounds = CGRect(x: 0, y: -2, width: 14, height: 14)
+        attachment.bounds = CGRect(x: 0, y: -1, width: baseFont.pointSize, height: baseFont.pointSize)
         let attributed = NSMutableAttributedString(attachment: attachment)
         attributed.append(NSAttributedString(string: "  \(trait.title)"))
         label.attributedText = attributed

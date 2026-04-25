@@ -13,6 +13,8 @@ final class ProgressViewController: UIViewController {
     @IBOutlet weak var collectionView: UICollectionView!
 
     private let traitChartView = TraitChartView()
+    private let gridInsets = UIEdgeInsets(top: 12, left: 16, bottom: 16, right: 16)
+    private let gridSpacing: CGFloat = 12
 
     // Header UI
     private let headerView = UIView()
@@ -114,6 +116,14 @@ final class ProgressViewController: UIViewController {
         collectionView.delegate = self
         collectionView.backgroundColor = .clear
 
+        // Disable storyboard self-sizing (estimatedItemSize=Automatic) so the 2-column grid aligns perfectly.
+        if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
+            layout.estimatedItemSize = .zero
+            layout.minimumLineSpacing = gridSpacing
+            layout.minimumInteritemSpacing = gridSpacing
+            layout.sectionInset = gridInsets
+        }
+
         // ✅ IMPORTANT: Update TOP constraint dynamically
         if let topConstraint = collectionView.constraints.first(where: { $0.firstAttribute == .top }) {
             topConstraint.isActive = false
@@ -168,29 +178,32 @@ extension ProgressViewController: UICollectionViewDelegateFlowLayout {
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
 
-        let padding: CGFloat = 16
-        let spacing: CGFloat = 12
+        let insets = gridInsets
+        let spacing = gridSpacing
 
-        let width = (collectionView.bounds.width - (padding * 2 + spacing)) / 2
+        let availableWidth = collectionView.bounds.width - insets.left - insets.right - spacing
+        let rawWidth = max(0, availableWidth / 2)
+        let scale = max(collectionView.traitCollection.displayScale, 1)
+        let width = floor(rawWidth * scale) / scale
 
-        return CGSize(width: width, height: 150)
+        return CGSize(width: width, height: 116)
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         insetForSectionAt section: Int) -> UIEdgeInsets {
-        UIEdgeInsets(top: 12, left: 16, bottom: 16, right: 16)
+        gridInsets
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumLineSpacingForSectionAt section: Int) -> CGFloat {
-        12
+        gridSpacing
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
-        12
+        gridSpacing
     }
 }
