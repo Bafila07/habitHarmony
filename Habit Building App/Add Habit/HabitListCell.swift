@@ -74,11 +74,11 @@ private extension HabitListCell {
     }
 
     func setupIconBox() {
-        iconImage.backgroundColor = .systemGray6
+        iconImage.backgroundColor = .white
         iconImage.layer.cornerRadius = 18
         iconImage.clipsToBounds = true
         iconImage.contentMode = .center
-        iconImage.tintColor = .label
+        iconImage.tintColor = .systemBlue
     }
 
     func setupInfoButton() {
@@ -112,15 +112,15 @@ private extension HabitListCell {
 
     func setupTraitCapsules() {
         [traitLabel1, traitLabel2, traitLabel3].forEach { label in
-            label.backgroundColor = .systemGray6
-            label.layer.borderWidth = 0
-            label.layer.borderColor = nil
+            label.backgroundColor = UIColor.white.withAlphaComponent(0.4)
+            label.layer.borderWidth = 0.5
+            label.layer.borderColor = UIColor.systemGray4.cgColor
 
-            label.textColor = .secondaryLabel
+            label.textColor = .systemBlue
             label.font = .systemFont(ofSize: 12, weight: .medium)
 
             label.textAlignment = .center
-            label.layer.cornerRadius = 16
+            label.layer.cornerRadius = 13
             label.layer.masksToBounds = true
             label.numberOfLines = 1
             label.lineBreakMode = .byTruncatingTail
@@ -143,7 +143,7 @@ private extension HabitListCell {
             return
         }
 
-        let baseFont = label.font ?? .systemFont(ofSize: 12, weight: .medium)
+        let baseFont = label.font ?? .systemFont(ofSize: 14, weight: .medium)
         let iconConfig = UIImage.SymbolConfiguration(pointSize: baseFont.pointSize, weight: .regular)
         let traitIconImage = UIImage(systemName: trait.icon, withConfiguration: iconConfig)?
             .withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal)
@@ -166,3 +166,4 @@ private extension Array {
         return self[index]
     }
 }
+
