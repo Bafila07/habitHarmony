@@ -115,8 +115,8 @@ class HabitDataModel {
         phases = [
             HabitPhase(title: "Foundation Phase", subtitle: "Helps build basic routines.", icon: "cube.fill", color: .systemOrange, type: .foundational),
             HabitPhase(title: "Growth Phase", subtitle: "Builds creativity.", icon: "leaf.fill", color: .systemGreen, type: .growth),
-            HabitPhase(title: "Responsibility Phase", subtitle: "Builds independence.", icon: "briefcase.fill", color: .systemBlue, type: .responsibility),
-            HabitPhase(title: "Academics Phase", subtitle: "Improves learning.", icon: "book.fill", color: .systemPurple, type: .academics)
+            HabitPhase(title: "Responsibility Phase", subtitle: "Builds independence.", icon: "briefcase.fill", color: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0), type: .responsibility),
+            HabitPhase(title: "Academics Phase", subtitle: "Improves learning.", icon: "book.fill", color: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0), type: .academics)
         ]
     }
 

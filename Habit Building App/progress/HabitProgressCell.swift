@@ -64,7 +64,7 @@ final class HabitProgressCell: UICollectionViewCell {
 
         // MARK: - Percentage
         percentageLabel.font = UIFont.systemFont(ofSize: 26, weight: .bold)
-        percentageLabel.textColor = .systemPurple
+        percentageLabel.textColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
         percentageLabel.textAlignment = .center
 
         // Prevent weird compression

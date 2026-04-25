@@ -41,7 +41,7 @@ final class CircularProgressView: UIView {
         trackLayer.lineWidth = 8
         trackLayer.lineCap = .round
 
-        progressLayer.strokeColor = UIColor.systemPurple.cgColor
+        progressLayer.strokeColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0).cgColor
         progressLayer.fillColor = UIColor.clear.cgColor
         progressLayer.lineWidth = 8
         progressLayer.lineCap = .round

@@ -64,7 +64,7 @@ extension TraitChartView {
         }
 
         let dataSet = BarChartDataSet(entries: entries, label: "Traits")
-        dataSet.colors = [UIColor.systemPurple]
+        dataSet.colors = [UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)]
 
 
         let chartData = BarChartData(dataSet: dataSet)

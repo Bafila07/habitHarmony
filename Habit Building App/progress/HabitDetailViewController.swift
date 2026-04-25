@@ -55,7 +55,7 @@ final class HabitDetailViewController: UIViewController {
         progressLabel.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         progressLabel.textAlignment = .center
 
-        progressBar.progressTintColor = .systemPurple
+        progressBar.progressTintColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
         progressBar.trackTintColor = .systemGray5
 
         insightLabel.font = UIFont.systemFont(ofSize: 14)
@@ -185,7 +185,7 @@ final class DayCell: UICollectionViewCell {
         label.text = "\(day)"
 
         if isCompleted {
-            contentView.backgroundColor = .systemPurple
+            contentView.backgroundColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
             label.textColor = .white
         } else {
             contentView.backgroundColor = .systemGray6
