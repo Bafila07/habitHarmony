@@ -792,9 +792,6 @@
                                             <rect key="frame" x="0.0" y="0.0" width="127.99999999999997" height="128"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                         </collectionViewCellContentView>
-                                        <connections>
-                                            <segue destination="SOT-jH-tuq" kind="push" identifier="view_rewards" id="spj-Om-gfy"/>
-                                        </connections>
                                     </collectionViewCell>
                                 </cells>
                             </collectionView>
@@ -808,13 +805,7 @@
                             <constraint firstItem="XRN-8E-ZHr" firstAttribute="bottom" secondItem="7uX-Z5-Na1" secondAttribute="bottom" id="v1F-4Q-1AN"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Reward Board" id="VY3-lg-hjC">
-                        <barButtonItem key="rightBarButtonItem" systemItem="add" id="mK2-73-NIR">
-                            <connections>
-                                <segue destination="BJE-Jm-LAL" kind="presentation" id="ZKA-ge-pJ3"/>
-                            </connections>
-                        </barButtonItem>
-                    </navigationItem>
+                    <navigationItem key="navigationItem" title="Reward Board" largeTitleDisplayMode="never" id="VY3-lg-hjC"/>
                     <connections>
                         <outlet property="collectionView" destination="7uX-Z5-Na1" id="D8W-Ht-6Mb"/>
                     </connections>
@@ -909,7 +900,7 @@
             <objects>
                 <viewController id="BJE-Jm-LAL" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="MaY-kY-boX">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <navigationBar contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XaX-5Z-u6P">
