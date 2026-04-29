@@ -4,6 +4,7 @@ class HabitDescription: UIViewController {
 
     // MARK: - DATA
     var habit: HabitList?
+    var themeIndex: Int = 0
 
     // MARK: - UI
     @IBOutlet weak var collectionView: UICollectionView!
@@ -169,7 +170,7 @@ extension HabitDescription: UICollectionViewDataSource, UICollectionViewDelegate
                 let cell = collectionView.dequeueReusableCell(
                     withReuseIdentifier: "HeaderCell", for: indexPath) as? HeaderCollectionViewCell
             else { return UICollectionViewCell() }
-            if let habit = habit { cell.configure(habit: habit) }
+            if let habit = habit { cell.configure(habit: habit, themeIndex: themeIndex) }
             return cell
 
         case .info(let sectionData):

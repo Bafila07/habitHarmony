@@ -4,12 +4,11 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
 
     // MARK: - UI Elements (programmatic — no XIB layout needed)
     private let cardView = UIView()
+    private let innerWhiteCard = UIView()
     private let iconContainer = UIView()
     private let iconImageView = UIImageView()
     private let sectionTitleLabel = UILabel()
     private let sectionSubtitleLabel = UILabel()
-    private let dividerLine = UIView()
-    private let pillLabel = TagPaddingLabel()
     private let bulletStackView = UIStackView()
 
     // MARK: - Init
@@ -28,7 +27,6 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
         contentView.backgroundColor = .clear
 
         // ── Card ──────────────────────────────────────────────────────
-        cardView.backgroundColor = .white
         cardView.layer.cornerRadius = 18
         cardView.clipsToBounds = false
         cardView.layer.shadowColor = UIColor.black.cgColor
@@ -44,6 +42,12 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
             cardView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
         ])
+
+        // ── Inner White Card ──────────────────────────────────────────
+        innerWhiteCard.backgroundColor = .white
+        innerWhiteCard.layer.cornerRadius = 14
+        innerWhiteCard.translatesAutoresizingMaskIntoConstraints = false
+        cardView.addSubview(innerWhiteCard)
 
         // ── Icon Container ────────────────────────────────────────────
         iconContainer.layer.cornerRadius = 22
@@ -71,31 +75,22 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
         sectionSubtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         cardView.addSubview(sectionSubtitleLabel)
 
-        // ── Divider region: line + pill ──────────────────────────────
-        dividerLine.translatesAutoresizingMaskIntoConstraints = false
-        cardView.addSubview(dividerLine)
-
-        pillLabel.font = UIFont.systemFont(ofSize: 10, weight: .semibold)
-        pillLabel.textAlignment = .center
-        pillLabel.layer.cornerRadius = 10
-        pillLabel.clipsToBounds = true
-        pillLabel.topInset = 4
-        pillLabel.bottomInset = 4
-        pillLabel.leftInset = 12
-        pillLabel.rightInset = 12
-        pillLabel.translatesAutoresizingMaskIntoConstraints = false
-        cardView.addSubview(pillLabel)
-
         // ── Bullet Stack ──────────────────────────────────────────────
         bulletStackView.axis = .vertical
         bulletStackView.spacing = 0
         bulletStackView.alignment = .fill
         bulletStackView.distribution = .fill
         bulletStackView.translatesAutoresizingMaskIntoConstraints = false
-        cardView.addSubview(bulletStackView)
+        innerWhiteCard.addSubview(bulletStackView)
 
         // ── Constraints ───────────────────────────────────────────────
         NSLayoutConstraint.activate([
+            // Inner White Card
+            innerWhiteCard.topAnchor.constraint(equalTo: sectionSubtitleLabel.bottomAnchor, constant: 14),
+            innerWhiteCard.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 8),
+            innerWhiteCard.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -8),
+            innerWhiteCard.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -8),
+
             // Icon container: 40×40
             iconContainer.topAnchor.constraint(equalTo: cardView.topAnchor, constant: 14),
             iconContainer.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 14),
@@ -123,21 +118,11 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
             sectionSubtitleLabel.trailingAnchor.constraint(
                 equalTo: cardView.trailingAnchor, constant: -16),
 
-            // Divider line
-            dividerLine.topAnchor.constraint(equalTo: iconContainer.bottomAnchor, constant: 12),
-            dividerLine.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 14),
-            dividerLine.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -14),
-            dividerLine.heightAnchor.constraint(equalToConstant: 1),
-
-            // Pill label centered on divider
-            pillLabel.centerXAnchor.constraint(equalTo: cardView.centerXAnchor),
-            pillLabel.centerYAnchor.constraint(equalTo: dividerLine.centerYAnchor),
-
-            // Bullet stack below divider
-            bulletStackView.topAnchor.constraint(equalTo: dividerLine.bottomAnchor, constant: 4),
-            bulletStackView.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
-            bulletStackView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
-            bulletStackView.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -4),
+            // Bullet stack inside innerWhiteCard
+            bulletStackView.topAnchor.constraint(equalTo: innerWhiteCard.topAnchor, constant: 4),
+            bulletStackView.leadingAnchor.constraint(equalTo: innerWhiteCard.leadingAnchor),
+            bulletStackView.trailingAnchor.constraint(equalTo: innerWhiteCard.trailingAnchor),
+            bulletStackView.bottomAnchor.constraint(equalTo: innerWhiteCard.bottomAnchor, constant: -4),
         ])
     }
 
@@ -157,20 +142,18 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
 
         // Apply style theme
         let theme = SectionTheme(for: section.type)
+        cardView.backgroundColor = theme.cardBg
         iconContainer.backgroundColor = theme.iconBg
         iconImageView.image = UIImage(systemName: theme.iconName)
-        pillLabel.text = theme.pillText.uppercased()
-        pillLabel.textColor = theme.pillTextColor
-        pillLabel.backgroundColor = theme.pillBg
-        dividerLine.backgroundColor = theme.pillBg
+        iconImageView.tintColor = theme.iconTint
 
         // Build bullet rows
-        for point in section.points {
+        for (index, point) in section.points.enumerated() {
             let row = makeBulletRow(text: point, theme: theme)
             bulletStackView.addArrangedSubview(row)
 
             // Separator line between bullets (not after last)
-            if point != section.points.last {
+            if index < section.points.count - 1 {
                 let sep = makeSeparator()
                 bulletStackView.addArrangedSubview(sep)
             }
@@ -184,7 +167,7 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
 
         let bulletIcon = UIImageView()
         bulletIcon.image = UIImage(systemName: theme.bulletIcon)
-        bulletIcon.tintColor = theme.iconBg
+        bulletIcon.tintColor = theme.iconTint
         bulletIcon.contentMode = .scaleAspectFit
         bulletIcon.translatesAutoresizingMaskIntoConstraints = false
 
@@ -214,47 +197,56 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
     }
 
     private func makeSeparator() -> UIView {
-        let sep = UIView()
-        sep.backgroundColor = UIColor.separator.withAlphaComponent(0.4)
-        sep.translatesAutoresizingMaskIntoConstraints = false
-        sep.heightAnchor.constraint(equalToConstant: 0.5).isActive = true
-        return sep
+        let container = UIView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        
+        let line = UIView()
+        line.backgroundColor = UIColor.separator.withAlphaComponent(0.3)
+        line.translatesAutoresizingMaskIntoConstraints = false
+        
+        container.addSubview(line)
+        
+        NSLayoutConstraint.activate([
+            line.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 42), // 14 (icon padding) + 18 (icon width) + 10 (text spacing)
+            line.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
+            line.topAnchor.constraint(equalTo: container.topAnchor),
+            line.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            container.heightAnchor.constraint(equalToConstant: 1.0 / UIScreen.main.scale)
+        ])
+        
+        return container
     }
 }
 
 // MARK: - Theme Helper
 private struct SectionTheme {
     let iconBg: UIColor
+    let cardBg: UIColor
+    let iconTint: UIColor
     let iconName: String
-    let pillText: String
-    let pillTextColor: UIColor
-    let pillBg: UIColor
     let bulletIcon: String
 
     init(for type: SectionType) {
         switch type {
         case .positive:
-            iconBg = UIColor.systemGreen
+            iconBg = UIColor(hex: "#D1F2EB") // Light Green
+            cardBg = UIColor(hex: "#E8F8F5")
+            iconTint = UIColor(hex: "#1ABC9C")
             iconName = "brain.fill"
-            pillText = "Positive Impact"
-            pillTextColor = UIColor(red: 0.10, green: 0.50, blue: 0.25, alpha: 1)
-            pillBg = UIColor.systemGreen.withAlphaComponent(0.12)
             bulletIcon = "checkmark.circle.fill"
 
         case .negative:
-            iconBg = UIColor.systemRed
+            iconBg = UIColor(hex: "#FADBD8") // Light Red
+            cardBg = UIColor(hex: "#FDEDEC")
+            iconTint = UIColor(hex: "#E74C3C")
             iconName = "exclamationmark.triangle.fill"
-            pillText = "Negative Impact"
-            pillTextColor = UIColor(red: 0.72, green: 0.10, blue: 0.10, alpha: 1)
-            pillBg = UIColor.systemRed.withAlphaComponent(0.10)
             bulletIcon = "xmark.circle.fill"
 
         case .neutral:
-            iconBg = UIColor.systemBlue
+            iconBg = UIColor(hex: "#EAD7FD") // Light Purple
+            cardBg = UIColor(hex: "#F5EEFE")
+            iconTint = UIColor(hex: "#8B3DFF")
             iconName = "lightbulb.fill"
-            pillText = "Practical Guidance"
-            pillTextColor = UIColor(red: 0.10, green: 0.28, blue: 0.75, alpha: 1)
-            pillBg = UIColor.systemBlue.withAlphaComponent(0.10)
             bulletIcon = "star.fill"
         }
     }

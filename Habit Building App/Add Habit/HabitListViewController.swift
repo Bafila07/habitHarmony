@@ -12,12 +12,18 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
     @IBOutlet weak var habitsCollectionView: UICollectionView!
 
     let dataModel = HabitDataModel.shared
-        var selectedPhase: HabitPhaseType?
-        var filteredHabits: [HabitList] = []
-    private var selectedHabit: HabitList?
-    private var selectedFrequencyDays: Int = 21
-    private let frequencyOptions = [7, 14, 21, 30, 45, 60]
-    private weak var frequencyTextField: UITextField?
+    var selectedPhase: HabitPhaseType?
+    var filteredHabits: [HabitList] = []
+    
+    // Multi-selection state
+    var selectedHabits: [HabitList] = []
+    
+    // UI Elements for bottom view
+    private var bottomSelectionView: UIView!
+    private var selectedCountLabel: UILabel!
+    private var stackContainer: UIView!
+    private var setFrequencyButton: UIButton!
+    private var bottomViewBottomConstraint: NSLayoutConstraint!
 
     
     override func viewDidLoad() {
@@ -38,9 +44,10 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
         habitsCollectionView.dataSource = self
         habitsCollectionView.delegate = self
         habitsCollectionView.setCollectionViewLayout(generateHabitListLayout(), animated: true)
-        view.backgroundColor = .white
-        habitsCollectionView.backgroundColor = .white
+        view.backgroundColor = UIColor.systemGray6
+        habitsCollectionView.backgroundColor = .clear
 
+        setupBottomSelectionView()
     }
 
 
@@ -66,11 +73,23 @@ extension HabitListViewController: UICollectionViewDataSource {
 
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "habit_list_cells", for: indexPath) as! HabitListCell
         let habit = filteredHabits[indexPath.row]
-        cell.configureCell(with: habit)
-        cell.onInfoTapped = { [weak self] in
-            self?.selectedHabit = habit
-            self?.performSegue(withIdentifier: "habit_list_to_description", sender: self)
+        cell.configureCell(with: habit, index: indexPath.row)
+        
+        let isRunning = HabitDataModel.shared.getUserAddedHabits().contains { userHabit in
+            userHabit.title == habit.title && userHabit.assignedDates.contains { Calendar.current.startOfDay(for: $0) >= Calendar.current.startOfDay(for: Date()) }
         }
+        
+        cell.contentView.alpha = isRunning ? 0.5 : 1.0
+        
+        cell.onInfoTapped = { [weak self] in
+            self?.showHabitDetails(habit, index: indexPath.item)
+        }
+        
+        let isSelected = selectedHabits.contains(where: { $0.id == habit.id })
+        cell.setSelectionState(isSelected: isSelected)
+        cell.contentView.layer.borderWidth = 0
+        cell.contentView.layer.borderColor = nil
+        
         return cell
     }
     
@@ -85,15 +104,15 @@ extension HabitListViewController: UICollectionViewDataSource {
         
         // Space inside each card
         item.contentInsets = NSDirectionalEdgeInsets(
-            top: 8,
+            top: 4,
             leading: 0,
-            bottom: 8,
+            bottom: 4,
             trailing: 0
         )
 
         let groupSize = NSCollectionLayoutSize(
             widthDimension: .fractionalWidth(1.0),
-            heightDimension: .absolute(150)
+            heightDimension: .absolute(108)
         )
 
         let group = NSCollectionLayoutGroup.vertical(
@@ -104,14 +123,14 @@ extension HabitListViewController: UICollectionViewDataSource {
         let section = NSCollectionLayoutSection(group: group)
 
         // Space between cards
-        section.interGroupSpacing = 12
+        section.interGroupSpacing = 4
         
         // Space from screen edges
         section.contentInsets = NSDirectionalEdgeInsets(
             top: 16,
-            leading: 16,
-            bottom: 16,
-            trailing: 16
+            leading: 24,
+            bottom: 240, // Extra space for bottom view
+            trailing: 24
         )
 
         return section
@@ -132,139 +151,304 @@ extension HabitListViewController {
         didSelectItemAt indexPath: IndexPath
     ) {
         let habit = filteredHabits[indexPath.row]
-        showFrequencyPrompt(for: habit)
+        
+        let isRunning = HabitDataModel.shared.getUserAddedHabits().contains { userHabit in
+            userHabit.title == habit.title && userHabit.assignedDates.contains { Calendar.current.startOfDay(for: $0) >= Calendar.current.startOfDay(for: Date()) }
+        }
+        
+        if isRunning {
+            let alert = UIAlertController(title: "Already Active", message: "This habit is already running. Do you want to change its duration?", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Change Duration", style: .default, handler: { [weak self] _ in
+                self?.presentUpdateFrequencySheet(for: habit)
+            }))
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            present(alert, animated: true)
+        } else {
+            toggleSelection(for: habit)
+        }
+    }
+    
+    private func showHabitDetails(_ habit: HabitList, index: Int) {
+        performSegue(withIdentifier: "habit_list_to_description", sender: ["habit": habit, "index": index])
+    }
+    
+    private func presentUpdateFrequencySheet(for habit: HabitList) {
+        let vc = FrequencySelectionViewController()
+        vc.selectedHabits = [habit]
+        vc.isUpdatingExisting = true
+        vc.onSuccess = { [weak self] in
+            guard let self = self else { return }
+            self.habitsCollectionView.reloadData()
+        }
+        vc.modalPresentationStyle = .pageSheet
+        if let sheet = vc.sheetPresentationController {
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
+        }
+        present(vc, animated: true)
+    }
+    
+    private func toggleSelection(for habit: HabitList) {
+        if let index = selectedHabits.firstIndex(where: { $0.id == habit.id }) {
+            selectedHabits.remove(at: index)
+        } else {
+            selectedHabits.append(habit)
+        }
+        habitsCollectionView.reloadData()
+        updateBottomSelectionView()
+    }
+
+
+    // MARK: - Bottom Selection View
+    
+    private func setupBottomSelectionView() {
+        bottomSelectionView = UIView()
+        bottomSelectionView.backgroundColor = UIColor(hex: "#F8F6FC")
+        bottomSelectionView.layer.cornerRadius = 24
+        bottomSelectionView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        bottomSelectionView.layer.shadowColor = UIColor.black.cgColor
+        bottomSelectionView.layer.shadowOpacity = 0.1
+        bottomSelectionView.layer.shadowOffset = CGSize(width: 0, height: -4)
+        bottomSelectionView.layer.shadowRadius = 12
+        bottomSelectionView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(bottomSelectionView)
+        
+        selectedCountLabel = UILabel()
+        selectedCountLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        selectedCountLabel.textColor = .label
+        selectedCountLabel.translatesAutoresizingMaskIntoConstraints = false
+        bottomSelectionView.addSubview(selectedCountLabel)
+        
+        let clearButton = UIButton(type: .system)
+        clearButton.setTitle("Clear All", for: .normal)
+        clearButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .medium)
+        clearButton.translatesAutoresizingMaskIntoConstraints = false
+        clearButton.addTarget(self, action: #selector(clearSelection), for: .touchUpInside)
+        bottomSelectionView.addSubview(clearButton)
+        
+        stackContainer = UIView()
+        stackContainer.translatesAutoresizingMaskIntoConstraints = false
+        bottomSelectionView.addSubview(stackContainer)
+        
+        setFrequencyButton = UIButton(type: .system)
+        setFrequencyButton.backgroundColor = UIColor(hex: "#5D24FF")
+        setFrequencyButton.setTitleColor(.white, for: .normal)
+        setFrequencyButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        setFrequencyButton.layer.cornerRadius = 12
+        setFrequencyButton.translatesAutoresizingMaskIntoConstraints = false
+        setFrequencyButton.addTarget(self, action: #selector(showFrequencySheet), for: .touchUpInside)
+        
+        let calendarImage = UIImage(systemName: "calendar")
+        setFrequencyButton.setImage(calendarImage, for: .normal)
+        setFrequencyButton.tintColor = .white
+        setFrequencyButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -10, bottom: 0, right: 10)
+        
+        let arrowIcon = UIImageView(image: UIImage(systemName: "arrow.right"))
+        arrowIcon.tintColor = .white
+        arrowIcon.translatesAutoresizingMaskIntoConstraints = false
+        setFrequencyButton.addSubview(arrowIcon)
+        
+        bottomSelectionView.addSubview(setFrequencyButton)
+        
+        bottomViewBottomConstraint = bottomSelectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: 400)
+        
+        NSLayoutConstraint.activate([
+            arrowIcon.centerYAnchor.constraint(equalTo: setFrequencyButton.centerYAnchor),
+            arrowIcon.trailingAnchor.constraint(equalTo: setFrequencyButton.trailingAnchor, constant: -16),
+            arrowIcon.widthAnchor.constraint(equalToConstant: 20),
+            arrowIcon.heightAnchor.constraint(equalToConstant: 20),
+            bottomSelectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bottomSelectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bottomViewBottomConstraint,
+            
+            selectedCountLabel.topAnchor.constraint(equalTo: bottomSelectionView.topAnchor, constant: 20),
+            selectedCountLabel.leadingAnchor.constraint(equalTo: bottomSelectionView.leadingAnchor, constant: 24),
+            
+            clearButton.centerYAnchor.constraint(equalTo: selectedCountLabel.centerYAnchor),
+            clearButton.trailingAnchor.constraint(equalTo: bottomSelectionView.trailingAnchor, constant: -24),
+            
+            stackContainer.topAnchor.constraint(equalTo: selectedCountLabel.bottomAnchor, constant: 16),
+            stackContainer.leadingAnchor.constraint(equalTo: bottomSelectionView.leadingAnchor, constant: 24),
+            stackContainer.trailingAnchor.constraint(equalTo: bottomSelectionView.trailingAnchor, constant: -24),
+            stackContainer.heightAnchor.constraint(equalToConstant: 110),
+            
+            setFrequencyButton.topAnchor.constraint(equalTo: stackContainer.bottomAnchor, constant: 16),
+            setFrequencyButton.leadingAnchor.constraint(equalTo: bottomSelectionView.leadingAnchor, constant: 24),
+            setFrequencyButton.trailingAnchor.constraint(equalTo: bottomSelectionView.trailingAnchor, constant: -24),
+            setFrequencyButton.heightAnchor.constraint(equalToConstant: 54),
+            setFrequencyButton.bottomAnchor.constraint(equalTo: bottomSelectionView.safeAreaLayoutGuide.bottomAnchor, constant: -16)
+        ])
+    }
+    
+    @objc private func clearSelection() {
+        selectedHabits.removeAll()
+        habitsCollectionView.reloadData()
+        updateBottomSelectionView()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        habitsCollectionView.reloadData() // Refresh to dim any newly running habits
+    }
+    
+    private func updateBottomSelectionView() {
+        let count = selectedHabits.count
+        
+        if count == 0 {
+            UIView.animate(withDuration: 0.3) {
+                self.bottomViewBottomConstraint.constant = 400
+                self.view.layoutIfNeeded()
+            }
+            return
+        }
+        
+        let countText = NSMutableAttributedString(string: "\(count)", attributes: [.foregroundColor: UIColor(hex: "#5D24FF"), .font: UIFont.systemFont(ofSize: 18, weight: .bold)])
+        countText.append(NSAttributedString(string: " habits selected\n", attributes: [.foregroundColor: UIColor.label, .font: UIFont.systemFont(ofSize: 16, weight: .semibold)]))
+        countText.append(NSAttributedString(string: "Let's set a routine for these", attributes: [.foregroundColor: UIColor.secondaryLabel, .font: UIFont.systemFont(ofSize: 12, weight: .regular)]))
+        selectedCountLabel.numberOfLines = 2
+        selectedCountLabel.attributedText = countText
+        
+        setFrequencyButton.setTitle("Set Duration for \(count) Habits", for: .normal)
+        
+        renderStackedCards()
+        
+        UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.5) {
+            self.bottomViewBottomConstraint.constant = 0
+            self.view.layoutIfNeeded()
+        }
+    }
+    
+    private func renderStackedCards() {
+        stackContainer.subviews.forEach { $0.removeFromSuperview() }
+        
+        let displayCount = min(selectedHabits.count, 3)
+        // We want the most recently selected habits to be on top.
+        // We take the last displayCount elements.
+        let habitsToDisplay = Array(selectedHabits.suffix(displayCount))
+        
+            // Loop from 0 to displayCount - 1. i=0 is the back card, i=displayCount-1 is the front card.
+        for (i, habit) in habitsToDisplay.enumerated() {
+            let cardView = UIView()
+            
+            // Try to find the original index in filteredHabits to keep color consistent
+            let originalIndex = filteredHabits.firstIndex(where: { $0.id == habit.id }) ?? i
+            
+            // Get theme colors based on index
+            let themes = [
+                (bg: UIColor(hex: "#F5EEFE"), iconBg: UIColor(hex: "#EAD7FD"), iconTint: UIColor(hex: "#8B3DFF")),
+                (bg: UIColor(hex: "#FFF4E5"), iconBg: UIColor(hex: "#FFE4C4"), iconTint: UIColor(hex: "#FF8C00")),
+                (bg: UIColor(hex: "#E8F8F5"), iconBg: UIColor(hex: "#D1F2EB"), iconTint: UIColor(hex: "#1ABC9C")),
+                (bg: UIColor(hex: "#FDEDEC"), iconBg: UIColor(hex: "#FADBD8"), iconTint: UIColor(hex: "#E74C3C")),
+                (bg: UIColor(hex: "#EBF5FB"), iconBg: UIColor(hex: "#D6EAF8"), iconTint: UIColor(hex: "#3498DB"))
+            ]
+            let colorIndex = originalIndex % 5
+            let theme = themes[colorIndex]
+            
+            cardView.backgroundColor = theme.bg
+            cardView.layer.cornerRadius = 16
+            cardView.layer.shadowColor = UIColor.black.cgColor
+            cardView.layer.shadowOpacity = 0.05
+            cardView.layer.shadowOffset = CGSize(width: 0, height: -2)
+            cardView.layer.shadowRadius = 8
+            cardView.translatesAutoresizingMaskIntoConstraints = false
+            
+            let iconBox = UIView()
+            iconBox.backgroundColor = .white
+            iconBox.layer.cornerRadius = 8
+            iconBox.translatesAutoresizingMaskIntoConstraints = false
+            cardView.addSubview(iconBox)
+            
+            let iconImageView = UIImageView(image: UIImage(systemName: habit.icon))
+            iconImageView.tintColor = theme.iconTint
+            iconImageView.contentMode = .scaleAspectFit
+            iconImageView.translatesAutoresizingMaskIntoConstraints = false
+            iconBox.addSubview(iconImageView)
+            
+            let titleLabel = UILabel()
+            titleLabel.text = habit.title
+            titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+            titleLabel.translatesAutoresizingMaskIntoConstraints = false
+            cardView.addSubview(titleLabel)
+            
+            let removeButton = UIButton(type: .system)
+            removeButton.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
+            removeButton.tintColor = .secondaryLabel
+            removeButton.backgroundColor = .white
+            removeButton.layer.cornerRadius = 12
+            removeButton.translatesAutoresizingMaskIntoConstraints = false
+            removeButton.tag = selectedHabits.firstIndex(where: { $0.id == habit.id }) ?? 0
+            removeButton.addTarget(self, action: #selector(removeHabit(_:)), for: .touchUpInside)
+            cardView.addSubview(removeButton)
+            
+            stackContainer.addSubview(cardView)
+            
+            // Calculate offsets:
+            // For 3 cards: back (i=0) has highest sideInset and topOffset, front (i=2) has 0 for both.
+            let reverseIndex = CGFloat(displayCount - 1 - i)
+            let topOffset = reverseIndex * 22.0 // Stack downwards (front card at top)
+            let sideInset = reverseIndex * 16
+            
+            NSLayoutConstraint.activate([
+                cardView.topAnchor.constraint(equalTo: stackContainer.topAnchor, constant: topOffset),
+                cardView.leadingAnchor.constraint(equalTo: stackContainer.leadingAnchor, constant: sideInset),
+                cardView.trailingAnchor.constraint(equalTo: stackContainer.trailingAnchor, constant: -sideInset),
+                cardView.heightAnchor.constraint(equalToConstant: 60),
+                
+                iconBox.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
+                iconBox.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+                iconBox.widthAnchor.constraint(equalToConstant: 32),
+                iconBox.heightAnchor.constraint(equalToConstant: 32),
+                
+                iconImageView.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor),
+                iconImageView.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor),
+                iconImageView.widthAnchor.constraint(equalToConstant: 18),
+                iconImageView.heightAnchor.constraint(equalToConstant: 18),
+                
+                titleLabel.leadingAnchor.constraint(equalTo: iconBox.trailingAnchor, constant: 12),
+                titleLabel.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+                
+                removeButton.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
+                removeButton.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+                removeButton.widthAnchor.constraint(equalToConstant: 24),
+                removeButton.heightAnchor.constraint(equalToConstant: 24)
+            ])
+        }
+    }
+    
+    @objc private func removeHabit(_ sender: UIButton) {
+        let index = sender.tag
+        if selectedHabits.indices.contains(index) {
+            selectedHabits.remove(at: index)
+            habitsCollectionView.reloadData()
+            updateBottomSelectionView()
+        }
+    }
+    
+    @objc private func showFrequencySheet() {
+        let vc = FrequencySelectionViewController()
+        vc.selectedHabits = selectedHabits
+        vc.onSuccess = { [weak self] in
+            guard let self = self else { return }
+            self.selectedHabits.removeAll()
+            self.habitsCollectionView.reloadData()
+            self.updateBottomSelectionView()
+        }
+        vc.modalPresentationStyle = .pageSheet
+        if let sheet = vc.sheetPresentationController {
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
+        }
+        present(vc, animated: true)
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-
         if segue.identifier == "habit_list_to_description",
-           let destination = segue.destination as? HabitDescription {
-
-            destination.habit = selectedHabit
+           let destination = segue.destination as? HabitDescription,
+           let dict = sender as? [String: Any],
+           let habit = dict["habit"] as? HabitList,
+           let index = dict["index"] as? Int {
+            destination.habit = habit
+            destination.themeIndex = index
         }
     }
-
-    private func showFrequencyPrompt(for habit: HabitList) {
-        selectedHabit = habit
-
-        let alert = UIAlertController(
-            title: "Set Frequency",
-            message: "Choose how long this habit should run.",
-            preferredStyle: .alert
-        )
-        alert.addTextField { textField in
-            self.frequencyTextField = textField
-            textField.placeholder = "Select days"
-            textField.text = "\(self.selectedFrequencyDays) days"
-            textField.tintColor = .clear
-            textField.clearButtonMode = .never
-            textField.rightView = self.makeFrequencyMenuButton()
-            textField.rightViewMode = .always
-        }
-
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
-            guard let self else { return }
-            self.saveHabitToHomeTab()
-        })
-
-        present(alert, animated: true)
-    }
-
-    private func makeFrequencyMenuButton() -> UIButton {
-        let button = UIButton(type: .system)
-        button.tintColor = .secondaryLabel
-        button.setImage(UIImage(systemName: "chevron.down"), for: .normal)
-        button.showsMenuAsPrimaryAction = true
-        button.menu = makeFrequencyMenu()
-        button.showsMenuAsPrimaryAction = true
-        button.frame = CGRect(x: 0, y: 0, width: 28, height: 28)
-        return button
-    }
-
-    private func makeFrequencyMenu() -> UIMenu {
-        let actions = frequencyOptions.map { days -> UIAction in
-            let title = "\(days) days"
-            return UIAction(
-                title: title,
-                state: days == selectedFrequencyDays ? .on : .off
-            ) { [weak self] _ in
-                self?.selectedFrequencyDays = days
-                self?.frequencyTextField?.text = title
-                self?.frequencyTextField?.rightView = self?.makeFrequencyMenuButton()
-                self?.frequencyTextField?.rightViewMode = .always
-            }
-        }
-
-        return UIMenu(title: "", options: .singleSelection, children: actions)
-    }
-
-    private func saveHabitToHomeTab() {
-        guard let habit = selectedHabit else { return }
-
-        let days = max(selectedFrequencyDays, 1)
-        let assignedDates = generateDates(for: days)
-
-        if let existingHabit = HabitDataModel.shared.assignedHabit(
-            named: habit.title,
-            overlapping: assignedDates
-        ) {
-            showAlreadySavedAlert(for: existingHabit)
-            return
-        }
-
-        let createdHabit = Habit(
-            habitId: UUID().uuidString,
-            
-            title: habit.title,
-            icon:habit.icon,
-            status: .notDone,
-            assignedDates: assignedDates
-        )
-
-        HabitDataModel.shared.addUserHabit(createdHabit)
-        HabitStore.shared.addHabit(
-            habitId: createdHabit.habitId,
-            title: createdHabit.title,
-            icon: habit.icon,
-            assignedDates: assignedDates
-        )
-        HabitStore.shared.onHabitsUpdated?()
-        showHabitSavedAlert(for: createdHabit)
-    }
-
-    private func generateDates(for days: Int) -> [Date] {
-        var dates: [Date] = []
-        let calendar = Calendar.current
-        let today = Date()
-
-        for day in 0..<days {
-            if let date = calendar.date(byAdding: .day, value: day, to: today) {
-                dates.append(date)
-            }
-        }
-
-        return dates
-    }
-
-    private func showAlreadySavedAlert(for habit: Habit) {
-        let alert = UIAlertController(
-            title: "Habit Already Assigned",
-            message: "\(habit.title) is already assigned for this period.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
-    }
-
-    private func showHabitSavedAlert(for habit: Habit) {
-        let alert = UIAlertController(
-            title: "Habit Added",
-            message: "\(habit.title) was successfully added.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
-    }
-
 }
