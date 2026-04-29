@@ -25,6 +25,8 @@ final class TodayViewController: UIViewController {
     private var habits: [Habit] = []
     private var selectedDate = Date()
     private var memoryMonths: [MemoryMonthDisplay] = []
+    private var expandedHabitIDs = Set<String>()
+    private var habitChecklistStates: [String: [Bool]] = [:]
     private var visibleSections: [Section] {
         var sections: [Section] = []
         if !memoryMonths.isEmpty {
@@ -217,6 +219,57 @@ final class TodayViewController: UIViewController {
         reloadHabits()
     }
 
+    private func checklist(for habit: Habit) -> [Bool] {
+        let key = checklistKey(for: habit)
+        if let checklist = habitChecklistStates[key] {
+            return checklist
+        }
+
+        if habit.status == .approved {
+            return Array(repeating: true, count: 7)
+        }
+
+        return Array(repeating: false, count: 7)
+    }
+
+    private func checklistDidChange(_ checklist: [Bool], for habit: Habit, at indexPath: IndexPath) {
+        habitChecklistStates[checklistKey(for: habit)] = checklist
+
+        let checkedCount = checklist.filter { $0 }.count
+        let newStatus: HabitStatus
+        if checklist.allSatisfy({ $0 }) {
+            newStatus = .approved
+        } else if checkedCount > 0 {
+            newStatus = .pendingApproval
+        } else {
+            newStatus = .notDone
+        }
+
+        guard habit.status != newStatus else { return }
+
+        HabitDataModel.shared.updateHabitStatus(
+            habitId: habit.habitId,
+            status: newStatus,
+            for: selectedDate
+        )
+
+        switch newStatus {
+        case .approved:
+            HabitStore.shared.parentApproved(habitId: habit.habitId, for: selectedDate)
+        case .notDone, .pendingApproval:
+            HabitStore.shared.onHabitsUpdated?()
+        case .rejected:
+            break
+        }
+
+        habits = HabitDataModel.shared.getHabits(for: selectedDate)
+        // No reload needed — cell updates its own badge live
+    }
+
+    private func checklistKey(for habit: Habit) -> String {
+        return "\(habit.habitId)-\(Habit.dateKey(for: selectedDate))"
+    }
+
     private func confirmDeleteHabit(_ habit: Habit, completion: @escaping () -> Void) {
         let alert = UIAlertController(
             title: "Delete Habit?",
@@ -323,7 +376,15 @@ extension TodayViewController: UITableViewDataSource {
                 withIdentifier: "HabitTableViewCell",
                 for: indexPath
             ) as! HabitTableViewCell
-            cell.configure(with: habits[indexPath.row])
+            let habit = habits[indexPath.row]
+            cell.configure(
+                with: habit,
+                isExpanded: expandedHabitIDs.contains(habit.habitId),
+                checklist: checklist(for: habit)
+            )
+            cell.onChecklistChanged = { [weak self] checklist in
+                self?.checklistDidChange(checklist, for: habit, at: indexPath)
+            }
             return cell
         }
     }
@@ -428,7 +489,31 @@ extension TodayViewController: UITableViewDelegate {
             return
         }
 
-        showApprovalPopup(for: habits[indexPath.row])
+        let habit = habits[indexPath.row]
+        if expandedHabitIDs.contains(habit.habitId) {
+            expandedHabitIDs.remove(habit.habitId)
+        } else {
+            expandedHabitIDs.insert(habit.habitId)
+        }
+
+        guard let cell = tableView.cellForRow(at: indexPath) as? HabitTableViewCell else {
+            tableView.reloadRows(at: [indexPath], with: .automatic)
+            return
+        }
+
+        let isExpanded = expandedHabitIDs.contains(habit.habitId)
+        cell.setExpanded(isExpanded, animated: true)
+        UIView.animate(
+            withDuration: 0.55,
+            delay: 0,
+            usingSpringWithDamping: 0.82,
+            initialSpringVelocity: 0.4,
+            options: [.curveEaseInOut, .allowUserInteraction],
+            animations: {
+                tableView.beginUpdates()
+                tableView.endUpdates()
+            }
+        )
     }
 }
 

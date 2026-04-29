@@ -79,9 +79,9 @@ enum HabitStatus {
     var displayText: String {
         switch self {
         case .notDone:
-            return "Not reviewed"
+            return "Not Reviewed"
         case .approved:
-            return "Approved"
+            return "Done"
         case .pendingApproval:
             return "Pending"
         case .rejected:
