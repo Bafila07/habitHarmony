@@ -12,7 +12,7 @@ final class MemoryPreviewViewController: UIViewController {
 
     private let imageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFill
+        imageView.contentMode = .scaleAspectFit
         imageView.clipsToBounds = true
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
@@ -60,6 +60,23 @@ final class MemoryPreviewViewController: UIViewController {
         return label
     }()
 
+    private let compactTitleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        label.textColor = .label
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.85
+        label.numberOfLines = 1
+        return label
+    }()
+
+    private let collageContainerView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.backgroundColor = .clear
+        return view
+    }()
+
     init(
         memory: MemoryCardDisplay,
         showsInfoPanel: Bool = true,
@@ -105,7 +122,7 @@ final class MemoryPreviewViewController: UIViewController {
     }
 
     private func setupUI() {
-        view.backgroundColor = .white
+        view.backgroundColor = showsInfoPanel ? .white : .systemGroupedBackground
 
         if shareAction != nil {
             navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -118,10 +135,15 @@ final class MemoryPreviewViewController: UIViewController {
         }
 
         if !showsInfoPanel {
-            navigationItem.title = titleText
+            navigationController?.navigationBar.prefersLargeTitles = false
+            navigationItem.largeTitleDisplayMode = .never
+            compactTitleLabel.text = titleText
+            navigationItem.titleView = compactTitleLabel
+            imageView.backgroundColor = .clear
         }
 
-        view.addSubview(imageView)
+        view.addSubview(collageContainerView)
+        collageContainerView.addSubview(imageView)
 
         if showsInfoPanel {
             view.addSubview(infoContainer)
@@ -160,11 +182,19 @@ final class MemoryPreviewViewController: UIViewController {
                 descriptionLabel.trailingAnchor.constraint(equalTo: infoContainer.trailingAnchor, constant: -20)
             ])
         } else {
+            let aspectRatio = previewImage.size.height / max(previewImage.size.width, 1)
+
             NSLayoutConstraint.activate([
-                imageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-                imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                imageView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+                collageContainerView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+                collageContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+                collageContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+                collageContainerView.heightAnchor.constraint(equalTo: collageContainerView.widthAnchor, multiplier: aspectRatio),
+                collageContainerView.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+
+                imageView.topAnchor.constraint(equalTo: collageContainerView.topAnchor),
+                imageView.leadingAnchor.constraint(equalTo: collageContainerView.leadingAnchor),
+                imageView.trailingAnchor.constraint(equalTo: collageContainerView.trailingAnchor),
+                imageView.bottomAnchor.constraint(equalTo: collageContainerView.bottomAnchor)
             ])
         }
     }

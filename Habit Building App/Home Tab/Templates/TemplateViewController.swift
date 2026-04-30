@@ -60,39 +60,69 @@ final class TemplateViewController: UIViewController {
     }
 
     private func drawTitle(in size: CGSize) {
-        let margin: CGFloat = 80
+        let margin: CGFloat = 78
+        let childName = UserDefaults.standard.string(forKey: "childName")?.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        ) ?? ""
+        let parentGender = (UserDefaults.standard.string(forKey: "parentGender") ?? "")
+            .lowercased()
+
+        let parentTitle: String
+        switch parentGender {
+        case "male":
+            parentTitle = "papa"
+        case "female":
+            parentTitle = "mummy"
+        default:
+            parentTitle = "parent"
+        }
+
+        let headline = childName.isEmpty ? "Habits" : "Habits for \(childName)"
+        let subtitle = "Created by \(parentTitle)"
+
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
 
         let titleAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.boldSystemFont(ofSize: 50),
+            .font: UIFont.boldSystemFont(ofSize: 34),
             .foregroundColor: UIColor.black,
             .paragraphStyle: paragraphStyle
         ]
 
-        "Habits".draw(
-            in: CGRect(x: margin, y: 80, width: size.width - 2 * margin, height: 40),
+        let subtitleAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 15, weight: .medium),
+            .foregroundColor: UIColor.darkGray,
+            .paragraphStyle: paragraphStyle
+        ]
+
+        headline.draw(
+            in: CGRect(x: margin, y: 92, width: size.width - 2 * margin, height: 42),
             withAttributes: titleAttributes
+        )
+
+        subtitle.draw(
+            in: CGRect(x: margin, y: 136, width: size.width - 2 * margin, height: 22),
+            withAttributes: subtitleAttributes
         )
     }
 
     private func drawHabits(_ habits: [Habit], in size: CGSize) {
         let textAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 40),
+            .font: UIFont.systemFont(ofSize: 26, weight: .medium),
             .foregroundColor: UIColor.black
         ]
 
-        let margin: CGFloat = 80
-        let boxSize: CGFloat = 40
-        let spacing: CGFloat = 15
-        var y: CGFloat = 150
+        let margin: CGFloat = 92
+        let boxSize: CGFloat = 32
+        let spacing: CGFloat = 10
+        var y: CGFloat = 196
 
         for (index, habit) in habits.enumerated() {
             let textX = margin
             let text = "\(index + 1). \(habit.title)"
 
             text.draw(at: CGPoint(x: textX, y: y), withAttributes: textAttributes)
-            y += 30
+            y += 42
 
             drawCheckboxes(
                 for: habit.assignedDates,
@@ -101,9 +131,9 @@ final class TemplateViewController: UIViewController {
                 spacing: spacing
             )
 
-            y += 60
+            y += 52
 
-            if y > size.height - 92 {
+            if y > size.height - 104 {
                 break
             }
         }
@@ -133,7 +163,7 @@ final class TemplateViewController: UIViewController {
         paragraphStyle.alignment = .center
 
         let dayAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 12, weight: .semibold),
+            .font: UIFont.systemFont(ofSize: 15, weight: .semibold),
             .foregroundColor: UIColor.gray,
             .paragraphStyle: paragraphStyle
         ]

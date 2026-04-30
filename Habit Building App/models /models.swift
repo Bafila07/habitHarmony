@@ -17,24 +17,24 @@ struct HabitPhase {
     let type: HabitPhaseType
 }
 
-struct CollaborativePhase{
+struct CollaborativePhase {
     let title: String
     let subtitle: String
     let iconImage: String
 }
 
 struct CollaborativeActivityList: Identifiable, Codable {
-    
+
     let id: UUID
     let title: String
     let description: String
     let activityImage: String
-    
+
     let durationMinutes: Int
     let preferredAge: Int
     let materialsLabel: String
     let needsMaterials: Bool
-    
+
     let steps: [CollaborativeActivitySteps]
 
     var timeCategory: String {
@@ -44,22 +44,19 @@ struct CollaborativeActivityList: Identifiable, Codable {
         default: return "long"
         }
     }
-    
-    
+
     var timeLabel: String {
         return "\(durationMinutes) min"
     }
 }
 
-
-struct CollaborativeActivitySteps: Codable  {
+struct CollaborativeActivitySteps: Codable {
     let stepLabel: String
     let title: String
     let detail: String
-    let imageName: String   
+    let imageName: String
     var isExpanded: Bool
 }
-
 
 enum HabitPhaseType: String, Codable {
     case foundational
@@ -82,9 +79,9 @@ enum HabitStatus {
     var displayText: String {
         switch self {
         case .notDone:
-            return "Not reviewed"
+            return "Not Reviewed"
         case .approved:
-            return "Approved"
+            return "Done"
         case .pendingApproval:
             return "Pending"
         case .rejected:
@@ -94,52 +91,53 @@ enum HabitStatus {
 }
 
 struct HabitList: Identifiable, Codable {
-    
+
     let id: String
     var title: String
     var icon: String
     var phase: HabitPhaseType
     var description: String
-    
+
     // Top traits (small cards like Discipline, Focus, Order)
     var traits: [HabitTrait]
-    
+
     // Sections
     var whyItMatters: HabitSection
     var ifIgnored: HabitSection
     var parentTips: HabitSection
-    
+
     // Optional UI extras
     var motivationLine: String?
 }
 
 struct HabitTrait: Codable, Identifiable {
     let id = UUID()
-    
+
     var title: String
     var subtitle: String
     var icon: String
 }
 
 struct HabitSection: Codable {
-    
+
     var title: String
     var subtitle: String?
     var points: [String]
-    
+
     // UI Styling (based on your design)
     var type: SectionType
 }
 
 enum SectionType: String, Codable {
-    case positive   // green (Why it matters)
-    case negative   // red (If ignored)
-    case neutral    // blue (Parent tips)
+    case positive  // green (Why it matters)
+    case negative  // red (If ignored)
+    case neutral  // blue (Parent tips)
 }
 
 struct Habit {
     let habitId: String
     var title: String
+    var icon: String
     var status: HabitStatus
     var assignedDates: [Date]
     var dailyStatuses: [String: HabitStatus] = [:]
@@ -162,10 +160,10 @@ struct Habit {
 }
 
 struct ChildHabitProgress {
-    
+
     let childId: UUID
     var completions: [HabitCompletion]
-    
+
 }
 
 struct Reward {

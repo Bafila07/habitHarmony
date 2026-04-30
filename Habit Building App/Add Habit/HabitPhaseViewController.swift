@@ -78,20 +78,20 @@ extension HabitPhaseViewController: UICollectionViewDataSource {
 
     // Header
 
-    func collectionView(_ collectionView: UICollectionView,
-                        viewForSupplementaryElementOfKind kind: String,
-                        at indexPath: IndexPath) -> UICollectionReusableView {
-
-        let headerView = collectionView.dequeueReusableSupplementaryView(
-            ofKind: kind,
-            withReuseIdentifier: "PhasesTitleCell",
-            for: indexPath
-        ) as! PhasesTitleCell
-
-        headerView.configure(with: "Choose Phase")
-
-        return headerView
-    }
+//    func collectionView(_ collectionView: UICollectionView,
+//                        viewForSupplementaryElementOfKind kind: String,
+//                        at indexPath: IndexPath) -> UICollectionReusableView {
+//
+//        let headerView = collectionView.dequeueReusableSupplementaryView(
+//            ofKind: kind,
+//            withReuseIdentifier: "PhasesTitleCell",
+//            for: indexPath
+//        ) as! PhasesTitleCell
+//
+//        headerView.configure(with: "Choose Phase")
+//
+//        return headerView
+//    }
 }
 
 extension HabitPhaseViewController {
@@ -144,7 +144,7 @@ extension HabitPhaseViewController {
             alignment: .top
         )
 
-        section.boundarySupplementaryItems = [header]
+        section.boundarySupplementaryItems = []
 
         return section
     }

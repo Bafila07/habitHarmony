@@ -115,8 +115,8 @@ class HabitDataModel {
         phases = [
             HabitPhase(title: "Foundation Phase", subtitle: "Helps build basic routines.", icon: "cube.fill", color: .systemOrange, type: .foundational),
             HabitPhase(title: "Growth Phase", subtitle: "Builds creativity.", icon: "leaf.fill", color: .systemGreen, type: .growth),
-            HabitPhase(title: "Responsibility Phase", subtitle: "Builds independence.", icon: "briefcase.fill", color: .systemBlue, type: .responsibility),
-            HabitPhase(title: "Academics Phase", subtitle: "Improves learning.", icon: "book.fill", color: .systemPurple, type: .academics)
+            HabitPhase(title: "Responsibility Phase", subtitle: "Builds independence.", icon: "briefcase.fill", color: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0), type: .responsibility),
+            HabitPhase(title: "Academics Phase", subtitle: "Improves learning.", icon: "book.fill", color: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0), type: .academics)
         ]
     }
 
@@ -185,5 +185,15 @@ let sampleRewards: [Reward] = [
     Reward(id: UUID(), name: "Watch a Movie Together on Weekend",    entries: []),
     Reward(id: UUID(), name: "Special Pizza Night at Home",          entries: []),
     Reward(id: UUID(), name: "Choose the Dinner Menu for the Day",   entries: []),
-    Reward(id: UUID(), name: "Extra 30 Minutes of Cartoon Time",     entries: [])
+    Reward(id: UUID(), name: "Extra 30 Minutes of Cartoon Time",     entries: []),
+    Reward(id: UUID(), name: "Family Game Night",                    entries: []),
+    Reward(id: UUID(), name: "Pick Tomorrow's Breakfast",            entries: []),
+    Reward(id: UUID(), name: "Bake Cookies Together",                entries: []),
+    Reward(id: UUID(), name: "Choose the Weekend Dessert",           entries: []),
+    Reward(id: UUID(), name: "Story Time with a Favorite Book",      entries: []),
+    Reward(id: UUID(), name: "Trip to the Park or Playground",       entries: []),
+    Reward(id: UUID(), name: "Pick the Music for the Car Ride",      entries: []),
+    Reward(id: UUID(), name: "Build a Fort at Home",                 entries: []),
+    Reward(id: UUID(), name: "Choose a Family Activity",             entries: []),
+    Reward(id: UUID(), name: "Extra Bedtime Story",                  entries: [])
 ]

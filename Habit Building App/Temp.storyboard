@@ -19,7 +19,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="C7d-o1-k15">
-                                <rect key="frame" x="0.0" y="118" width="393" height="666"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="CXR-pd-jkD">
                                     <size key="itemSize" width="128" height="128"/>
@@ -48,7 +48,7 @@
                             <constraint firstItem="C7d-o1-k15" firstAttribute="leading" secondItem="KTH-uw-0qI" secondAttribute="leading" id="x31-4B-g6x"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="HabitHub" id="arg-SN-B96"/>
+                    <navigationItem key="navigationItem" title="HabitHub" largeTitleDisplayMode="never" id="arg-SN-B96"/>
                     <connections>
                         <outlet property="phaseCollectionView" destination="C7d-o1-k15" id="LQT-zP-jxI"/>
                         <segue destination="fYB-CG-OyS" kind="show" identifier="phases_to_habits" id="9Yr-p8-c9e"/>
@@ -56,18 +56,18 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="4yl-Sy-gSo" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1018" y="508"/>
+            <point key="canvasLocation" x="-92.36641221374046" y="507.74647887323948"/>
         </scene>
         <!--Habit List View Controller-->
         <scene sceneID="nQg-kc-RwZ">
             <objects>
                 <viewController id="fYB-CG-OyS" customClass="HabitListViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="SHY-tN-jA4">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="CT8-oO-zU7">
-                                <rect key="frame" x="0.0" y="59" width="393" height="734"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="9n8-bl-Gim">
                                     <size key="itemSize" width="128" height="128"/>
@@ -88,7 +88,7 @@
                             </collectionView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="geu-jb-IPN"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
                             <constraint firstItem="geu-jb-IPN" firstAttribute="bottom" secondItem="CT8-oO-zU7" secondAttribute="bottom" id="gr4-OC-RRm"/>
                             <constraint firstItem="geu-jb-IPN" firstAttribute="trailing" secondItem="CT8-oO-zU7" secondAttribute="trailing" id="jtm-Sf-gnx"/>
@@ -96,7 +96,7 @@
                             <constraint firstItem="CT8-oO-zU7" firstAttribute="leading" secondItem="geu-jb-IPN" secondAttribute="leading" id="zHA-5N-hEQ"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" id="Q6B-n7-TRA"/>
+                    <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="Q6B-n7-TRA"/>
                     <connections>
                         <outlet property="habitsCollectionView" destination="CT8-oO-zU7" id="KTl-LT-ASd"/>
                         <segue destination="Sp9-qU-G4m" kind="show" identifier="habit_list_to_description" id="F6A-b9-ieB"/>
@@ -104,57 +104,58 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="fc8-Se-oAJ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-42" y="511"/>
+            <point key="canvasLocation" x="883.20610687022895" y="510.56338028169017"/>
         </scene>
         <!--Habit Description-->
         <scene sceneID="NNe-Ej-30v">
             <objects>
                 <viewController id="Sp9-qU-G4m" customClass="HabitDescription" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="UML-tJ-NBG">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ED2-YK-XH5">
-                                <rect key="frame" x="147" y="599" width="100" height="35"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="filled" title="Add Habit"/>
-                                <connections>
-                                    <action selector="addHabitTapped:" destination="Sp9-qU-G4m" eventType="touchUpInside" id="xbg-co-0ZX"/>
-                                    <segue destination="lqh-k2-YL0" kind="presentation" identifier="habit_description_to_add_habit" id="g3y-rg-Orz"/>
-                                </connections>
-                            </button>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="gqC-g3-dZ5">
-                                <rect key="frame" x="16" y="131" width="339" height="34"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="RvN-uU-QQM">
-                                <rect key="frame" x="16" y="173" width="339" height="21"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" systemColor="secondaryLabelColor"/>
-                                <nil key="highlightedColor"/>
-                            </label>
+                            <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ceU-sl-D0n">
+                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="XbA-Qo-FJd">
+                                    <size key="itemSize" width="128" height="128"/>
+                                    <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                                    <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                                    <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                                </collectionViewFlowLayout>
+                                <cells>
+                                    <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="ouR-F4-7SL">
+                                        <rect key="frame" x="0.0" y="0.0" width="127.99999999999997" height="128"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                        <collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="t7J-jt-m2S">
+                                            <rect key="frame" x="0.0" y="0.0" width="127.99999999999997" height="128"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                        </collectionViewCellContentView>
+                                    </collectionViewCell>
+                                </cells>
+                            </collectionView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="XgV-mq-LKZ"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="XgV-mq-LKZ" firstAttribute="bottom" secondItem="ceU-sl-D0n" secondAttribute="bottom" id="E7L-E7-WLP"/>
+                            <constraint firstItem="ceU-sl-D0n" firstAttribute="leading" secondItem="XgV-mq-LKZ" secondAttribute="leading" id="UaS-ct-mof"/>
+                            <constraint firstItem="XgV-mq-LKZ" firstAttribute="trailing" secondItem="ceU-sl-D0n" secondAttribute="trailing" id="dXR-YY-d0f"/>
+                            <constraint firstItem="ceU-sl-D0n" firstAttribute="top" secondItem="XgV-mq-LKZ" secondAttribute="top" id="e9h-tE-SL1"/>
+                        </constraints>
                     </view>
                     <navigationItem key="navigationItem" id="MYJ-HU-kfq"/>
                     <connections>
-                        <outlet property="descriptionLabel" destination="RvN-uU-QQM" id="zgR-cO-KOi"/>
-                        <outlet property="titleLabel" destination="gqC-g3-dZ5" id="JCM-Ii-ooA"/>
+                        <outlet property="collectionView" destination="ceU-sl-D0n" id="yat-9q-tC2"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="npf-4o-2Tf" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1073" y="511"/>
+            <point key="canvasLocation" x="1999.2366412213739" y="510.56338028169017"/>
         </scene>
         <!--Title-->
         <scene sceneID="wKs-tX-fhq">
             <objects>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="7WN-xF-Esm" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
                 <tableViewController id="paw-Us-ya4" customClass="AddHabitTableViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" id="Ap4-km-1Dm">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
@@ -172,7 +173,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Habit Name" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="eb2-Ei-yNh">
                                                     <rect key="frame" x="12" y="0.0" width="333" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="PEk-2A-LaO"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="PEk-2A-LaO"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -196,7 +197,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" misplaced="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Habit Description" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Pd2-mB-ZEt">
                                                     <rect key="frame" x="16" y="-9" width="341" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="5Tp-CJ-ASh"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="5Tp-CJ-ASh"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -240,7 +241,7 @@
                                                         </button>
                                                     </subviews>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="44" id="iOU-26-r5s"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="44" id="iOU-26-r5s"/>
                                                     </constraints>
                                                 </stackView>
                                             </subviews>
@@ -266,7 +267,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Benefit of doing the habit" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="wRY-lN-Z1s">
                                                     <rect key="frame" x="12" y="0.0" width="341" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="uLP-VT-Kxm"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="uLP-VT-Kxm"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -290,7 +291,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="cons of not doing that habit" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="izu-Ki-bqa">
                                                     <rect key="frame" x="12" y="0.0" width="341" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="Kf7-fl-wR6"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="Kf7-fl-wR6"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -322,8 +323,9 @@
                         <outlet property="periodButton" destination="mQF-tU-rie" id="ynC-RN-Stc"/>
                     </connections>
                 </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="7WN-xF-Esm" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4778" y="508"/>
+            <point key="canvasLocation" x="5704.5801526717551" y="507.74647887323948"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="nU9-di-mfE">
@@ -331,7 +333,7 @@
                 <navigationController automaticallyAdjustsScrollViewInsets="NO" id="lqh-k2-YL0" sceneMemberID="viewController">
                     <toolbarItems/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="i5o-em-6CB">
-                        <rect key="frame" x="0.0" y="16" width="393" height="54"/>
+                        <rect key="frame" x="0.0" y="118" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </navigationBar>
                     <nil name="viewControllers"/>
@@ -341,14 +343,14 @@
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="TkZ-UO-ngC" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2265" y="511"/>
+            <point key="canvasLocation" x="3191.6030534351144" y="510.56338028169017"/>
         </scene>
         <!--Title-->
         <scene sceneID="9gW-9Z-uSy">
             <objects>
                 <tableViewController id="ea3-kF-JKM" customClass="AddHabitTableViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
                     <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" id="v0B-md-3hC">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <sections>
                             <tableViewSection id="UOj-ea-105">
@@ -363,7 +365,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Habit Name" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="LF9-5r-31f">
                                                     <rect key="frame" x="12" y="0.0" width="333" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="PCe-QQ-4Wz"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="PCe-QQ-4Wz"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -387,7 +389,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" misplaced="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Habit Description" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="u2b-rI-9qL">
                                                     <rect key="frame" x="16" y="-9" width="341" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="L0o-8v-QeI"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="L0o-8v-QeI"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -431,7 +433,7 @@
                                                         </button>
                                                     </subviews>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="44" id="pbI-dM-Qdj"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="44" id="pbI-dM-Qdj"/>
                                                     </constraints>
                                                 </stackView>
                                             </subviews>
@@ -457,7 +459,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Benefit of doing the habit" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Wp8-qj-S37">
                                                     <rect key="frame" x="12" y="0.0" width="341" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="JZQ-sj-ghH"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="JZQ-sj-ghH"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -481,7 +483,7 @@
                                                 <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="cons of not doing that habit" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="XF1-9C-Dwk">
                                                     <rect key="frame" x="12" y="0.0" width="341" height="49"/>
                                                     <constraints>
-                                                        <constraint firstAttribute="height" constant="48" id="fGy-oh-QA8"/>
+                                                        <constraint firstAttribute="height" priority="999" constant="48" id="fGy-oh-QA8"/>
                                                     </constraints>
                                                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                     <textInputTraits key="textInputTraits"/>
@@ -523,14 +525,29 @@
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="V2l-eK-1sV" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3213" y="511"/>
+            <point key="canvasLocation" x="4139.6946564885493" y="510.56338028169017"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="VMT-5b-oQu">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="ZeK-pS-IwV" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="S8N-0x-zaU">
+                        <rect key="frame" x="0.0" y="118" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="2Rg-1f-KWB" kind="relationship" relationship="rootViewController" id="HZc-Ih-z2Q"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="OCz-VK-e5S" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1019.0839694656488" y="507.74647887323948"/>
         </scene>
     </scenes>
     <resources>
         <image name="chevron.up.chevron.down" catalog="system" width="109" height="128"/>
-        <systemColor name="secondaryLabelColor">
-            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
-        </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
