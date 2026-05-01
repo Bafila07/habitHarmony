@@ -18,6 +18,11 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         setupData()
         setupCollectionView()
         setupFilterMenu()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleProgressChange), name: .collaborativeActivityProgressDidChange, object: nil)
+    }
+
+    @objc private func handleProgressChange() {
+        collaborativeActivitiesCollectionView.reloadData()
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
@@ -285,7 +290,9 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDataSource 
 extension CollaborativeActivitiesListViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        selectedActivity = filteredActivities[indexPath.item]
-        performSegue(withIdentifier: "collaborative_to_steps", sender: self)
+        let activity = filteredActivities[indexPath.item]
+        let vc = CollaborativeActivityStepsViewController()
+        vc.activity = activity
+        navigationController?.pushViewController(vc, animated: true)
     }
 }

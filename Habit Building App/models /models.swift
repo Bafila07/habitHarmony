@@ -58,6 +58,22 @@ struct CollaborativeActivitySteps: Codable {
     var isExpanded: Bool
 }
 
+struct ActivityBenefit {
+    let title: String
+    let subtitle: String
+    let iconName: String
+}
+
+extension CollaborativeActivityList {
+    var benefits: [ActivityBenefit] {
+        return [
+            ActivityBenefit(title: "Builds Connection", subtitle: "Strengthens trust and emotional closeness.", iconName: "heart.text.square"),
+            ActivityBenefit(title: "Emotional Awareness", subtitle: "Helps children understand their feelings better.", iconName: "brain.head.profile"),
+            ActivityBenefit(title: "Healthy Growth", subtitle: "Supports better behavior and decision making.", iconName: "leaf")
+        ]
+    }
+}
+
 enum HabitPhaseType: String, Codable {
     case foundational
     case growth

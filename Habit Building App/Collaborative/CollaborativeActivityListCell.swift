@@ -7,6 +7,7 @@ class CollaborativeActivityListCell: UICollectionViewCell {
     @IBOutlet weak var timeLabel: UILabel!
     @IBOutlet weak var ageLabel: UILabel!
     @IBOutlet weak var materialsLabel: UILabel!
+    @IBOutlet weak var statusLabel: PaddingLabel!
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -43,6 +44,21 @@ class CollaborativeActivityListCell: UICollectionViewCell {
 
         ageLabel.layer.cornerRadius = 10
         ageLabel.layer.masksToBounds = true
+
+        statusLabel.layer.cornerRadius = 10
+        statusLabel.layer.masksToBounds = true
+        statusLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+        
+        let playCount = CollaborativeActivityProgressStore.shared.playCount(for: activity.id)
+        if playCount == 0 {
+            statusLabel.text = "Not Played"
+            statusLabel.backgroundColor = UIColor(white: 1.0, alpha: 0.8)
+            statusLabel.textColor = UIColor.black
+        } else {
+            statusLabel.text = playCount == 1 ? "Played" : "Played x\(playCount)"
+            statusLabel.backgroundColor = UIColor(red: 0.15, green: 0.65, blue: 0.25, alpha: 0.35)
+            statusLabel.textColor = UIColor.black
+        }
     }
 }
 
