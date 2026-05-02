@@ -70,6 +70,12 @@ final class AddAccountTableViewController: UITableViewController {
         childDOBLabel.text = "Select Child DOB"
         DOBDatePicker.isHidden = true
         childDOBDatePicker.isHidden = true
+        
+        // Force right alignment so they align properly on the trailing edge
+        DOBDateLabel.textAlignment = .right
+        childDOBLabel.textAlignment = .right
+        genderTextField.textAlignment = .right
+        childGenderTextField.textAlignment = .right
     }
 
     private func configureDatePickers() {

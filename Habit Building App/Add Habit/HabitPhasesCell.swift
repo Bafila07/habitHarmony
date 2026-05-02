@@ -202,16 +202,16 @@ class HabitPhasesCell: UICollectionViewCell {
         let statusText: String
         let iconName: String
         if phase.title.contains("Foundation") {
-            statusText = "Beginner"
+            statusText = "Routine"
             iconName = "figure.arms.open"
         } else if phase.title.contains("Growth") {
-            statusText = "Current Phase"
+            statusText = "Creativity"
             iconName = "sparkles"
         } else if phase.title.contains("Responsibility") {
-            statusText = "Building"
+            statusText = "Independence"
             iconName = "star.fill"
         } else {
-            statusText = "In Progress"
+            statusText = "Learning"
             iconName = "character.book.closed.fill"
         }
         

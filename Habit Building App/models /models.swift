@@ -36,6 +36,7 @@ struct CollaborativeActivityList: Identifiable, Codable {
     let needsMaterials: Bool
 
     let steps: [CollaborativeActivitySteps]
+    let customBenefits: [ActivityBenefit]?
 
     var timeCategory: String {
         switch durationMinutes {
@@ -58,7 +59,7 @@ struct CollaborativeActivitySteps: Codable {
     var isExpanded: Bool
 }
 
-struct ActivityBenefit {
+struct ActivityBenefit: Codable {
     let title: String
     let subtitle: String
     let iconName: String
@@ -66,6 +67,9 @@ struct ActivityBenefit {
 
 extension CollaborativeActivityList {
     var benefits: [ActivityBenefit] {
+        if let custom = customBenefits, !custom.isEmpty {
+            return custom
+        }
         return [
             ActivityBenefit(title: "Builds Connection", subtitle: "Strengthens trust and emotional closeness.", iconName: "heart.text.square"),
             ActivityBenefit(title: "Emotional Awareness", subtitle: "Helps children understand their feelings better.", iconName: "brain.head.profile"),

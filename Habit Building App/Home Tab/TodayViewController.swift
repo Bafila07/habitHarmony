@@ -55,6 +55,11 @@ final class TodayViewController: UIViewController {
         reloadHabits()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        checkAndShowWeekendRewardAlert()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateHomeHeader()
@@ -308,6 +313,19 @@ final class TodayViewController: UIViewController {
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         return formatter.string(from: selectedDate)
+    }
+
+    private func checkAndShowWeekendRewardAlert() {
+        let alert = UIAlertController(
+            title: "Weekend Reward! 🎉",
+            message: "It's the weekend! Don't forget to give your child a small reward or plan a fun activity to celebrate their consistency this week.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Got it!", style: .default, handler: nil))
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.present(alert, animated: true)
+        }
     }
 }
 

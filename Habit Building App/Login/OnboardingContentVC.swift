@@ -7,10 +7,19 @@
 
 import UIKit
 class OnboardingContentVC: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        for subview in view.subviews {
+            if subview is UIPageControl || subview is UIButton {
+                subview.isHidden = true
+            }
+        }
+    }
+
     @IBAction func skipTapped(_ sender: UIButton) {
-           UserDefaults.standard.set(true, forKey: "hasSeenOnboarding")
-           goToLogin()
-       }
+        UserDefaults.standard.set(true, forKey: "hasSeenOnboarding")
+        goToLogin()
+    }
     @IBAction func getStartedTapped(_ sender: UIButton) {
         goToLogin()
         UserDefaults.standard.set(true, forKey: "hasSeenOnboarding")

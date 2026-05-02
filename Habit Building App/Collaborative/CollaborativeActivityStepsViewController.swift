@@ -189,7 +189,8 @@ class CollaborativeActivityStepsViewController: UIViewController {
         ]
         let defaultIcons = ["face.smiling", "bubble.left.and.bubble.right", "hand.wave", "star"]
         
-        for (index, step) in activity.steps.enumerated() {
+        let filteredSteps = activity.steps.filter { $0.title != "Why It Helps" && $0.stepLabel != "Benefits" }
+        for (index, step) in filteredSteps.enumerated() {
             let color = themeColors[index % themeColors.count]
             let defaultIcon = defaultIcons[index % defaultIcons.count]
             

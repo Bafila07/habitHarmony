@@ -8,10 +8,28 @@ class CollaborativeActivityListCell: UICollectionViewCell {
     @IBOutlet weak var ageLabel: UILabel!
     @IBOutlet weak var materialsLabel: UILabel!
     @IBOutlet weak var statusLabel: PaddingLabel!
+    
+    var onDelete: ((_ confirm: Bool) -> Void)?
+    var isDeletable: Bool = false
+    
+    private let deleteButtonContainer = UIView()
+    private let deleteButton = UIButton()
+    private var panGesture: UIPanGestureRecognizer!
+    private var originalCenter = CGPoint()
+    private var isSwipeRevealed = false
+    private let revealWidth: CGFloat = 100
 
     override func awakeFromNib() {
         super.awakeFromNib()
         setupCardUI()
+        setupDeleteUI()
+        setupGestures()
+    }
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        resetSwipe(animated: false)
+        isDeletable = false
     }
 
     private func setupCardUI() {
@@ -33,10 +51,123 @@ class CollaborativeActivityListCell: UICollectionViewCell {
         activityImage.clipsToBounds = true
         
     }
+    
+    private func setupDeleteUI() {
+        deleteButtonContainer.backgroundColor = .clear
+        deleteButtonContainer.translatesAutoresizingMaskIntoConstraints = false
+        insertSubview(deleteButtonContainer, belowSubview: contentView)
+        
+        deleteButton.backgroundColor = UIColor.systemRed.withAlphaComponent(0.9)
+        deleteButton.layer.cornerRadius = 25
+        deleteButton.setImage(UIImage(systemName: "trash.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .bold)), for: .normal)
+        deleteButton.tintColor = .white
+        deleteButton.translatesAutoresizingMaskIntoConstraints = false
+        deleteButton.addTarget(self, action: #selector(deleteTapped), for: .touchUpInside)
+        
+        deleteButtonContainer.addSubview(deleteButton)
+        
+        NSLayoutConstraint.activate([
+            deleteButtonContainer.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            deleteButtonContainer.topAnchor.constraint(equalTo: topAnchor),
+            deleteButtonContainer.bottomAnchor.constraint(equalTo: bottomAnchor),
+            deleteButtonContainer.widthAnchor.constraint(equalToConstant: revealWidth),
+            
+            deleteButton.centerYAnchor.constraint(equalTo: deleteButtonContainer.centerYAnchor),
+            deleteButton.trailingAnchor.constraint(equalTo: deleteButtonContainer.trailingAnchor),
+            deleteButton.widthAnchor.constraint(equalToConstant: 50),
+            deleteButton.heightAnchor.constraint(equalToConstant: 50)
+        ])
+    }
+    
+    private func setupGestures() {
+        panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+        panGesture.delegate = self
+        addGestureRecognizer(panGesture)
+    }
+    
+    @objc private func deleteTapped() {
+        onDelete?(true)
+    }
+    
+    @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
+        guard isDeletable else { return }
+        
+        let translation = recognizer.translation(in: self)
+        
+        switch recognizer.state {
+        case .began:
+            originalCenter = contentView.center
+        case .changed:
+            let newX = originalCenter.x + translation.x
+            // Only allow swiping left
+            if newX < originalCenter.x {
+                contentView.center = CGPoint(x: newX, y: originalCenter.y)
+                
+                // Opacity of delete button based on swipe
+                let progress = min(1.0, abs(translation.x) / revealWidth)
+                deleteButton.alpha = progress
+            }
+        case .ended:
+            let velocity = recognizer.velocity(in: self)
+            let translationX = translation.x
+            
+            if translationX < -frame.width * 0.6 || velocity.x < -1000 {
+                // Full swipe - trigger delete
+                triggerFullSwipeDelete()
+            } else if translationX < -revealWidth / 2 {
+                // Reveal threshold
+                revealDelete()
+            } else {
+                resetSwipe()
+            }
+        default:
+            resetSwipe()
+        }
+    }
+    
+    private func revealDelete() {
+        isSwipeRevealed = true
+        UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.5, options: .curveEaseOut, animations: {
+            self.contentView.frame.origin.x = -self.revealWidth
+            self.deleteButton.alpha = 1.0
+        })
+    }
+    
+    func resetSwipe(animated: Bool = true) {
+        isSwipeRevealed = false
+        if animated {
+            UIView.animate(withDuration: 0.3) {
+                self.contentView.frame.origin.x = 0
+                self.deleteButton.alpha = 0
+            }
+        } else {
+            contentView.frame.origin.x = 0
+            deleteButton.alpha = 0
+        }
+    }
+    
+    private func triggerFullSwipeDelete() {
+        UIView.animate(withDuration: 0.2, animations: {
+            self.contentView.frame.origin.x = -self.frame.width
+        }) { _ in
+            self.onDelete?(false) // False = skip confirmation
+            self.resetSwipe(animated: false)
+        }
+    }
 
     func configureCell(with activity: CollaborativeActivityList) {
         titleLabel.text = activity.title
-        activityImage.image = UIImage(named: activity.activityImage)
+        
+        if let img = UIImage(named: activity.activityImage) {
+            activityImage.image = img
+        } else if let docsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+            let fileURL = docsURL.appendingPathComponent(activity.activityImage)
+            if let img = UIImage(contentsOfFile: fileURL.path) {
+                activityImage.image = img
+            } else {
+                activityImage.image = nil
+            }
+        }
 
         timeLabel.text = "\(activity.timeLabel)"
         ageLabel.text = "\(activity.preferredAge)+ yrs"
@@ -59,6 +190,16 @@ class CollaborativeActivityListCell: UICollectionViewCell {
             statusLabel.backgroundColor = UIColor(red: 0.15, green: 0.65, blue: 0.25, alpha: 0.35)
             statusLabel.textColor = UIColor.black
         }
+    }
+}
+
+extension CollaborativeActivityListCell: UIGestureRecognizerDelegate {
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        if let pan = gestureRecognizer as? UIPanGestureRecognizer {
+            let velocity = pan.velocity(in: self)
+            return abs(velocity.x) > abs(velocity.y) // Only horizontal pan
+        }
+        return true
     }
 }
 
