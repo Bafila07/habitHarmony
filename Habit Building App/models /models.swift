@@ -58,6 +58,12 @@ struct CollaborativeActivityList: Identifiable, Codable {
     }
 }
 
+struct ActivityBenefit: Codable {
+    let title: String
+    let subtitle: String
+    let iconName: String
+}
+
 struct CollaborativeActivitySteps: Codable {
     let stepLabel: String
     let title: String
