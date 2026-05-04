@@ -22,11 +22,13 @@ class RewardBoardViewController: UIViewController {
         super.viewDidLoad()
         setupCollectionView()
         setupCustomUI()
+        reloadRewards()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
+        reloadRewards()
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -275,15 +277,8 @@ extension RewardBoardViewController: UICollectionViewDelegate {
         alert.addAction(UIAlertAction(title: "Yes, Give Reward", style: .default) { [weak self] _ in
             guard let self = self else { return }
 
-            let newEntry = RewardEntry(
-                id: UUID(),
-                rewardId: reward.id,
-                title: "Claimed",
-                date: Date()
-            )
-
-            self.rewards[indexPath.item].entries.append(newEntry)
-            self.collectionView.reloadItems(at: [indexPath])
+            RewardDataModel.shared.addEntry(to: reward.id, title: "Claimed", date: Date())
+            self.reloadRewards()
         })
 
         present(alert, animated: true)

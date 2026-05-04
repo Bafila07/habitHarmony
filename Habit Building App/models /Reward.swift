@@ -71,7 +71,7 @@ final class RewardDataModel {
             return defaultRewards
         }
 
-        return decoded
+        return decoded.isEmpty ? defaultRewards : decoded
     }
 
     private func saveRewards() {
