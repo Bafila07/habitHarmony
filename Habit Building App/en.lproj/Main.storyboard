@@ -1075,10 +1075,16 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="qpD-BN-pkv">
-                                <rect key="frame" x="0.0" y="118" width="393" height="586"/>
+                                <rect key="frame" x="0.0" y="90" width="393" height="593"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="593" id="bQy-Vi-8sM"/>
+                                </constraints>
                             </imageView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="l3m-av-uxL">
                                 <rect key="frame" x="101" y="712" width="198" height="52"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="52" id="4nN-st-oEo"/>
+                                </constraints>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="tinted" title="Save Image">
                                     <backgroundConfiguration key="background" cornerRadius="26"/>
@@ -1088,27 +1094,39 @@
                                     <action selector="saveTapped:" destination="6ed-uM-gBW" eventType="touchUpInside" id="hSQ-ht-D4a"/>
                                 </connections>
                             </button>
+                            <segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="top" segmentControlStyle="bordered" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="QZH-P9-EcW">
+                                <rect key="frame" x="104" y="45" width="185" height="32"/>
+                                <segments>
+                                    <segment title="Weekly"/>
+                                    <segment title="Monthly"/>
+                                </segments>
+                                <connections>
+                                    <action selector="segmentChanged:" destination="6ed-uM-gBW" eventType="valueChanged" id="IWc-UA-5l2"/>
+                                </connections>
+                            </segmentedControl>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="xsv-As-lo2"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
-                            <constraint firstItem="l3m-av-uxL" firstAttribute="leading" secondItem="xsv-As-lo2" secondAttribute="leading" constant="101" id="5Vh-mT-juF"/>
-                            <constraint firstItem="xsv-As-lo2" firstAttribute="trailing" secondItem="l3m-av-uxL" secondAttribute="trailing" constant="94" id="Nav-aw-sEl"/>
-                            <constraint firstItem="qpD-BN-pkv" firstAttribute="leading" secondItem="xsv-As-lo2" secondAttribute="leading" id="Rgv-9v-E9f"/>
-                            <constraint firstItem="xsv-As-lo2" firstAttribute="bottom" secondItem="l3m-av-uxL" secondAttribute="bottom" constant="20" id="RpC-G3-IA1"/>
-                            <constraint firstItem="l3m-av-uxL" firstAttribute="top" secondItem="qpD-BN-pkv" secondAttribute="bottom" constant="8" symbolic="YES" id="ZTd-Gb-uih"/>
-                            <constraint firstItem="qpD-BN-pkv" firstAttribute="trailing" secondItem="xsv-As-lo2" secondAttribute="trailing" id="gTg-eA-aFj"/>
-                            <constraint firstItem="qpD-BN-pkv" firstAttribute="top" secondItem="xsv-As-lo2" secondAttribute="top" id="qwc-NA-TGU"/>
-                            <constraint firstItem="xsv-As-lo2" firstAttribute="bottom" secondItem="qpD-BN-pkv" secondAttribute="bottom" constant="80" id="yK0-9i-hKD"/>
+                            <constraint firstItem="QZH-P9-EcW" firstAttribute="leading" secondItem="kG6-pv-rDd" secondAttribute="leading" constant="104" id="8nH-98-lo1"/>
+                            <constraint firstItem="l3m-av-uxL" firstAttribute="top" secondItem="qpD-BN-pkv" secondAttribute="bottom" constant="29" id="AID-yz-QpC"/>
+                            <constraint firstItem="l3m-av-uxL" firstAttribute="leading" secondItem="xsv-As-lo2" secondAttribute="leading" constant="101" id="AMO-QM-64a"/>
+                            <constraint firstItem="qpD-BN-pkv" firstAttribute="trailing" secondItem="xsv-As-lo2" secondAttribute="trailing" id="SPB-kZ-s7B"/>
+                            <constraint firstItem="QZH-P9-EcW" firstAttribute="top" secondItem="kG6-pv-rDd" secondAttribute="top" constant="45" id="eAb-u2-qTH"/>
+                            <constraint firstItem="xsv-As-lo2" firstAttribute="trailing" secondItem="l3m-av-uxL" secondAttribute="trailing" constant="94" id="h1z-yp-3l0"/>
+                            <constraint firstItem="qpD-BN-pkv" firstAttribute="top" secondItem="QZH-P9-EcW" secondAttribute="bottom" constant="14" id="sIw-h9-CSw"/>
+                            <constraint firstAttribute="trailing" secondItem="QZH-P9-EcW" secondAttribute="trailing" constant="104" id="uiP-ly-Bh5"/>
+                            <constraint firstItem="qpD-BN-pkv" firstAttribute="leading" secondItem="xsv-As-lo2" secondAttribute="leading" id="xwJ-en-aMq"/>
                         </constraints>
                     </view>
                     <connections>
                         <outlet property="previewImageView" destination="qpD-BN-pkv" id="Xtd-6b-V2J"/>
+                        <outlet property="segmentControl" destination="QZH-P9-EcW" id="7Fe-9D-g97"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="1WH-SF-gUt" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-150" y="577"/>
+            <point key="canvasLocation" x="-150.38167938931298" y="576.76056338028172"/>
         </scene>
         <!--Progress-->
         <scene sceneID="QQz-kx-1da">
