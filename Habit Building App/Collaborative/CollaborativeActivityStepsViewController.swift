@@ -209,7 +209,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
         spacer.heightAnchor.constraint(equalToConstant: 12).isActive = true
         contentStackView.addArrangedSubview(spacer)
         
-        let benefitsView = createBenefitsView(benefits: activity.benefits)
+        let benefitsView = createBenefitsView(benefits: activity.customBenefits ?? [])
         contentStackView.addArrangedSubview(benefitsView)
     }
     
