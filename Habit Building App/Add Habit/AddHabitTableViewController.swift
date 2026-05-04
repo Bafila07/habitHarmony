@@ -81,36 +81,22 @@ final class AddHabitTableViewController: UITableViewController {
         switch mode {
 
         case .add:
-            let alert = UIAlertController(
-                title: "Coming soon", message: nil, preferredStyle: .alert)
+            let createdHabit = Habit(
+                habitId: UUID().uuidString,
+                title: name,
+                icon: habitTemplate?.icon ?? "star.fill",
+                status: .notDone,
+                assignedDates: assignedDates,
+                templateId: habitTemplate?.id
+            )
 
-        //            let habitList = HabitList(
-        //                id: UUID().uuidString,
-        //                title: name,
-        //                icon: habitTemplate?.icon ?? "star",
-        //                phase: habitTemplate?.phase ?? .growth,
-        //                description: description,
-        //                traits: habitTemplate?.traits ?? [],
-        //                benefits: habitTemplate?.benefits ?? [],
-        //                harms: habitTemplate?.harms ?? [],
-        ////                points:0,
-        ////                periodInDays: selectedPeriod
-        //            )
-        //            HabitDataModel.shared.addHabit(habitList)
-        //
-        //            let todayHabit = Habit(
-        //                habitId: habitList.id,
-        //                title: name,
-        //                status: .notDone,
-        //                assignedDates: assignedDates
-        //            )
-        //            HabitDataModel.shared.addUserHabit(todayHabit)
-        //            HabitStore.shared.addHabit(
-        //                habitId: habitList.id,
-        //                title: name,
-        //                icon: habitTemplate?.icon ?? "star",
-        //                assignedDates: assignedDates
-        //            )
+            HabitDataModel.shared.addUserHabit(createdHabit)
+            HabitStore.shared.addHabit(
+                habitId: createdHabit.habitId,
+                title: name,
+                icon: createdHabit.icon,
+                assignedDates: assignedDates
+            )
 
         case .edit:
             guard var updatedHabit = habitTemplate else { return }
@@ -124,7 +110,8 @@ final class AddHabitTableViewController: UITableViewController {
                 title: name,
                 icon: updatedHabit.icon,
                 status: .notDone,
-                assignedDates: assignedDates
+                assignedDates: assignedDates,
+                templateId: updatedHabit.id
             )
             HabitDataModel.shared.addUserHabit(todayHabit)
             HabitStore.shared.addHabit(

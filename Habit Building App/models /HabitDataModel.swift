@@ -1,96 +1,203 @@
 import Foundation
 import UIKit
 
-// MARK: - Habit Data Model (ONLY PERSONAL HABITS)
+// MARK: - Habit Data Model
 
-class HabitDataModel {
+final class HabitDataModel {
 
     static let shared = HabitDataModel()
+
+    private var phases: [HabitPhase] = []
+    private var habits: [HabitList] = []
+    private var userHabits: [UserHabit] = []
+    private var habitLogs: [HabitLog] = []
+
+    private let userHabitsStorageKey = "habitHarmony.userHabits"
+    private let habitLogsStorageKey = "habitHarmony.habitLogs"
 
     private init() {
         loadPhases()
         loadHabits()
+        loadUserData()
     }
 
-    // MARK: - Data Storage
+    // MARK: - User Habits
 
-    private var phases: [HabitPhase] = []
-    private var habits: [HabitList] = []
-    private var habitCompletions: [HabitCompletion] = []
+    func addUserHabit(_ habit: UserHabit) {
+        if let index = userHabits.firstIndex(where: { $0.id == habit.id }) {
+            userHabits[index] = habit
+        } else {
+            userHabits.append(habit)
+        }
 
-    // ✅ MAIN STORAGE FOR USER CREATED HABITS
-    private var userAddedHabits: [Habit] = []
-
-    // MARK: - USER HABITS (Core Feature)
+        saveUserHabits()
+    }
 
     func addUserHabit(_ habit: Habit) {
-        userAddedHabits.append(habit)
-        print("✅ Habit added:", habit.title)
-        print("📊 Total habits:", userAddedHabits.count)
+        addUserHabit(makeUserHabit(from: habit))
+
+        for (dateKey, status) in habit.dateStatuses {
+            guard let date = dateFromKey(dateKey) else { continue }
+            updateStatus(habitId: habit.habitId, date: date, status: status)
+        }
+    }
+
+    func getUserHabits() -> [UserHabit] {
+        return userHabits
     }
 
     func getUserAddedHabits() -> [Habit] {
-        return userAddedHabits
+        return userHabits.map { makeDisplayHabit(from: $0, for: Date()) }
     }
 
     func removeUserHabit(habitId: String) {
-        userAddedHabits.removeAll { $0.habitId == habitId }
-        habitCompletions.removeAll { $0.habitId == habitId }
+        userHabits.removeAll { $0.id == habitId }
+        habitLogs.removeAll { $0.habitId == habitId }
+        saveUserHabits()
+        saveHabitLogs()
     }
 
-    // Prevent duplicate habit assignment on same date
-    func assignedHabit(named title: String, overlapping dates: [Date]) -> Habit? {
-        let normalizedTitle = normalize(title)
-        let calendar = Calendar.current
+    func assignedHabit(named name: String, overlapping dates: [Date]) -> Habit? {
+        let normalizedName = normalize(name)
 
-        return userAddedHabits.first { habit in
-            normalize(habit.title) == normalizedTitle &&
-            habit.assignedDates.contains { assignedDate in
-                dates.contains { newDate in
-                    calendar.isDate(assignedDate, inSameDayAs: newDate)
-                }
+        return getUserAddedHabits().first { habit in
+            normalize(habit.title) == normalizedName &&
+            habit.assignedDates.contains { existingDate in
+                dates.contains { Calendar.current.isDate(existingDate, inSameDayAs: $0) }
             }
         }
     }
 
-    // Get habits for a specific date
+    // MARK: - Habits For Date
+
     func getHabits(for date: Date) -> [Habit] {
-        let calendar = Calendar.current
-
-        return userAddedHabits.filter { habit in
-            habit.assignedDates.contains {
-                calendar.isDate($0, inSameDayAs: date)
-            }
-        }.map { habit in
-            var updatedHabit = habit
-            updatedHabit.status = habit.status(for: date)
-            return updatedHabit
-        }
+        return userHabits
+            .filter { isScheduled($0, on: date) }
+            .map { makeDisplayHabit(from: $0, for: date) }
     }
 
-    // MARK: - STATUS MANAGEMENT
+    // MARK: - Status
 
-    func updateHabitStatus(habitId: String, status: HabitStatus) {
-        guard let index = userAddedHabits.firstIndex(where: { $0.habitId == habitId }) else { return }
-        userAddedHabits[index].status = status
+    func status(for habitId: String, date: Date) -> HabitStatus {
+        return habitLogs.first {
+            $0.habitId == habitId &&
+            Calendar.current.isDate($0.date, inSameDayAs: date)
+        }?.status ?? .notDone
+    }
+
+    func updateStatus(habitId: String, date: Date, status: HabitStatus) {
+        if let index = habitLogs.firstIndex(where: {
+            $0.habitId == habitId &&
+            Calendar.current.isDate($0.date, inSameDayAs: date)
+        }) {
+            habitLogs[index].status = status
+        } else {
+            habitLogs.append(
+                HabitLog(
+                    id: UUID(),
+                    habitId: habitId,
+                    date: Calendar.current.startOfDay(for: date),
+                    status: status
+                )
+            )
+        }
+
+        saveHabitLogs()
     }
 
     func updateHabitStatus(habitId: String, status: HabitStatus, for date: Date) {
-        guard let index = userAddedHabits.firstIndex(where: { $0.habitId == habitId }) else { return }
-        userAddedHabits[index].setStatus(status, for: date)
-    }
-
-    func completeHabit(_ habitId: String) {
-        habitCompletions.append(HabitCompletion(habitId: habitId, date: Date()))
+        updateStatus(habitId: habitId, date: date, status: status)
     }
 
     func isHabitCompletedToday(_ habitId: String) -> Bool {
-        return habitCompletions.contains {
-            $0.habitId == habitId && Calendar.current.isDateInToday($0.date)
+        return habitLogs.contains {
+            $0.habitId == habitId &&
+            Calendar.current.isDateInToday($0.date) &&
+            $0.status == .approved
         }
     }
 
-    // MARK: - HABIT TEMPLATES (Static JSON Habits)
+    // MARK: - Progress
+
+    func getProgress(for habitId: String, from startDate: Date, to endDate: Date) -> HabitListProgress {
+        guard let habit = userHabits.first(where: { $0.id == habitId }) else {
+            let logs = habitLogs.filter {
+                $0.habitId == habitId &&
+                $0.date >= startDate &&
+                $0.date <= endDate
+            }
+
+            return HabitListProgress(
+                total: logs.count,
+                completed: logs.filter { $0.status == .approved }.count
+            )
+        }
+
+        let scheduledDates = assignedDates(for: habit).filter { date in
+            date >= Calendar.current.startOfDay(for: startDate) &&
+            date <= Calendar.current.startOfDay(for: endDate)
+        }
+
+        let completed = scheduledDates.filter {
+            status(for: habit.id, date: $0) == .approved
+        }.count
+
+        return HabitListProgress(total: scheduledDates.count, completed: completed)
+    }
+
+    func progressSummaries() -> [(habit: Habit, progress: HabitListProgress)] {
+        return userHabits.map { userHabit in
+            let dates = assignedDates(for: userHabit)
+            let start = dates.first ?? userHabit.startDate
+            let end = dates.last ?? userHabit.endDate ?? Date()
+
+            return (
+                makeDisplayHabit(from: userHabit, for: Date()),
+                getProgress(for: userHabit.id, from: start, to: end)
+            )
+        }
+    }
+
+    func traitCompletionPercentages() -> [String: Double] {
+        var totals: [String: (sum: Double, count: Int)] = [:]
+
+        for summary in progressSummaries() {
+            guard summary.progress.total > 0 else { continue }
+
+            let percent = (Double(summary.progress.completed) / Double(summary.progress.total)) * 100
+            let template = summary.habit.templateId.flatMap { habitTemplate(withId: $0) }
+            let traits = template?.traits.map(\.title) ?? []
+
+            for trait in traits {
+                let current = totals[trait] ?? (sum: 0, count: 0)
+                totals[trait] = (sum: current.sum + percent, count: current.count + 1)
+            }
+        }
+
+        return totals.reduce(into: [String: Double]()) { result, item in
+            result[item.key] = item.value.sum / Double(item.value.count)
+        }
+    }
+
+    func phaseProgress(for phase: HabitPhaseType) -> Float {
+        let templateIds = Set(habits.filter { $0.phase == phase }.map(\.id))
+        let today = Date()
+
+        let activeHabits = userHabits.filter { habit in
+            guard isScheduled(habit, on: today) else { return false }
+            return habit.templateId.map { templateIds.contains($0) } ?? false
+        }
+
+        guard !activeHabits.isEmpty else { return 0 }
+
+        let completed = activeHabits.filter {
+            status(for: $0.id, date: today) == .approved
+        }.count
+
+        return Float(completed) / Float(activeHabits.count)
+    }
+
+    // MARK: - Habit Templates
 
     func addHabit(_ habit: HabitList) {
         habits.append(habit)
@@ -105,7 +212,11 @@ class HabitDataModel {
         habits[index] = habit
     }
 
-    // MARK: - PHASES
+    func habitTemplate(withId id: String) -> HabitList? {
+        return habits.first { $0.id == id }
+    }
+
+    // MARK: - Phases
 
     func getPhases() -> [HabitPhase] {
         return phases
@@ -120,7 +231,7 @@ class HabitDataModel {
         ]
     }
 
-    // MARK: - LOAD JSON
+    // MARK: - Loading
 
     private func loadHabits() {
         habits = load("habits")
@@ -129,14 +240,123 @@ class HabitDataModel {
     private func load<T: Decodable>(_ filename: String) -> [T] {
         guard let url = Bundle.main.url(forResource: filename, withExtension: "json"),
               let data = try? Data(contentsOf: url) else {
-            print("❌ Failed to load \(filename).json")
+            print("Failed to load \(filename).json")
             return []
         }
 
-        return (try? JSONDecoder().decode([T].self, from: data)) ?? []
+        do {
+            return try JSONDecoder().decode([T].self, from: data)
+        } catch {
+            print("Failed to decode \(filename).json:", error)
+            return []
+        }
     }
 
-    // MARK: - HELPERS
+    private func loadUserData() {
+        userHabits = loadStored([UserHabit].self, key: userHabitsStorageKey) ?? []
+        habitLogs = loadStored([HabitLog].self, key: habitLogsStorageKey) ?? []
+    }
+
+    private func loadStored<T: Decodable>(_ type: T.Type, key: String) -> T? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
+
+    private func saveUserHabits() {
+        saveStored(userHabits, key: userHabitsStorageKey)
+    }
+
+    private func saveHabitLogs() {
+        saveStored(habitLogs, key: habitLogsStorageKey)
+    }
+
+    private func saveStored<T: Encodable>(_ value: T, key: String) {
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+
+    // MARK: - Helpers
+
+    private func makeDisplayHabit(from userHabit: UserHabit, for date: Date) -> Habit {
+        return Habit(
+            habitId: userHabit.id,
+            title: userHabit.title,
+            icon: userHabit.icon,
+            status: status(for: userHabit.id, date: date),
+            assignedDates: assignedDates(for: userHabit),
+            templateId: userHabit.templateId,
+            createdBy: userHabit.createdBy,
+            dateStatuses: dateStatuses(for: userHabit.id)
+        )
+    }
+
+    private func makeUserHabit(from habit: Habit) -> UserHabit {
+        let dates = habit.assignedDates.map { Calendar.current.startOfDay(for: $0) }.sorted()
+        let startDate = dates.first ?? Calendar.current.startOfDay(for: Date())
+        let endDate = dates.last
+        let frequency = Set(dates.map { Calendar.current.component(.weekday, from: $0) }).sorted()
+
+        return UserHabit(
+            id: habit.habitId,
+            templateId: habit.templateId,
+            title: habit.title,
+            icon: habit.icon,
+            startDate: startDate,
+            endDate: endDate,
+            frequency: frequency.isEmpty ? [Calendar.current.component(.weekday, from: startDate)] : frequency,
+            createdBy: habit.createdBy
+        )
+    }
+
+    private func assignedDates(for habit: UserHabit) -> [Date] {
+        let calendar = Calendar.current
+        var dates: [Date] = []
+        var cursor = calendar.startOfDay(for: habit.startDate)
+        let endDate = calendar.startOfDay(
+            for: habit.endDate ?? calendar.date(byAdding: .day, value: 30, to: habit.startDate) ?? habit.startDate
+        )
+
+        while cursor <= endDate {
+            let weekday = calendar.component(.weekday, from: cursor)
+            if habit.frequency.contains(weekday) {
+                dates.append(cursor)
+            }
+
+            guard let nextDate = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = nextDate
+        }
+
+        return dates
+    }
+
+    private func isScheduled(_ habit: UserHabit, on date: Date) -> Bool {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: date)
+        let startDate = calendar.startOfDay(for: habit.startDate)
+        let endDate = habit.endDate.map { calendar.startOfDay(for: $0) }
+        let weekday = calendar.component(.weekday, from: day)
+
+        return day >= startDate &&
+            (endDate == nil || day <= endDate!) &&
+            habit.frequency.contains(weekday)
+    }
+
+    private func dateStatuses(for habitId: String) -> [String: HabitStatus] {
+        return habitLogs
+            .filter { $0.habitId == habitId }
+            .reduce(into: [String: HabitStatus]()) { result, log in
+                result[Habit.dateKey(for: log.date)] = log.status
+            }
+    }
+
+    private func dateFromKey(_ key: String) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+
+        return Calendar.current.date(
+            from: DateComponents(year: parts[0], month: parts[1], day: parts[2])
+        )
+    }
 
     private func normalize(_ text: String) -> String {
         return text
@@ -144,56 +364,4 @@ class HabitDataModel {
             .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             .lowercased()
     }
-
-    // MARK: - PROGRESS
-
-    func phaseProgress(for phase: HabitPhaseType) -> Float {
-        let phaseHabits = habits.filter { $0.phase == phase }
-
-        if phaseHabits.isEmpty { return 0 }
-
-        let completed = phaseHabits.filter { isHabitCompletedToday($0.id) }
-
-        return Float(completed.count) / Float(phaseHabits.count)
-    }
 }
-class RewardDataModel {
-
-    static let shared = RewardDataModel()
-    private init() {}
-
-    var rewards: [Reward] = []
-
-    func addReward(name: String) {
-        rewards.append(Reward(id: UUID(), name: name, entries: []))
-    }
-
-    func addEntry(to rewardID: UUID, title: String, date: Date) {
-        let entry = RewardEntry(id: UUID(), rewardId: rewardID, title: title, date: date)
-        if let index = rewards.firstIndex(where: { $0.id == rewardID }) {
-            rewards[index].entries.append(entry)
-        }
-    }
-
-    func getEntries(for rewardID: UUID) -> [RewardEntry] {
-        rewards.first(where: { $0.id == rewardID })?.entries ?? []
-    }
-}
-
-let sampleRewards: [Reward] = [
-    Reward(id: UUID(), name: "Evening Ice Cream Treat with Family",  entries: []),
-    Reward(id: UUID(), name: "Watch a Movie Together on Weekend",    entries: []),
-    Reward(id: UUID(), name: "Special Pizza Night at Home",          entries: []),
-    Reward(id: UUID(), name: "Choose the Dinner Menu for the Day",   entries: []),
-    Reward(id: UUID(), name: "Extra 30 Minutes of Cartoon Time",     entries: []),
-    Reward(id: UUID(), name: "Family Game Night",                    entries: []),
-    Reward(id: UUID(), name: "Pick Tomorrow's Breakfast",            entries: []),
-    Reward(id: UUID(), name: "Bake Cookies Together",                entries: []),
-    Reward(id: UUID(), name: "Choose the Weekend Dessert",           entries: []),
-    Reward(id: UUID(), name: "Story Time with a Favorite Book",      entries: []),
-    Reward(id: UUID(), name: "Trip to the Park or Playground",       entries: []),
-    Reward(id: UUID(), name: "Pick the Music for the Car Ride",      entries: []),
-    Reward(id: UUID(), name: "Build a Fort at Home",                 entries: []),
-    Reward(id: UUID(), name: "Choose a Family Activity",             entries: []),
-    Reward(id: UUID(), name: "Extra Bedtime Story",                  entries: [])
-]

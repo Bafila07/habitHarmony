@@ -412,7 +412,8 @@ class FrequencySelectionViewController: UIViewController {
                 title: habit.title,
                 icon: habit.icon,
                 status: .notDone,
-                assignedDates: assignedDates
+                assignedDates: assignedDates,
+                templateId: habit.id
             )
             HabitDataModel.shared.addUserHabit(createdHabit)
             HabitStore.shared.addHabit(

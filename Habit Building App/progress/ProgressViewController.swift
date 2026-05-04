@@ -22,12 +22,7 @@ final class ProgressViewController: UIViewController {
     private let headerChevron = UIImageView()
 
     // Data
-    private var insights: [(title: String, percent: Int, message: String)] = [
-        ("Hydration", 50, "Drink more water 💧"),
-        ("Fitness", 80, "Great consistency 🏃"),
-        ("Learning", 60, "Keep reading 📚"),
-        ("Responsibility", 75, "Helping regularly ❤️")
-    ]
+    private var insights: [(title: String, percent: Int, message: String)] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -35,6 +30,11 @@ final class ProgressViewController: UIViewController {
         setupChart()
         setupHeader()
         setupCollectionView()
+        loadData()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         loadData()
     }
 
@@ -92,16 +92,36 @@ final class ProgressViewController: UIViewController {
 
     // MARK: - Data
     private func loadData() {
-        traitChartView.configure(with: [
-            "Discipline": 80,
-            "Consistency": 65,
-            "Focus": 72,
-            "Order": 30,
-            "Awareness": 50,
-            "Health": 80,
-            "Self-Control": 60,
-            "Responsibility": 100
-        ])
+        let traitProgress = HabitDataModel.shared.traitCompletionPercentages()
+        let chartData = traitProgress.isEmpty ? ["No Habits": 0] : traitProgress
+        traitChartView.configure(with: chartData)
+        
+        insights = traitProgress
+            .sorted { $0.value > $1.value }
+            .prefix(4)
+            .map { item in
+                let percent = Int(item.value.rounded())
+                return (item.key, percent, insightMessage(for: percent))
+            }
+        
+        if insights.isEmpty {
+            insights = [("No Habits", 0, "Schedule habits to see progress here")]
+        }
+        
+        collectionView?.reloadData()
+    }
+    
+    private func insightMessage(for percent: Int) -> String {
+        switch percent {
+        case 80...100:
+            return "Excellent consistency"
+        case 50..<80:
+            return "Good progress"
+        case 1..<50:
+            return "Keep building the routine"
+        default:
+            return "Start today's check"
+        }
     }
 
     // MARK: - CollectionView

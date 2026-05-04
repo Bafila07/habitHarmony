@@ -11,18 +11,20 @@ class RewardBoardViewController: UIViewController {
 
     @IBOutlet weak var collectionView: UICollectionView!
 
-    var rewards: [Reward] = sampleRewards
+    private var rewards: [Reward] = []
 
     private let cellIdentifier = "reward_modern_cell"
 
     override func viewDidLoad() {
         super.viewDidLoad()
         setupCollectionView()
+        reloadRewards()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setupNavigationBar()
+        reloadRewards()
     }
 
     private func setupNavigationBar() {
@@ -45,9 +47,25 @@ class RewardBoardViewController: UIViewController {
     }
 
     @IBAction func addRewardTapped(_ sender: UIBarButtonItem) {
-        let storyboard = UIStoryboard(name: "Main", bundle: nil)
-        let vc = storyboard.instantiateViewController(withIdentifier: "AddNewRewardViewController")
-        present(vc, animated: true)
+        let alert = UIAlertController(
+            title: "New Reward",
+            message: "Add a reward your child can redeem.",
+            preferredStyle: .alert
+        )
+
+        alert.addTextField { textField in
+            textField.placeholder = "Reward name"
+            textField.autocapitalizationType = .sentences
+        }
+
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Add", style: .default) { [weak self] _ in
+            let name = alert.textFields?.first?.text ?? ""
+            RewardDataModel.shared.addReward(name: name)
+            self?.reloadRewards()
+        })
+
+        present(alert, animated: true)
     }
 
     override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
@@ -55,6 +73,11 @@ class RewardBoardViewController: UIViewController {
             return false
         }
         return true
+    }
+    
+    private func reloadRewards() {
+        rewards = RewardDataModel.shared.getRewards()
+        collectionView?.reloadData()
     }
 }
 
@@ -99,19 +122,12 @@ extension RewardBoardViewController: UICollectionViewDelegate {
             UIAlertAction(title: "Yes, Give Reward", style: .default) { [weak self] _ in
                 guard let self = self else { return }
 
-                // Create a new entry to increment redeemCount
-                let newEntry = RewardEntry(
-                    id: UUID(),
-                    rewardId: reward.id,
-                    title: "Claimed",
+                RewardDataModel.shared.addEntry(
+                    to: reward.id,
+                    title: reward.name,
                     date: Date()
                 )
-
-                // Update the local array
-                self.rewards[indexPath.item].entries.append(newEntry)
-
-                // Reload the specific cell
-                self.collectionView.reloadItems(at: [indexPath])
+                self.reloadRewards()
             })
 
         present(alert, animated: true)

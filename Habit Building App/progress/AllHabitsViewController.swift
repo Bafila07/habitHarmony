@@ -14,12 +14,7 @@ final class AllHabitsViewController: UIViewController {
         collectionViewLayout: UICollectionViewFlowLayout()
     )
 
-    private var habits: [(title: String, completed: Int, total: Int)] = [
-        ("Morning Run", 22, 28),
-        ("Reading", 18, 28),
-        ("Pack your bag", 25, 28),
-        ("Help Mom", 25, 28)
-    ]
+    private var habits: [(habit: Habit, progress: HabitListProgress)] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -28,6 +23,17 @@ final class AllHabitsViewController: UIViewController {
         title = "All Habits"
 
         setupCollectionView()
+        reloadHabits()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadHabits()
+    }
+    
+    private func reloadHabits() {
+        habits = HabitDataModel.shared.progressSummaries()
+        collectionView.reloadData()
     }
 
     private func setupCollectionView() {
@@ -77,13 +83,13 @@ extension AllHabitsViewController: UICollectionViewDataSource, UICollectionViewD
             return UICollectionViewCell()
         }
 
-        let habit = habits[indexPath.row]
+        let item = habits[indexPath.row]
 
         // ✅ USE RING CELL CONFIG
         cell.configure(
-            title: habit.title,
-            completed: habit.completed,
-            total: habit.total
+            title: item.habit.title,
+            completed: item.progress.completed,
+            total: max(item.progress.total, 1)
         )
 
         return cell
@@ -93,12 +99,17 @@ extension AllHabitsViewController: UICollectionViewDataSource, UICollectionViewD
     func collectionView(_ collectionView: UICollectionView,
                         didSelectItemAt indexPath: IndexPath) {
 
-        let habit = habits[indexPath.row]
+        let item = habits[indexPath.row]
 
         let vc = HabitDetailViewController()
-        vc.habitTitle = habit.title
-        vc.completedDays = habit.completed
-        vc.totalDays = habit.total
+        vc.habitTitle = item.habit.title
+        vc.completedDays = item.progress.completed
+        vc.totalDays = max(item.progress.total, 1)
+        vc.completedDayIndices = Set(
+            item.habit.assignedDates.enumerated().compactMap { index, date in
+                item.habit.status(for: date) == .approved ? index : nil
+            }
+        )
 
         navigationController?.pushViewController(vc, animated: true)
     }
@@ -139,5 +150,4 @@ extension AllHabitsViewController: UICollectionViewDelegateFlowLayout {
         return 12
     }
 }
-
 
