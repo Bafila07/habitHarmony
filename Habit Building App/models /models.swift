@@ -218,3 +218,10 @@ extension UIColor {
         self.init(red: r, green: g, blue: b, alpha: 1)
     }
 }
+
+struct HabitListProgress{
+    var total: Int
+    var completed: Int
+}
+
+//any changes to be made will be reflected here
