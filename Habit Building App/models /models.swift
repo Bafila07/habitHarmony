@@ -43,6 +43,7 @@ struct CollaborativeActivityList: Identifiable, Codable {
     let materialsLabel: String
     let needsMaterials: Bool
     let steps: [CollaborativeActivitySteps]
+    let customBenefits: [ActivityBenefit]?
 
     var timeCategory: String {
         switch durationMinutes {
@@ -66,7 +67,6 @@ struct CollaborativeActivitySteps: Codable {
 }
 
 // MARK: - HABIT TEMPLATE (STATIC)
-
 struct HabitList: Identifiable, Codable {
     let id: String
     var title: String

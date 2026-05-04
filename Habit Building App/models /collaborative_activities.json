@@ -30,15 +30,20 @@
         "imageName": "step3_special_playtime",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Builds confidence, independence, and a strong parent-child bond while reducing behavioural issues.",
-        "imageName": "benefits",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds confidence, independence, and a strong parent-child bond while reducing behavioural issues.",
+          "imageName": "benefits",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Confidence", "subtitle": "Boosts self-esteem and decision making.", "iconName": "star.fill" },
+        { "title": "Independence", "subtitle": "Encourages child-led exploration.", "iconName": "person.fill" },
+        { "title": "Strong Bond", "subtitle": "Deepens the parent-child connection.", "iconName": "heart.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000002",
     "title": "Target Practice",
@@ -70,15 +75,20 @@
         "imageName": "Step 3 Target Practice",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Develops hand-eye coordination, gross motor skills, and basic addition.",
-        "imageName": "Benefits Target Practice",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Develops hand-eye coordination, gross motor skills, and basic addition.",
+          "imageName": "Benefits Target Practice",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Coordination", "subtitle": "Improves hand-eye synchronization.", "iconName": "target" },
+        { "title": "Motor Skills", "subtitle": "Strengthens gross motor abilities.", "iconName": "figure.walk" },
+        { "title": "Sneaky Math", "subtitle": "Practice counting and simple addition.", "iconName": "plus.circle.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000003",
     "title": "Gratitude Sharing",
@@ -103,15 +113,20 @@
         "imageName": "Step 2 Gratitude Sharing",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Step 3",
-        "title": "Appreciate Together",
-        "detail": "Acknowledge each other's thoughts and end with positivity.",
-        "imageName": "Step 3 Gratitude Sharing",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Step 3",
+          "title": "Appreciate Together",
+          "detail": "Acknowledge each other's thoughts and end with positivity.",
+          "imageName": "Step 3 Gratitude Sharing",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Positivity", "subtitle": "Fosters a positive outlook on life.", "iconName": "sun.max.fill" },
+        { "title": "Empathy", "subtitle": "Helps understand others' feelings.", "iconName": "person.2.fill" },
+        { "title": "Connection", "subtitle": "Strengthens family communication.", "iconName": "message.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000004",
     "title": "Feelings Check-In",
@@ -136,15 +151,20 @@
         "imageName": "Step 2 Feelings",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Builds emotional vocabulary and makes children feel heard every single day.",
-        "imageName": "Benefits Feelings",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds emotional vocabulary and makes children feel heard every single day.",
+          "imageName": "Benefits Feelings",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "EQ Skills", "subtitle": "Builds strong emotional intelligence.", "iconName": "brain.fill" },
+        { "title": "Validation", "subtitle": "Makes children feel truly heard.", "iconName": "mic.fill" },
+        { "title": "Openness", "subtitle": "Encourages sharing of all emotions.", "iconName": "mouth.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000005",
     "title": "Gratitude Jar",
@@ -176,15 +196,20 @@
         "imageName": "Step 3 Jar",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Builds a gratitude mindset, positive thinking, and family connection.",
-        "imageName": "Benefits Jar",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds a gratitude mindset, positive thinking, and family connection.",
+          "imageName": "Benefits Jar",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Reflection", "subtitle": "Look back at happy daily moments.", "iconName": "camera.viewfinder" },
+        { "title": "Creativity", "subtitle": "Make the jar unique and artistic.", "iconName": "paintbrush.fill" },
+        { "title": "Visual Joy", "subtitle": "Watch the jar fill up with happy slips.", "iconName": "glass.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000006",
     "title": "Kitchen Science Lab",
@@ -216,15 +241,20 @@
         "imageName": "Step 3 Kitchen",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Teaches cause-and-effect and introduces science concepts visually.",
-        "imageName": "Benefits Kitchen",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Teaches cause-and-effect and introduces science concepts visually.",
+          "imageName": "Benefits Kitchen",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Discovery", "subtitle": "Explore world of chemistry.", "iconName": "flask.fill" },
+        { "title": "Curiosity", "subtitle": "Ask 'Why' and 'How'.", "iconName": "questionmark.circle.fill" },
+        { "title": "Visuals", "subtitle": "See reactions happen live.", "iconName": "eye.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000007",
     "title": "Mealtime Math",
@@ -256,15 +286,20 @@
         "imageName": "Step 3 Mealtime Math",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Builds early maths skills, estimation, and logical thinking.",
-        "imageName": "Benefits Mealtime Math",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds early maths skills, estimation, and logical thinking.",
+          "imageName": "Benefits Mealtime Math",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Numeracy", "subtitle": "Practice counting objects.", "iconName": "number.circle.fill" },
+        { "title": "Estimation", "subtitle": "Guess weights and volumes.", "iconName": "scalemass.fill" },
+        { "title": "Logic", "subtitle": "Sort items by categories.", "iconName": "square.grid.2x2.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000008",
     "title": "Floating Ketchup",
@@ -296,15 +331,20 @@
         "imageName": "Step 3 Ketchup",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Introduces density and pressure concepts through hands-on play.",
-        "imageName": "Benefits Ketchup",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Introduces density and pressure concepts through hands-on play.",
+          "imageName": "Benefits Ketchup",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Physics", "subtitle": "Learn about water pressure.", "iconName": "drop.fill" },
+        { "title": "Density", "subtitle": "See why things sink or float.", "iconName": "arrow.down.to.line.compact" },
+        { "title": "Prediction", "subtitle": "Guess the outcome each time.", "iconName": "crystalball.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000009",
     "title": "Home Writing Centre",
@@ -329,15 +369,20 @@
         "imageName": "Step 2 Home Writing",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Step 3",
-        "title": "Deliver the message",
-        "detail": "Deliver letters around the house — under doors or to the kitchen. This makes writing feel real and fun, and children naturally want to do more of it.",
-        "imageName": "Step 3 Home Writing",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Step 3",
+          "title": "Deliver the message",
+          "detail": "Deliver letters around the house — under doors or to the kitchen. This makes writing feel real and fun, and children naturally want to do more of it.",
+          "imageName": "Step 3 Home Writing",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Literacy", "subtitle": "Fun way to practice writing.", "iconName": "pencil.line" },
+        { "title": "Expression", "subtitle": "Share feelings through letters.", "iconName": "envelope.fill" },
+        { "title": "Roleplay", "subtitle": "Be a postman or a sender.", "iconName": "person.crop.square.filled.and.at.rectangle" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000010",
     "title": "Story Stones",
@@ -362,15 +407,20 @@
         "imageName": "Step 2 Story Stones",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Sparks narrative thinking, turn-taking, and imaginative language.",
-        "imageName": "Benefits Story Stones",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Sparks narrative thinking, turn-taking, and imaginative language.",
+          "imageName": "Benefits Story Stones",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Narrative", "subtitle": "Learn to structure stories.", "iconName": "book.fill" },
+        { "title": "Imagination", "subtitle": "Visualize scenes from pictures.", "iconName": "sparkles" },
+        { "title": "Turn-taking", "subtitle": "Collaborate on a shared story.", "iconName": "arrow.2.squarepath" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000011",
     "title": "Memory Sharing Time",
@@ -402,15 +452,20 @@
         "imageName": "Step 3 Memory Sharing",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Why it matters",
-        "title": "Builds emotional bond",
-        "detail": "They feel closer to you.",
-        "imageName": "Benefits Memory Sharing",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Why it matters",
+          "title": "Builds emotional bond",
+          "detail": "They feel closer to you.",
+          "imageName": "Benefits Memory Sharing",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Ancestry", "subtitle": "Learn family history.", "iconName": "person.3.fill" },
+        { "title": "Empathy", "subtitle": "Understand your perspective.", "iconName": "face.smiling.fill" },
+        { "title": "Oral History", "subtitle": "Keep family stories alive.", "iconName": "mouth.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000012",
     "title": "Shadow Drawing",
@@ -435,15 +490,20 @@
         "imageName": "Step 2 Shadow Drawing",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Teaches light and shadow concepts and develops fine motor control.",
-        "imageName": "Benefits Shadow Drawing",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Teaches light and shadow concepts and develops fine motor control.",
+          "imageName": "Benefits Shadow Drawing",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Artistic", "subtitle": "Create unique silhouettes.", "iconName": "paintbrush.pointed.fill" },
+        { "title": "Optics", "subtitle": "Learn how light travels.", "iconName": "flashlight.on.fill" },
+        { "title": "Fine Motor", "subtitle": "Trace complex outlines.", "iconName": "pencil.tip" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000013",
     "title": "Nature Scavenger Hunt",
@@ -475,15 +535,20 @@
         "imageName": "Step 3 Nature",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Improves observation skills, environmental awareness, and physical activity.",
-        "imageName": "Benefits Nature",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Improves observation skills, environmental awareness, and physical activity.",
+          "imageName": "Benefits Nature",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Observation", "subtitle": "Spot hidden details in nature.", "iconName": "magnifyingglass" },
+        { "title": "Eco-Aware", "subtitle": "Respect the environment.", "iconName": "leaf.fill" },
+        { "title": "Outdoor Fun", "subtitle": "Get active and moving.", "iconName": "figure.run" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000014",
     "title": "LEGO Museum Tour",
@@ -515,15 +580,20 @@
         "imageName": "Step 3 Lego",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Develops language skills, confidence, spatial reasoning, and storytelling.",
-        "imageName": "Benefits Lego",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Develops language skills, confidence, spatial reasoning, and storytelling.",
+          "imageName": "Benefits Lego",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Engineering", "subtitle": "Build stable structures.", "iconName": "building.columns.fill" },
+        { "title": "Spatial", "subtitle": "Understand 3D shapes.", "iconName": "cube.fill" },
+        { "title": "Confidence", "subtitle": "Present your work.", "iconName": "person.fill.checkmark" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000015",
     "title": "Build Something Together",
@@ -555,15 +625,20 @@
         "imageName": "Step 3 Build",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Why it matters",
-        "title": "Encourages teamwork",
-        "detail": "Builds creativity and confidence.",
-        "imageName": "Benefits Build",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Why it matters",
+          "title": "Encourages teamwork",
+          "detail": "Builds creativity and confidence.",
+          "imageName": "Benefits Build",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Teamwork", "subtitle": "Solve problems together.", "iconName": "person.2.fill" },
+        { "title": "Recycling", "subtitle": "Use household items.", "iconName": "arrow.3.trianglepath" },
+        { "title": "Focus", "subtitle": "Complete a long project.", "iconName": "target" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000016",
     "title": "Egg Carton Caterpillar",
@@ -595,15 +670,20 @@
         "imageName": "Step 3 Egg",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Builds fine motor control, creativity, and pride in making something.",
-        "imageName": "Benefits Egg",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds fine motor control, creativity, and pride in making something.",
+          "imageName": "Benefits Egg",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Fine Motor", "subtitle": "Precise cutting and painting.", "iconName": "scissors" },
+        { "title": "Colors", "subtitle": "Choose and mix shades.", "iconName": "paintpalette.fill" },
+        { "title": "Pride", "subtitle": "Display finished work.", "iconName": "checkmark.seal.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000017",
     "title": "Flashlight Storytelling",
@@ -635,15 +715,20 @@
         "imageName": "Step 3 Flashlight",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Boosts language development, creativity, and emotional bonding.",
-        "imageName": "Benefits Flashlight",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Boosts language development, creativity, and emotional bonding.",
+          "imageName": "Benefits Flashlight",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Language", "subtitle": "Expand vocabulary.", "iconName": "text.quote" },
+        { "title": "Calmness", "subtitle": "Soothing bedtime ritual.", "iconName": "moon.fill" },
+        { "title": "Bonding", "subtitle": "Close proximity and focus.", "iconName": "person.2.circle.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000018",
     "title": "DIY Bird Feeder",
@@ -675,15 +760,20 @@
         "imageName": "Step 3 Bird",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Teaches responsibility, patience, and appreciation for nature.",
-        "imageName": "Benefits Bird",
-        "isExpanded": false
-      }
-    ]
-  },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Teaches responsibility, patience, and appreciation for nature.",
+          "imageName": "Benefits Bird",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Ecology", "subtitle": "Help local wildlife.", "iconName": "leaf.arrow.triangle.circlepath" },
+        { "title": "Patience", "subtitle": "Wait for birds to arrive.", "iconName": "hourglass" },
+        { "title": "Empathy", "subtitle": "Care for living beings.", "iconName": "bird.fill" }
+      ]
+    },
   {
     "id": "A1B2C3D4-0001-0001-0001-000000000019",
     "title": "Mini Garden Project",
@@ -715,13 +805,18 @@
         "imageName": "Step 3 Garden",
         "isExpanded": false
       },
-      {
-        "stepLabel": "Benefits",
-        "title": "Why It Helps",
-        "detail": "Teaches responsibility, patience, and the science of plant growth.",
-        "imageName": "Benefits Garden",
-        "isExpanded": false
-      }
-    ]
-  }
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Teaches responsibility, patience, and the science of plant growth.",
+          "imageName": "Benefits Garden",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Growth", "subtitle": "See life cycles in action.", "iconName": "tree.fill" },
+        { "title": "Duty", "subtitle": "Regular watering schedule.", "iconName": "drop.triangle.fill" },
+        { "title": "Science", "subtitle": "Learn how plants eat.", "iconName": "testtube.2" }
+      ]
+    }
 ]
