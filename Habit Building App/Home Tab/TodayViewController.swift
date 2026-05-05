@@ -300,7 +300,7 @@ final class TodayViewController: UIViewController {
         let calendar = Calendar.current
 
         if calendar.isDateInToday(selectedDate) {
-            return "Today's Habit Check"
+            return "Habit Check"
         }
 
         let formatter = DateFormatter()
