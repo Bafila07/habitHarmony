@@ -11,6 +11,7 @@ final class HabitDataModel {
     private var habits: [HabitList] = []
     private var userHabits: [UserHabit] = []
     private var habitLogs: [HabitLog] = []
+    private let persistence = HabitPersistenceManager.shared
 
     private let userHabitsStorageKey = "habitHarmony.userHabits"
     private let habitLogsStorageKey = "habitHarmony.habitLogs"
@@ -31,6 +32,7 @@ final class HabitDataModel {
         }
 
         saveUserHabits()
+        notifyDataChanged()
     }
 
     func addUserHabit(_ habit: Habit) {
@@ -46,6 +48,10 @@ final class HabitDataModel {
         return userHabits
     }
 
+    func getHabitLogs() -> [HabitLog] {
+        return habitLogs
+    }
+
     func getUserAddedHabits() -> [Habit] {
         return userHabits.map { makeDisplayHabit(from: $0, for: Date()) }
     }
@@ -53,8 +59,10 @@ final class HabitDataModel {
     func removeUserHabit(habitId: String) {
         userHabits.removeAll { $0.id == habitId }
         habitLogs.removeAll { $0.habitId == habitId }
+        persistence.deleteUserHabit(habitId: habitId)
         saveUserHabits()
         saveHabitLogs()
+        notifyDataChanged()
     }
 
     func assignedHabit(named name: String, overlapping dates: [Date]) -> Habit? {
@@ -74,6 +82,34 @@ final class HabitDataModel {
         return userHabits
             .filter { isScheduled($0, on: date) }
             .map { makeDisplayHabit(from: $0, for: date) }
+    }
+
+    func allAssignedDates() -> [Date] {
+        let dates = userHabits.flatMap { assignedDates(for: $0) }
+        return Array(Set(dates.map { Calendar.current.startOfDay(for: $0) })).sorted()
+    }
+
+    func assignedDates(for habitId: String) -> [Date] {
+        guard let habit = userHabits.first(where: { $0.id == habitId }) else {
+            return []
+        }
+
+        return assignedDates(for: habit)
+    }
+
+    func dayStates(for habitId: String) -> [HabitDayState] {
+        let today = Calendar.current.startOfDay(for: Date())
+
+        return assignedDates(for: habitId).enumerated().map { index, date in
+            let day = Calendar.current.startOfDay(for: date)
+            return HabitDayState(
+                date: day,
+                status: status(for: habitId, date: day),
+                isScheduled: true,
+                isFuture: day > today,
+                dayNumber: index + 1
+            )
+        }
     }
 
     // MARK: - Status
@@ -103,6 +139,7 @@ final class HabitDataModel {
         }
 
         saveHabitLogs()
+        notifyDataChanged()
     }
 
     func updateHabitStatus(habitId: String, status: HabitStatus, for date: Date) {
@@ -253,8 +290,20 @@ final class HabitDataModel {
     }
 
     private func loadUserData() {
-        userHabits = loadStored([UserHabit].self, key: userHabitsStorageKey) ?? []
-        habitLogs = loadStored([HabitLog].self, key: habitLogsStorageKey) ?? []
+        userHabits = persistence.fetchUserHabits()
+        habitLogs = persistence.fetchHabitLogs()
+
+        if userHabits.isEmpty {
+            let storedHabits = loadStored([UserHabit].self, key: userHabitsStorageKey) ?? []
+            storedHabits.forEach { persistence.upsertUserHabit($0) }
+            userHabits = storedHabits
+        }
+
+        if habitLogs.isEmpty {
+            let storedLogs = loadStored([HabitLog].self, key: habitLogsStorageKey) ?? []
+            storedLogs.forEach { persistence.upsertHabitLog($0) }
+            habitLogs = storedLogs
+        }
     }
 
     private func loadStored<T: Decodable>(_ type: T.Type, key: String) -> T? {
@@ -263,10 +312,12 @@ final class HabitDataModel {
     }
 
     private func saveUserHabits() {
+        userHabits.forEach { persistence.upsertUserHabit($0) }
         saveStored(userHabits, key: userHabitsStorageKey)
     }
 
     private func saveHabitLogs() {
+        habitLogs.forEach { persistence.upsertHabitLog($0) }
         saveStored(habitLogs, key: habitLogsStorageKey)
     }
 
@@ -363,5 +414,9 @@ final class HabitDataModel {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             .lowercased()
+    }
+
+    private func notifyDataChanged() {
+        NotificationCenter.default.post(name: .habitDataDidChange, object: self)
     }
 }

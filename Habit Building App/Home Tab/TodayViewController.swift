@@ -26,7 +26,6 @@ final class TodayViewController: UIViewController {
     private var selectedDate = Date()
     private var memoryMonths: [MemoryMonthDisplay] = []
     private var expandedHabitIDs = Set<String>()
-    private var habitChecklistStates: [String: [Bool]] = [:]
     private var visibleSections: [Section] {
         var sections: [Section] = []
         if !memoryMonths.isEmpty {
@@ -44,6 +43,7 @@ final class TodayViewController: UIViewController {
         navigationController?.navigationBar.prefersLargeTitles = false
         setupTableView()
         observeMemoryChanges()
+        observeHabitChanges()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -136,6 +136,15 @@ final class TodayViewController: UIViewController {
         )
     }
 
+    private func observeHabitChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
+    }
+
 
     @IBAction private func addButtonTapped(_ sender: UIButton) {
         let storyboard = UIStoryboard(name: "Temp", bundle: nil)
@@ -156,6 +165,11 @@ final class TodayViewController: UIViewController {
 
     @objc private func memoryAdded() {
         loadMemories()
+    }
+
+    @objc private func habitDataChanged() {
+        habits = HabitDataModel.shared.getHabits(for: selectedDate)
+        tableView.reloadData()
     }
 
     @objc private func templatesButtonTapped() {
@@ -224,55 +238,21 @@ final class TodayViewController: UIViewController {
         reloadHabits()
     }
 
-    private func checklist(for habit: Habit) -> [Bool] {
-        let key = checklistKey(for: habit)
-        if let checklist = habitChecklistStates[key] {
-            return checklist
-        }
-
-        if habit.status == .approved {
-            return Array(repeating: true, count: 7)
-        }
-
-        return Array(repeating: false, count: 7)
-    }
-
-    private func checklistDidChange(_ checklist: [Bool], for habit: Habit, at indexPath: IndexPath) {
-        habitChecklistStates[checklistKey(for: habit)] = checklist
-
-        let checkedCount = checklist.filter { $0 }.count
-        let newStatus: HabitStatus
-        if checklist.allSatisfy({ $0 }) {
-            newStatus = .approved
-        } else if checkedCount > 0 {
-            newStatus = .pendingApproval
-        } else {
-            newStatus = .notDone
-        }
-
-        guard habit.status != newStatus else { return }
-
+    private func updateDayStatus(for habit: Habit, date: Date, status: HabitStatus) {
         HabitDataModel.shared.updateHabitStatus(
             habitId: habit.habitId,
-            status: newStatus,
-            for: selectedDate
+            status: status,
+            for: date
         )
 
-        switch newStatus {
+        switch status {
         case .approved:
-            HabitStore.shared.parentApproved(habitId: habit.habitId, for: selectedDate)
+            HabitStore.shared.parentApproved(habitId: habit.habitId, for: date)
+        case .rejected:
+            HabitStore.shared.parentRejected(habitId: habit.habitId, for: date)
         case .notDone, .pendingApproval:
             HabitStore.shared.onHabitsUpdated?()
-        case .rejected:
-            break
         }
-
-        habits = HabitDataModel.shared.getHabits(for: selectedDate)
-        // No reload needed — cell updates its own badge live
-    }
-
-    private func checklistKey(for habit: Habit) -> String {
-        return "\(habit.habitId)-\(Habit.dateKey(for: selectedDate))"
     }
 
     private func confirmDeleteHabit(_ habit: Habit, completion: @escaping () -> Void) {
@@ -317,7 +297,7 @@ final class TodayViewController: UIViewController {
 
     private func checkAndShowWeekendRewardAlert() {
         let alert = UIAlertController(
-            title: "Weekend Reward! 🎉",
+            title: "Weekend Reward!",
             message: "It's the weekend! Don't forget to give your child a small reward or plan a fun activity to celebrate their consistency this week.",
             preferredStyle: .alert
         )
@@ -375,7 +355,10 @@ extension TodayViewController: UITableViewDataSource {
                 for: indexPath
             ) as! InlineCalendarTableViewCell
 
-            cell.configure(selectedDate: selectedDate)
+            cell.configure(
+                selectedDate: selectedDate,
+                scheduledDates: HabitDataModel.shared.allAssignedDates()
+            )
             cell.onDateSelected = { [weak self] date in
                 self?.selectedDate = date
                 self?.reloadHabits()
@@ -398,10 +381,10 @@ extension TodayViewController: UITableViewDataSource {
             cell.configure(
                 with: habit,
                 isExpanded: expandedHabitIDs.contains(habit.habitId),
-                checklist: checklist(for: habit)
+                dayStates: HabitDataModel.shared.dayStates(for: habit.habitId)
             )
-            cell.onChecklistChanged = { [weak self] checklist in
-                self?.checklistDidChange(checklist, for: habit, at: indexPath)
+            cell.onDayStatusChanged = { [weak self] date, status in
+                self?.updateDayStatus(for: habit, date: date, status: status)
             }
             return cell
         }

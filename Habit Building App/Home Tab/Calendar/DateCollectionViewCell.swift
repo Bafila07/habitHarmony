@@ -3,7 +3,9 @@ import UIKit
 class DateCollectionViewCell: UICollectionViewCell {
     enum VisualState {
         case selected
+        case active
         case upcoming
+        case locked
         case past
     }
 
@@ -20,6 +22,10 @@ class DateCollectionViewCell: UICollectionViewCell {
     private let upcomingPurpleText = UIColor(red: 0.43, green: 0.28, blue: 0.89, alpha: 1.0)
     private let pastGrayBackground = UIColor(red: 0.92, green: 0.93, blue: 0.97, alpha: 1.0)
     private let pastGrayText = UIColor(red: 0.48, green: 0.50, blue: 0.58, alpha: 1.0)
+    private let activeGreenBackground = UIColor(red: 0.90, green: 0.97, blue: 0.88, alpha: 1.0)
+    private let activeGreenText = UIColor(red: 0.22, green: 0.58, blue: 0.16, alpha: 1.0)
+    private let lockedBackground = UIColor(red: 0.95, green: 0.95, blue: 0.97, alpha: 1.0)
+    private let lockedText = UIColor(red: 0.70, green: 0.71, blue: 0.76, alpha: 1.0)
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -92,10 +98,20 @@ class DateCollectionViewCell: UICollectionViewCell {
             selectionIndicatorView.isHidden = false
             transform = .identity
 
+        case .active:
+            cardView.backgroundColor = activeGreenBackground
+            dayLabel.textColor = activeGreenText.withAlphaComponent(0.86)
+            dateLabel.textColor = activeGreenText
+
         case .upcoming:
             cardView.backgroundColor = upcomingPurpleBackground
             dayLabel.textColor = upcomingPurpleText.withAlphaComponent(0.85)
             dateLabel.textColor = upcomingPurpleText
+
+        case .locked:
+            cardView.backgroundColor = lockedBackground
+            dayLabel.textColor = lockedText
+            dateLabel.textColor = lockedText
 
         case .past:
             cardView.backgroundColor = pastGrayBackground

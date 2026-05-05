@@ -127,7 +127,7 @@ struct UserHabit: Identifiable, Codable {
     var startDate: Date
     var endDate: Date?
 
-    var frequency: [Int] // 1–7 (weekday)
+    var frequency: [Int] // 1-7 (weekday)
 
     var createdBy: String
 }
@@ -219,6 +219,18 @@ enum HabitStatus: String, Codable {
 struct HabitListProgress {
     var total: Int
     var completed: Int
+}
+
+struct HabitDayState {
+    let date: Date
+    let status: HabitStatus
+    let isScheduled: Bool
+    let isFuture: Bool
+    let dayNumber: Int
+}
+
+extension Notification.Name {
+    static let habitDataDidChange = Notification.Name("habitHarmony.habitDataDidChange")
 }
 
 // MARK: - REWARDS

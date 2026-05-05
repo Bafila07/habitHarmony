@@ -3,7 +3,6 @@ import UIKit
 final class HabitTableViewCell: UITableViewCell {
 
     static let reuseID = "HabitTableViewCell"
-    private static let checklistCount = 7
 
     // MARK: - XIB Outlets
     @IBOutlet weak var cardView: UIView!
@@ -13,14 +12,15 @@ final class HabitTableViewCell: UITableViewCell {
     @IBOutlet weak var statusLabel: TagPaddingLabel?
 
     // MARK: - Callbacks
-    var onChecklistChanged: (([Bool]) -> Void)?
+    var onDayStatusChanged: ((Date, HabitStatus) -> Void)?
 
     // MARK: - State
-    private var checklistValues = Array(repeating: false, count: HabitTableViewCell.checklistCount)
+    private var dayStates: [HabitDayState] = []
     private var checkboxButtons: [UIButton] = []
     private var expandedBottomConstraint: NSLayoutConstraint?
     private var collapsedBottomConstraint: NSLayoutConstraint?
     private var assignedDates: [Date] = []
+    private var selectedStatus: HabitStatus = .notDone
 
     // MARK: - Divider
     private let dividerView: UIView = {
@@ -77,13 +77,12 @@ final class HabitTableViewCell: UITableViewCell {
         return stack
     }()
 
-    // 7 checkbox squares — fillEqually so they span full card width like reference
-    private lazy var checklistStackView: UIStackView = {
+    private lazy var weeksStackView: UIStackView = {
         let stack = UIStackView()
-        stack.axis = .horizontal
+        stack.axis = .vertical
         stack.alignment = .fill
-        stack.distribution = .fillEqually
-        stack.spacing = 5
+        stack.distribution = .fill
+        stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
         return stack
     }()
@@ -99,18 +98,20 @@ final class HabitTableViewCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        onChecklistChanged = nil
+        onDayStatusChanged = nil
     }
 
     // MARK: - Configure
 
-    func configure(with habit: Habit, isExpanded: Bool, checklist: [Bool]) {
+    func configure(with habit: Habit, isExpanded: Bool, dayStates: [HabitDayState]) {
         habitTitleLabel.text = habit.title
         iconImageView.image = UIImage(systemName: habit.icon) ?? UIImage(systemName: "star.fill")
 
         self.assignedDates = habit.assignedDates.sorted()
-        setChecklist(checklist)
-        updateStatusFromChecklist()
+        self.dayStates = dayStates
+        self.selectedStatus = habit.status
+        rebuildWeeklyChecklist()
+        updateStatusPill(habit.status)
         populateDateRow(for: habit)
         applyIconTint(for: habit)
         setExpanded(isExpanded, animated: false)
@@ -123,7 +124,7 @@ final class HabitTableViewCell: UITableViewCell {
         backgroundColor = .clear
         contentView.backgroundColor = .clear
 
-        // Card — matches reference: white, 16pt radius, subtle shadow
+        // Card: white, 16pt radius, subtle shadow.
         cardView.backgroundColor = UIColor(red: 0.97, green: 0.97, blue: 1.0, alpha: 1.0)
         cardView.layer.cornerRadius = 16
         cardView.layer.masksToBounds = false
@@ -134,8 +135,8 @@ final class HabitTableViewCell: UITableViewCell {
         cardView.layer.shadowRadius = 8
         cardView.layer.shadowOpacity = 0.08
 
-        // Icon container — round circle like reference
-        iconContainerView.layer.cornerRadius = 20   // 40pt container → 20pt radius = full circle
+        // Icon container: round circle like the reference.
+        iconContainerView.layer.cornerRadius = 20
         iconContainerView.clipsToBounds = true
         iconContainerView.backgroundColor = UIColor(red: 0.93, green: 0.93, blue: 1.0, alpha: 1.0)
 
@@ -196,24 +197,11 @@ final class HabitTableViewCell: UITableViewCell {
             }
         }
 
-        // Build checkboxes — no fixed width; fillEqually handles sizing
-        checkboxButtons = (0..<Self.checklistCount).map { index in
-            let button = UIButton(type: .custom)
-            button.tag = index
-            button.translatesAutoresizingMaskIntoConstraints = false
-            button.addTarget(self, action: #selector(checkboxTapped(_:)), for: .touchUpInside)
-            // Only constrain height; width comes from fillEqually stack
-            button.heightAnchor.constraint(equalToConstant: 38).isActive = true
-            return button
-        }
-        checkboxButtons.forEach { checklistStackView.addArrangedSubview($0) }
-        refreshCheckboxUI()
-
         // Add divider + expanded section to cardView
         cardView.addSubview(dividerView)
         cardView.addSubview(expandedContentView)
         expandedContentView.addSubview(dateRowStack)
-        expandedContentView.addSubview(checklistStackView)
+        expandedContentView.addSubview(weeksStackView)
 
         // Expanded content internal layout
         NSLayoutConstraint.activate([
@@ -221,10 +209,10 @@ final class HabitTableViewCell: UITableViewCell {
             dateRowStack.leadingAnchor.constraint(equalTo: expandedContentView.leadingAnchor),
             dateRowStack.trailingAnchor.constraint(equalTo: expandedContentView.trailingAnchor),
 
-            checklistStackView.topAnchor.constraint(equalTo: dateRowStack.bottomAnchor, constant: 10),
-            checklistStackView.leadingAnchor.constraint(equalTo: expandedContentView.leadingAnchor),
-            checklistStackView.trailingAnchor.constraint(equalTo: expandedContentView.trailingAnchor),
-            checklistStackView.bottomAnchor.constraint(equalTo: expandedContentView.bottomAnchor)
+            weeksStackView.topAnchor.constraint(equalTo: dateRowStack.bottomAnchor, constant: 10),
+            weeksStackView.leadingAnchor.constraint(equalTo: expandedContentView.leadingAnchor),
+            weeksStackView.trailingAnchor.constraint(equalTo: expandedContentView.trailingAnchor),
+            weeksStackView.bottomAnchor.constraint(equalTo: expandedContentView.bottomAnchor)
         ])
 
         // Divider layout: full-width, 1pt, just below the header row
@@ -255,13 +243,13 @@ final class HabitTableViewCell: UITableViewCell {
         formatter.dateFormat = "MMM d, yyyy"
 
         let sorted = habit.assignedDates.sorted()
-        startDateLabel.text = sorted.first.map { formatter.string(from: $0) } ?? "—"
-        endDateLabel.text   = sorted.last.map  { formatter.string(from: $0) } ?? "—"
+        startDateLabel.text = sorted.first.map { formatter.string(from: $0) } ?? "-"
+        endDateLabel.text   = sorted.last.map  { formatter.string(from: $0) } ?? "-"
 
-        let checkedCount = checklistValues.filter { $0 }.count
-        let totalCount   = min(sorted.count, Self.checklistCount)
+        let checkedCount = dayStates.filter { $0.status == .approved }.count
+        let totalCount = max(sorted.count, dayStates.count)
         dayBadgeLabel.text = "Day \(checkedCount) of \(totalCount)"
-        styleDayBadge(checked: checkedCount, total: Self.checklistCount)
+        styleDayBadge(checked: checkedCount, total: max(totalCount, 1))
     }
 
     private func styleDayBadge(checked: Int, total: Int) {
@@ -353,34 +341,99 @@ final class HabitTableViewCell: UITableViewCell {
 
     // MARK: - Checklist
 
-    private func setChecklist(_ checklist: [Bool]) {
-        checklistValues = Array(checklist.prefix(Self.checklistCount))
-        while checklistValues.count < Self.checklistCount { checklistValues.append(false) }
+    private func rebuildWeeklyChecklist() {
+        checkboxButtons.removeAll()
+        weeksStackView.arrangedSubviews.forEach { view in
+            weeksStackView.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+
+        let chunks = stride(from: 0, to: dayStates.count, by: 7).map {
+            Array(dayStates[$0..<min($0 + 7, dayStates.count)])
+        }
+
+        for chunk in chunks {
+            let row = UIStackView()
+            row.axis = .horizontal
+            row.alignment = .fill
+            row.distribution = .fillEqually
+            row.spacing = 6
+
+            for state in chunk {
+                let button = UIButton(type: .custom)
+                button.tag = max(state.dayNumber - 1, 0)
+                button.heightAnchor.constraint(equalToConstant: 38).isActive = true
+                button.addTarget(self, action: #selector(checkboxTapped(_:)), for: .touchUpInside)
+                checkboxButtons.append(button)
+                row.addArrangedSubview(button)
+            }
+
+            if chunk.count < 7 {
+                for _ in chunk.count..<7 {
+                    let spacer = UIView()
+                    row.addArrangedSubview(spacer)
+                }
+            }
+
+            weeksStackView.addArrangedSubview(row)
+        }
+
         refreshCheckboxUI()
     }
 
     private func refreshCheckboxUI() {
         let greenChecked = UIColor(red: 0.18, green: 0.72, blue: 0.32, alpha: 1.0)
         let emptyGray    = UIColor(red: 0.80, green: 0.80, blue: 0.84, alpha: 1.0)
+        let lockedGray = UIColor(red: 0.70, green: 0.71, blue: 0.76, alpha: 1.0)
 
         for (index, button) in checkboxButtons.enumerated() {
-            let isChecked = index < checklistValues.count && checklistValues[index]
+            guard index < dayStates.count else { continue }
+            let state = dayStates[index]
+            let isChecked = state.status == .approved
             var cfg = UIButton.Configuration.plain()
-            // pointSize 20 so symbol scales proportionally within fillEqually slot
-            let symbolConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .regular)
-            cfg.image = UIImage(
-                systemName: isChecked ? "checkmark.square.fill" : "square",
-                withConfiguration: symbolConfig
-            )
-            cfg.baseForegroundColor = isChecked ? greenChecked : emptyGray
+            let symbolConfig = UIImage.SymbolConfiguration(pointSize: 19, weight: .semibold)
+            let symbolName: String
+
+            if state.isFuture {
+                symbolName = "lock.fill"
+                cfg.baseForegroundColor = lockedGray
+            } else if isChecked {
+                symbolName = "checkmark.square.fill"
+                cfg.baseForegroundColor = greenChecked
+            } else {
+                symbolName = "square"
+                cfg.baseForegroundColor = emptyGray
+            }
+
+            cfg.image = UIImage(systemName: symbolName, withConfiguration: symbolConfig)
+            cfg.title = "\(state.dayNumber)"
+            cfg.imagePlacement = .top
+            cfg.imagePadding = 2
+            cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var copy = attributes
+                copy.font = UIFont.systemFont(ofSize: 10, weight: .medium)
+                copy.foregroundColor = state.isFuture ? lockedGray : UIColor.secondaryLabel
+                return copy
+            }
             cfg.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 2, bottom: 4, trailing: 2)
             button.configuration = cfg
+            button.isEnabled = !state.isFuture
+            button.alpha = state.isFuture ? 0.58 : 1.0
         }
     }
 
     @objc private func checkboxTapped(_ sender: UIButton) {
-        guard sender.tag < checklistValues.count else { return }
-        checklistValues[sender.tag].toggle()
+        guard sender.tag < dayStates.count, !dayStates[sender.tag].isFuture else { return }
+
+        let oldState = dayStates[sender.tag]
+        let newStatus: HabitStatus = oldState.status == .approved ? .notDone : .approved
+        dayStates[sender.tag] = HabitDayState(
+            date: oldState.date,
+            status: newStatus,
+            isScheduled: oldState.isScheduled,
+            isFuture: oldState.isFuture,
+            dayNumber: oldState.dayNumber
+        )
 
         UIView.transition(
             with: sender,
@@ -389,30 +442,20 @@ final class HabitTableViewCell: UITableViewCell {
             animations: { self.refreshCheckboxUI() }
         )
 
-        updateStatusFromChecklist()
+        updateStatusPill(selectedStatus)
         // Refresh the day badge count
+        let checkedCount = dayStates.filter { $0.status == .approved }.count
         styleDayBadge(
-            checked: checklistValues.filter { $0 }.count,
-            total: Self.checklistCount
+            checked: checkedCount,
+            total: max(dayStates.count, 1)
         )
-        dayBadgeLabel.text = "Day \(checklistValues.filter { $0 }.count) of \(Self.checklistCount)"
-        onChecklistChanged?(checklistValues)
+        dayBadgeLabel.text = "Day \(checkedCount) of \(dayStates.count)"
+        onDayStatusChanged?(oldState.date, newStatus)
     }
 
     // MARK: - Status Logic
 
-    private func updateStatusFromChecklist() {
-        let checkedCount = checklistValues.filter { $0 }.count
-        let status: HabitStatus
-
-        if checkedCount == Self.checklistCount {
-            status = .approved
-        } else if checkedCount > 0 {
-            status = .pendingApproval
-        } else {
-            status = .notDone
-        }
-
+    private func updateStatusPill(_ status: HabitStatus) {
         statusLabel?.text = status.displayText
         applyStatusPill(status)
     }

@@ -14,7 +14,8 @@ final class AllHabitsViewController: UIViewController {
         collectionViewLayout: UICollectionViewFlowLayout()
     )
 
-    private var habits: [(habit: Habit, progress: HabitListProgress)] = []
+    private let progressManager = ProgressManager.shared
+    private var habits: [HabitProgressDetail] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -32,7 +33,7 @@ final class AllHabitsViewController: UIViewController {
     }
     
     private func reloadHabits() {
-        habits = HabitDataModel.shared.progressSummaries()
+        habits = progressManager.habitDetails()
         collectionView.reloadData()
     }
 
@@ -48,7 +49,6 @@ final class AllHabitsViewController: UIViewController {
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
 
-        // ✅ IMPORTANT: Register NEW ring cell
         collectionView.register(
             HabitRingCell.self,
             forCellWithReuseIdentifier: HabitRingCell.identifier
@@ -59,7 +59,6 @@ final class AllHabitsViewController: UIViewController {
         collectionView.backgroundColor = .clear
     }
 
-    // 🔥 Ensures correct sizing after layout
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         collectionView.collectionViewLayout.invalidateLayout()
@@ -85,17 +84,17 @@ extension AllHabitsViewController: UICollectionViewDataSource, UICollectionViewD
 
         let item = habits[indexPath.row]
 
-        // ✅ USE RING CELL CONFIG
         cell.configure(
             title: item.habit.title,
-            completed: item.progress.completed,
-            total: max(item.progress.total, 1)
+            completed: item.completedDays,
+            total: max(item.elapsedDays, 1),
+            missed: item.missedDays,
+            streak: item.currentStreak
         )
 
         return cell
     }
 
-    // ✅ Navigation to detail screen
     func collectionView(_ collectionView: UICollectionView,
                         didSelectItemAt indexPath: IndexPath) {
 
@@ -103,8 +102,13 @@ extension AllHabitsViewController: UICollectionViewDataSource, UICollectionViewD
 
         let vc = HabitDetailViewController()
         vc.habitTitle = item.habit.title
-        vc.completedDays = item.progress.completed
-        vc.totalDays = max(item.progress.total, 1)
+        vc.completedDays = item.completedDays
+        vc.totalDays = max(item.elapsedDays, 1)
+        vc.missedDays = item.missedDays
+        vc.pendingDays = item.pendingDays
+        vc.currentStreak = item.currentStreak
+        vc.bestStreak = item.bestStreak
+        vc.completionPercent = item.completionPercent
         vc.completedDayIndices = Set(
             item.habit.assignedDates.enumerated().compactMap { index, date in
                 item.habit.status(for: date) == .approved ? index : nil
@@ -150,4 +154,3 @@ extension AllHabitsViewController: UICollectionViewDelegateFlowLayout {
         return 12
     }
 }
-

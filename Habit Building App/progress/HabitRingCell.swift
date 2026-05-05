@@ -28,7 +28,6 @@ final class HabitRingCell: UICollectionViewCell {
 
     private func setupUI() {
 
-        // MARK: - Container
         containerView.translatesAutoresizingMaskIntoConstraints = false
         containerView.backgroundColor = .secondarySystemBackground
         containerView.layer.cornerRadius = 18
@@ -82,14 +81,12 @@ final class HabitRingCell: UICollectionViewCell {
         ])
     }
 
-    func configure(title: String, completed: Int, total: Int) {
+    func configure(title: String, completed: Int, total: Int, missed: Int = 0, streak: Int = 0) {
 
         titleLabel.text = title
-        daysLabel.text = "\(completed) / \(total) days"
+        daysLabel.text = "\(completed)/\(total) days | \(streak) streak | \(missed) missed"
 
         let progress = CGFloat(completed) / CGFloat(total)
-        circularView.setProgress(progress) // ✅ USING YOUR EXISTING CLASS
+        circularView.setProgress(progress)
     }
 }
-
-

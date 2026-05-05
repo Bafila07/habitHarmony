@@ -16,21 +16,26 @@ final class ProgressViewController: UIViewController {
     private let gridInsets = UIEdgeInsets(top: 12, left: 16, bottom: 16, right: 16)
     private let gridSpacing: CGFloat = 12
 
-    // Header UI
     private let headerView = UIView()
     private let headerTitleLabel = UILabel()
     private let headerChevron = UIImageView()
 
-    // Data
-    private var insights: [(title: String, percent: Int, message: String)] = []
+    private let progressManager = ProgressManager.shared
+    private var insights: [ProgressInsight] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        title = "Progress"
         setupChart()
         setupHeader()
         setupCollectionView()
+        observeHabitChanges()
         loadData()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -40,6 +45,14 @@ final class ProgressViewController: UIViewController {
 
     // MARK: - Chart
     private func setupChart() {
+        chartContainerView.backgroundColor = .secondarySystemBackground
+        chartContainerView.layer.cornerRadius = 24
+        chartContainerView.layer.cornerCurve = .continuous
+        chartContainerView.layer.shadowColor = UIColor.black.cgColor
+        chartContainerView.layer.shadowOpacity = 0.06
+        chartContainerView.layer.shadowRadius = 12
+        chartContainerView.layer.shadowOffset = CGSize(width: 0, height: 6)
+
         traitChartView.translatesAutoresizingMaskIntoConstraints = false
         chartContainerView.addSubview(traitChartView)
 
@@ -49,6 +62,11 @@ final class ProgressViewController: UIViewController {
             traitChartView.leadingAnchor.constraint(equalTo: chartContainerView.leadingAnchor),
             traitChartView.trailingAnchor.constraint(equalTo: chartContainerView.trailingAnchor)
         ])
+
+        chartContainerView.isUserInteractionEnabled = true
+        chartContainerView.addGestureRecognizer(
+            UITapGestureRecognizer(target: self, action: #selector(openTraitDetails))
+        )
     }
 
     // MARK: - Header
@@ -58,7 +76,7 @@ final class ProgressViewController: UIViewController {
         headerTitleLabel.translatesAutoresizingMaskIntoConstraints = false
         headerChevron.translatesAutoresizingMaskIntoConstraints = false
 
-        headerTitleLabel.text = "Today’s Best Activities"
+        headerTitleLabel.text = "Habit Insights"
         headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .semibold)
 
         headerChevron.image = UIImage(systemName: "chevron.right")
@@ -85,43 +103,35 @@ final class ProgressViewController: UIViewController {
         headerView.addGestureRecognizer(tap)
     }
 
+    private func observeHabitChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
+    }
+
     @objc private func openAllHabits() {
         let vc = AllHabitsViewController()
         navigationController?.pushViewController(vc, animated: true)
     }
 
+    @objc private func openTraitDetails() {
+        let vc = TraitDetailsViewController()
+        navigationController?.pushViewController(vc, animated: true)
+    }
+
+    @objc private func habitDataChanged() {
+        loadData()
+    }
+
     // MARK: - Data
     private func loadData() {
-        let traitProgress = HabitDataModel.shared.traitCompletionPercentages()
-        let chartData = traitProgress.isEmpty ? ["No Habits": 0] : traitProgress
-        traitChartView.configure(with: chartData)
-        
-        insights = traitProgress
-            .sorted { $0.value > $1.value }
-            .prefix(4)
-            .map { item in
-                let percent = Int(item.value.rounded())
-                return (item.key, percent, insightMessage(for: percent))
-            }
-        
-        if insights.isEmpty {
-            insights = [("No Habits", 0, "Schedule habits to see progress here")]
-        }
-        
-        collectionView?.reloadData()
-    }
-    
-    private func insightMessage(for percent: Int) -> String {
-        switch percent {
-        case 80...100:
-            return "Excellent consistency"
-        case 50..<80:
-            return "Good progress"
-        case 1..<50:
-            return "Keep building the routine"
-        default:
-            return "Start today's check"
-        }
+        traitChartView.configure(with: progressManager.topCategorySummaries())
+        insights = progressManager.insights()
+
+        collectionView.reloadData()
     }
 
     // MARK: - CollectionView
@@ -136,7 +146,6 @@ final class ProgressViewController: UIViewController {
         collectionView.delegate = self
         collectionView.backgroundColor = .clear
 
-        // Disable storyboard self-sizing (estimatedItemSize=Automatic) so the 2-column grid aligns perfectly.
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
             layout.estimatedItemSize = .zero
             layout.minimumLineSpacing = gridSpacing
@@ -144,7 +153,6 @@ final class ProgressViewController: UIViewController {
             layout.sectionInset = gridInsets
         }
 
-        // ✅ IMPORTANT: Update TOP constraint dynamically
         if let topConstraint = collectionView.constraints.first(where: { $0.firstAttribute == .top }) {
             topConstraint.isActive = false
         }
@@ -177,11 +185,7 @@ extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDe
 
         let item = insights[indexPath.row]
 
-        cell.configureInsight(
-            title: item.title,
-            percent: item.percent,
-            message: item.message
-        )
+        cell.configureInsight(item)
 
         return cell
     }
@@ -206,7 +210,7 @@ extension ProgressViewController: UICollectionViewDelegateFlowLayout {
         let scale = max(collectionView.traitCollection.displayScale, 1)
         let width = floor(rawWidth * scale) / scale
 
-        return CGSize(width: width, height: 116)
+        return CGSize(width: width, height: 178)
     }
 
     func collectionView(_ collectionView: UICollectionView,

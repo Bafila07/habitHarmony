@@ -12,12 +12,18 @@ final class HabitDetailViewController: UIViewController {
     var habitTitle: String = ""
     var completedDays: Int = 0
     var totalDays: Int = 30
+    var missedDays: Int = 0
+    var pendingDays: Int = 0
+    var currentStreak: Int = 0
+    var bestStreak: Int = 0
+    var completionPercent: Double = 0
 
     var completedDayIndices: Set<Int> = []
 
     private let titleLabel = UILabel()
     private let progressLabel = UILabel()
     private let progressBar = UIProgressView(progressViewStyle: .default)
+    private let metricsStackView = UIStackView()
     private let insightLabel = UILabel()
     private let calendarCollectionView: UICollectionView
 
@@ -57,6 +63,11 @@ final class HabitDetailViewController: UIViewController {
         progressBar.progressTintColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
         progressBar.trackTintColor = .systemGray5
 
+        metricsStackView.axis = .vertical
+        metricsStackView.spacing = 8
+        metricsStackView.alignment = .fill
+        metricsStackView.distribution = .fillEqually
+
         insightLabel.font = UIFont.systemFont(ofSize: 14)
         insightLabel.textAlignment = .center
         insightLabel.textColor = .secondaryLabel
@@ -68,7 +79,7 @@ final class HabitDetailViewController: UIViewController {
         calendarCollectionView.delegate = self
         calendarCollectionView.register(DayCell.self, forCellWithReuseIdentifier: "DayCell")
 
-        [titleLabel, progressLabel, progressBar, insightLabel].forEach {
+        [titleLabel, progressLabel, progressBar, metricsStackView, insightLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
@@ -89,7 +100,12 @@ final class HabitDetailViewController: UIViewController {
             progressBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             progressBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
-            insightLabel.topAnchor.constraint(equalTo: progressBar.bottomAnchor, constant: 16),
+            metricsStackView.topAnchor.constraint(equalTo: progressBar.bottomAnchor, constant: 16),
+            metricsStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            metricsStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            metricsStackView.heightAnchor.constraint(equalToConstant: 92),
+
+            insightLabel.topAnchor.constraint(equalTo: metricsStackView.bottomAnchor, constant: 16),
             insightLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             insightLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
@@ -107,21 +123,75 @@ final class HabitDetailViewController: UIViewController {
 
         progressLabel.text = "\(completedDays) / \(totalDays) days completed"
 
-        let progress = Float(completedDays) / Float(totalDays)
+        let progress = totalDays == 0 ? 0 : Float(completedDays) / Float(totalDays)
         progressBar.setProgress(progress, animated: true)
+        configureMetrics()
 
-        insightLabel.text = generateInsight(percent: Int(progress * 100))
+        insightLabel.text = generateInsight(percent: Int(completionPercent.rounded()))
+    }
+
+    private func configureMetrics() {
+        metricsStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+
+        let firstRow = UIStackView(arrangedSubviews: [
+            metricView(title: "Missed", value: "\(missedDays)", color: .systemRed),
+            metricView(title: "Pending", value: "\(pendingDays)", color: .systemOrange)
+        ])
+        let secondRow = UIStackView(arrangedSubviews: [
+            metricView(title: "Current Streak", value: "\(currentStreak)", color: .systemGreen),
+            metricView(title: "Best Streak", value: "\(bestStreak)", color: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0))
+        ])
+
+        [firstRow, secondRow].forEach {
+            $0.axis = .horizontal
+            $0.spacing = 8
+            $0.distribution = .fillEqually
+            metricsStackView.addArrangedSubview($0)
+        }
+    }
+
+    private func metricView(title: String, value: String, color: UIColor) -> UIView {
+        let container = UIView()
+        container.backgroundColor = .secondarySystemBackground
+        container.layer.cornerRadius = 8
+
+        let valueLabel = UILabel()
+        valueLabel.text = value
+        valueLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        valueLabel.textColor = color
+        valueLabel.textAlignment = .center
+
+        let titleLabel = UILabel()
+        titleLabel.text = title
+        titleLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+        titleLabel.textColor = .secondaryLabel
+        titleLabel.textAlignment = .center
+
+        let stack = UIStackView(arrangedSubviews: [valueLabel, titleLabel])
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.spacing = 2
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            stack.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -8)
+        ])
+
+        return container
     }
 
     private func generateInsight(percent: Int) -> String {
 
         switch percent {
         case 80...100:
-            return "Excellent consistency! You're building a strong habit 🚀"
+            return "Excellent consistency. This habit is becoming dependable."
         case 50..<80:
-            return "Good progress! Keep pushing forward 💪"
+            return "Good progress. A few more steady days will strengthen it."
         default:
-            return "You're getting started. Stay consistent 🔄"
+            return "This habit needs a simpler cue and closer parent support."
         }
     }
 }
