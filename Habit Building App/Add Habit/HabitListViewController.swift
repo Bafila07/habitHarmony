@@ -17,11 +17,13 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
     
     // Multi-selection state
     var selectedHabits: [HabitList] = []
+    var isStackExpanded: Bool = false
     
     // UI Elements for bottom view
     private var bottomSelectionView: UIView!
     private var selectedCountLabel: UILabel!
-    private var stackContainer: UIView!
+    private var stackContainer: UIScrollView!
+    private var stackHeightConstraint: NSLayoutConstraint!
     private var setFrequencyButton: UIButton!
     private var bottomViewBottomConstraint: NSLayoutConstraint!
 
@@ -227,9 +229,15 @@ extension HabitListViewController {
         clearButton.addTarget(self, action: #selector(clearSelection), for: .touchUpInside)
         bottomSelectionView.addSubview(clearButton)
         
-        stackContainer = UIView()
+        stackContainer = UIScrollView()
+        stackContainer.showsVerticalScrollIndicator = false
         stackContainer.translatesAutoresizingMaskIntoConstraints = false
+        stackContainer.delegate = self
         bottomSelectionView.addSubview(stackContainer)
+        
+        let swipeUpGesture = UISwipeGestureRecognizer(target: self, action: #selector(handleStackSwipeUp))
+        swipeUpGesture.direction = .up
+        stackContainer.addGestureRecognizer(swipeUpGesture)
         
         setFrequencyButton = UIButton(type: .system)
         setFrequencyButton.backgroundColor = AppTheme.darkGreen
@@ -252,8 +260,10 @@ extension HabitListViewController {
         bottomSelectionView.addSubview(setFrequencyButton)
         
         bottomViewBottomConstraint = bottomSelectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: 400)
+        stackHeightConstraint = stackContainer.heightAnchor.constraint(equalToConstant: 110)
         
         NSLayoutConstraint.activate([
+            stackHeightConstraint,
             arrowIcon.centerYAnchor.constraint(equalTo: setFrequencyButton.centerYAnchor),
             arrowIcon.trailingAnchor.constraint(equalTo: setFrequencyButton.trailingAnchor, constant: -16),
             arrowIcon.widthAnchor.constraint(equalToConstant: 20),
@@ -271,7 +281,6 @@ extension HabitListViewController {
             stackContainer.topAnchor.constraint(equalTo: selectedCountLabel.bottomAnchor, constant: 16),
             stackContainer.leadingAnchor.constraint(equalTo: bottomSelectionView.leadingAnchor, constant: 24),
             stackContainer.trailingAnchor.constraint(equalTo: bottomSelectionView.trailingAnchor, constant: -24),
-            stackContainer.heightAnchor.constraint(equalToConstant: 110),
             
             setFrequencyButton.topAnchor.constraint(equalTo: stackContainer.bottomAnchor, constant: 16),
             setFrequencyButton.leadingAnchor.constraint(equalTo: bottomSelectionView.leadingAnchor, constant: 24),
@@ -292,8 +301,30 @@ extension HabitListViewController {
         habitsCollectionView.reloadData() // Refresh to dim any newly running habits
     }
     
+    @objc private func handleStackSwipeUp() {
+        if selectedHabits.count <= 1 { return }
+        if !isStackExpanded {
+            isStackExpanded = true
+            animateStackExpansion()
+        }
+    }
+    
+    private func animateStackExpansion() {
+        UIView.transition(with: stackContainer, duration: 0.3, options: .transitionCrossDissolve, animations: {
+            self.renderStackedCards()
+        }, completion: nil)
+        
+        UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.5) {
+            self.view.layoutIfNeeded()
+        }
+    }
+    
     private func updateBottomSelectionView() {
         let count = selectedHabits.count
+        
+        if count <= 1 && isStackExpanded {
+            isStackExpanded = false
+        }
         
         if count == 0 {
             UIView.animate(withDuration: 0.3) {
@@ -322,12 +353,21 @@ extension HabitListViewController {
     private func renderStackedCards() {
         stackContainer.subviews.forEach { $0.removeFromSuperview() }
         
-        let displayCount = min(selectedHabits.count, 3)
-        // We want the most recently selected habits to be on top.
-        // We take the last displayCount elements.
-        let habitsToDisplay = Array(selectedHabits.suffix(displayCount))
+        let displayCount = isStackExpanded ? selectedHabits.count : min(selectedHabits.count, 3)
+        let habitsToDisplay = isStackExpanded ? Array(selectedHabits.reversed()) : Array(selectedHabits.suffix(displayCount).reversed())
         
-            // Loop from 0 to displayCount - 1. i=0 is the back card, i=displayCount-1 is the front card.
+        stackContainer.isScrollEnabled = isStackExpanded
+        
+        if isStackExpanded {
+            let itemHeight: CGFloat = 68 // 60 + 8 spacing
+            let totalHeight = CGFloat(selectedHabits.count) * itemHeight - 8
+            stackHeightConstraint.constant = min(totalHeight, 240)
+        } else {
+            stackHeightConstraint.constant = 110
+        }
+        
+        var previousBottomAnchor: NSLayoutYAxisAnchor? = nil
+        
         for (i, habit) in habitsToDisplay.enumerated() {
             let cardView = UIView()
             
@@ -381,20 +421,33 @@ extension HabitListViewController {
             removeButton.addTarget(self, action: #selector(removeHabit(_:)), for: .touchUpInside)
             cardView.addSubview(removeButton)
             
-            stackContainer.addSubview(cardView)
+            stackContainer.insertSubview(cardView, at: 0)
             
-            // Calculate offsets:
-            // For 3 cards: back (i=0) has highest sideInset and topOffset, front (i=2) has 0 for both.
-            let reverseIndex = CGFloat(displayCount - 1 - i)
-            let topOffset = reverseIndex * 22.0 // Stack downwards (front card at top)
-            let sideInset = reverseIndex * 16
+            if isStackExpanded {
+                let topAnchor = previousBottomAnchor ?? stackContainer.contentLayoutGuide.topAnchor
+                let topConstant: CGFloat = previousBottomAnchor == nil ? 0 : 8
+                
+                NSLayoutConstraint.activate([
+                    cardView.topAnchor.constraint(equalTo: topAnchor, constant: topConstant),
+                    cardView.leadingAnchor.constraint(equalTo: stackContainer.frameLayoutGuide.leadingAnchor),
+                    cardView.trailingAnchor.constraint(equalTo: stackContainer.frameLayoutGuide.trailingAnchor),
+                    cardView.heightAnchor.constraint(equalToConstant: 60)
+                ])
+                previousBottomAnchor = cardView.bottomAnchor
+            } else {
+                let topOffset = CGFloat(i) * 22.0
+                let sideInset = CGFloat(i) * 16.0
+                
+                NSLayoutConstraint.activate([
+                    cardView.topAnchor.constraint(equalTo: stackContainer.contentLayoutGuide.topAnchor, constant: topOffset),
+                    cardView.leadingAnchor.constraint(equalTo: stackContainer.frameLayoutGuide.leadingAnchor, constant: sideInset),
+                    cardView.trailingAnchor.constraint(equalTo: stackContainer.frameLayoutGuide.trailingAnchor, constant: -sideInset),
+                    cardView.heightAnchor.constraint(equalToConstant: 60)
+                ])
+                previousBottomAnchor = cardView.bottomAnchor
+            }
             
             NSLayoutConstraint.activate([
-                cardView.topAnchor.constraint(equalTo: stackContainer.topAnchor, constant: topOffset),
-                cardView.leadingAnchor.constraint(equalTo: stackContainer.leadingAnchor, constant: sideInset),
-                cardView.trailingAnchor.constraint(equalTo: stackContainer.trailingAnchor, constant: -sideInset),
-                cardView.heightAnchor.constraint(equalToConstant: 60),
-                
                 iconBox.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
                 iconBox.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
                 iconBox.widthAnchor.constraint(equalToConstant: 32),
@@ -413,6 +466,10 @@ extension HabitListViewController {
                 removeButton.widthAnchor.constraint(equalToConstant: 24),
                 removeButton.heightAnchor.constraint(equalToConstant: 24)
             ])
+        }
+        
+        if isStackExpanded, let lastBottom = previousBottomAnchor {
+            lastBottom.constraint(equalTo: stackContainer.contentLayoutGuide.bottomAnchor, constant: 0).isActive = true
         }
     }
     
@@ -450,6 +507,15 @@ extension HabitListViewController {
            let index = dict["index"] as? Int {
             destination.habit = habit
             destination.themeIndex = index
+        }
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if scrollView == stackContainer {
+            if isStackExpanded && scrollView.contentOffset.y < -40 {
+                isStackExpanded = false
+                animateStackExpansion()
+            }
         }
     }
 }
