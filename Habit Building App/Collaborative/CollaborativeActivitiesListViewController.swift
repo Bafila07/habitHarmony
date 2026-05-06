@@ -513,7 +513,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
 
             let groupSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .absolute(140)
+                heightDimension: .absolute(320)
             )
             let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
 
