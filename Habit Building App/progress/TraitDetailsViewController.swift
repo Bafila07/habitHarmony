@@ -12,10 +12,15 @@ final class TraitDetailsViewController: UIViewController {
         super.viewDidLoad()
 
         title = "Trait Details"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         setupChart()
         setupTableView()
+        observeHabitChanges()
         reloadData()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -25,15 +30,19 @@ final class TraitDetailsViewController: UIViewController {
 
     private func setupChart() {
         chartView.translatesAutoresizingMaskIntoConstraints = false
-        chartView.backgroundColor = .secondarySystemBackground
-        chartView.layer.cornerRadius = 8
+        chartView.backgroundColor = AppTheme.cardBackground
+        chartView.layer.cornerRadius = 16
         chartView.layer.cornerCurve = .continuous
+        chartView.layer.borderWidth = 1
+        chartView.layer.borderColor = AppTheme.cardBorder.cgColor
         chartView.rightAxis.enabled = false
         chartView.leftAxis.axisMinimum = 0
         chartView.leftAxis.axisMaximum = 100
-        chartView.leftAxis.gridColor = .systemGray5
+        chartView.leftAxis.gridColor = AppTheme.lightGreen.withAlphaComponent(0.25)
+        chartView.leftAxis.labelTextColor = AppTheme.darkGreen
         chartView.xAxis.labelPosition = .bottom
         chartView.xAxis.drawGridLinesEnabled = false
+        chartView.xAxis.labelTextColor = AppTheme.darkGreen
         chartView.legend.enabled = false
         chartView.doubleTapToZoomEnabled = false
         chartView.pinchZoomEnabled = false
@@ -54,6 +63,7 @@ final class TraitDetailsViewController: UIViewController {
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "TraitCell")
+        tableView.backgroundColor = AppTheme.background
 
         view.addSubview(tableView)
 
@@ -71,6 +81,19 @@ final class TraitDetailsViewController: UIViewController {
         tableView.reloadData()
     }
 
+    private func observeHabitChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func habitDataChanged() {
+        reloadData()
+    }
+
     private func configureChart() {
         let entries = traits.enumerated().map { index, trait in
             BarChartDataEntry(x: Double(index), y: trait.percent)
@@ -79,6 +102,7 @@ final class TraitDetailsViewController: UIViewController {
         let set = BarChartDataSet(entries: entries, label: "")
         set.colors = traits.map { color(for: $0.percent) }
         set.valueFont = UIFont.systemFont(ofSize: 10, weight: .semibold)
+        set.valueTextColor = AppTheme.darkGreen
         set.valueFormatter = PercentValueFormatter()
 
         let data = BarChartData(dataSet: set)
@@ -93,13 +117,13 @@ final class TraitDetailsViewController: UIViewController {
     private func color(for percent: Double) -> UIColor {
         switch percent {
         case 80...100:
-            return .systemGreen
+            return AppTheme.primaryGreen
         case 50..<80:
-            return UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
+            return AppTheme.darkGreen
         case 1..<50:
-            return .systemOrange
+            return AppTheme.warning
         default:
-            return .systemGray3
+            return AppTheme.lightGreen
         }
     }
 }

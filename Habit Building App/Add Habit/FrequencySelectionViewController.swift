@@ -31,11 +31,11 @@ class FrequencySelectionViewController: UIViewController {
     }
     
     private func setupUI() {
-        let primaryColor = UIColor(hex: "#5D24FF")
+        let primaryColor = AppTheme.darkGreen
         
         // Header
         let headerIconBox = UIView()
-        headerIconBox.backgroundColor = UIColor(hex: "#F5EEFE")
+        headerIconBox.backgroundColor = AppTheme.softGreenBackground
         headerIconBox.layer.cornerRadius = 12
         headerIconBox.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(headerIconBox)
@@ -102,7 +102,7 @@ class FrequencySelectionViewController: UIViewController {
         
         // Summary View
         let summaryView = UIView()
-        summaryView.backgroundColor = UIColor(hex: "#F4F5F8")
+        summaryView.backgroundColor = AppTheme.softGreenBackground
         summaryView.layer.cornerRadius = 20
         summaryView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(summaryView)
@@ -149,7 +149,7 @@ class FrequencySelectionViewController: UIViewController {
             iconBox.backgroundColor = theme.iconBg
             iconBox.layer.cornerRadius = 16
             iconBox.layer.borderWidth = 3
-            iconBox.layer.borderColor = UIColor(hex: "#F4F5F8").cgColor
+            iconBox.layer.borderColor = AppTheme.softGreenBackground.cgColor
             iconBox.translatesAutoresizingMaskIntoConstraints = false
             
             let iconImg = UIImageView(image: UIImage(systemName: habit.icon))
@@ -280,7 +280,7 @@ class FrequencySelectionViewController: UIViewController {
         card.addSubview(sub)
         
         let check = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
-        check.tintColor = UIColor(hex: "#5D24FF")
+        check.tintColor = AppTheme.darkGreen
         check.isHidden = true
         check.tag = 999
         check.backgroundColor = .white
@@ -340,7 +340,7 @@ class FrequencySelectionViewController: UIViewController {
     }
     
     private func updateSelection() {
-        let primaryColor = UIColor(hex: "#5D24FF")
+        let primaryColor = AppTheme.darkGreen
         
         for card in optionButtons {
             let isSelected = (card.tag == selectedDays) || (card.tag == -1 && ![7,14,21,30].contains(selectedDays))
@@ -506,7 +506,7 @@ class CustomCalendarViewController: UIViewController, UICalendarSelectionMultiDa
         
         let doneButton = UIButton(type: .system)
         doneButton.setTitle("Done", for: .normal)
-        doneButton.backgroundColor = .systemBlue
+        doneButton.backgroundColor = AppTheme.darkGreen
         doneButton.setTitleColor(.white, for: .normal)
         doneButton.layer.cornerRadius = 14
         doneButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)

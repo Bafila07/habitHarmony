@@ -53,7 +53,7 @@ class HabitListCell: UICollectionViewCell {
     func setSelectionState(isSelected: Bool) {
         if isSelected {
             checkmarkImage.image = UIImage(systemName: "checkmark.circle.fill")
-            checkmarkImage.tintColor = .systemBlue
+            checkmarkImage.tintColor = AppTheme.darkGreen
         } else {
             checkmarkImage.image = UIImage(systemName: "circle")
             checkmarkImage.tintColor = .systemGray4
@@ -108,7 +108,7 @@ private extension HabitListCell {
         iconImage.layer.cornerRadius = 14
         iconImage.clipsToBounds = true
         iconImage.contentMode = .center
-        iconImage.tintColor = .systemBlue
+        iconImage.tintColor = AppTheme.darkGreen
     }
 
     func applyTheme(for index: Int) {
@@ -135,5 +135,4 @@ private extension Array {
         return self[index]
     }
 }
-
 

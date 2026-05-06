@@ -50,7 +50,7 @@ class HabitPhasesCell: UICollectionViewCell {
         backgroundColor = .clear
         
         // Card
-        pCardView.backgroundColor = .white
+        pCardView.backgroundColor = AppTheme.cardBackground
         pCardView.layer.cornerRadius = 20
         pCardView.layer.shadowColor = UIColor(red: 0.20, green: 0.18, blue: 0.40, alpha: 1.0).cgColor
         pCardView.layer.shadowOpacity = 0.06
@@ -72,12 +72,13 @@ class HabitPhasesCell: UICollectionViewCell {
         
         // Labels
         pTitleLabel.font = UIFont.systemFont(ofSize: 17, weight: .bold)
-        pTitleLabel.textColor = UIColor(red: 0.10, green: 0.08, blue: 0.22, alpha: 1.0)
+        pTitleLabel.textColor = AppTheme.darkGreen
         pTitleLabel.translatesAutoresizingMaskIntoConstraints = false
         pCardView.addSubview(pTitleLabel)
         
         pSubtitleLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
         pSubtitleLabel.textColor = .systemGray
+        pSubtitleLabel.numberOfLines = 2
         pSubtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         pCardView.addSubview(pSubtitleLabel)
         
@@ -109,7 +110,7 @@ class HabitPhasesCell: UICollectionViewCell {
         // Progress
         pProgressBar.layer.cornerRadius = 2
         pProgressBar.clipsToBounds = true
-        pProgressBar.trackTintColor = UIColor.systemGray5
+        pProgressBar.trackTintColor = AppTheme.lightGreen.withAlphaComponent(0.26)
         pProgressBar.translatesAutoresizingMaskIntoConstraints = false
         pCardView.addSubview(pProgressBar)
         
@@ -122,6 +123,8 @@ class HabitPhasesCell: UICollectionViewCell {
         pProgressTextLabel.font = UIFont.systemFont(ofSize: 11, weight: .medium)
         pProgressTextLabel.textColor = .systemGray
         pProgressTextLabel.textAlignment = .center
+        pProgressTextLabel.adjustsFontSizeToFitWidth = true
+        pProgressTextLabel.minimumScaleFactor = 0.82
         pProgressTextLabel.translatesAutoresizingMaskIntoConstraints = false
         pCardView.addSubview(pProgressTextLabel)
         
@@ -185,7 +188,7 @@ class HabitPhasesCell: UICollectionViewCell {
         ])
     }
 
-    func configureCell(with phase: HabitPhase) {
+    func configureCell(with phase: HabitPhase, progressSummary: HabitPhaseProgressSummary? = nil) {
         pTitleLabel.text = phase.title
         pSubtitleLabel.text = phase.subtitle
         
@@ -194,10 +197,12 @@ class HabitPhasesCell: UICollectionViewCell {
         pIconContainer.backgroundColor = phase.color.withAlphaComponent(0.12)
         
         pProgressBar.progressTintColor = phase.color
-        pProgressBar.progress = 0.6 // Keeping static 0.6 as per original
-        
-        pProgressValueLabel.text = "60%"
+        let summary = progressSummary ?? HabitDataModel.shared.phaseProgressSummary(for: phase.type)
+        pProgressBar.setProgress(summary.progress, animated: true)
+
+        pProgressValueLabel.text = "\(summary.percent)%"
         pProgressValueLabel.textColor = phase.color
+        pProgressTextLabel.text = progressText(for: summary)
         
         let statusText: String
         let iconName: String
@@ -225,5 +230,20 @@ class HabitPhasesCell: UICollectionViewCell {
         
         pArrowContainer.backgroundColor = phase.color.withAlphaComponent(0.10)
         pArrowIcon.tintColor = phase.color
+
+        accessibilityLabel = "\(phase.title), \(summary.percent)% complete, \(pProgressTextLabel.text ?? "")"
+        accessibilityTraits = [.button]
+    }
+
+    private func progressText(for summary: HabitPhaseProgressSummary) -> String {
+        if summary.totalHabits == 0 {
+            return "No habits yet"
+        }
+
+        if summary.elapsedDays == 0 {
+            return "\(summary.activeHabits) active"
+        }
+
+        return "\(summary.completedDays)/\(summary.elapsedDays) days"
     }
 }

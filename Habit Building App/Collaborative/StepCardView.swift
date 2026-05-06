@@ -70,7 +70,7 @@ class StepCardView: UIView {
     }()
     
     private var isExpanded = false
-    private var themeColor: UIColor = .systemBlue
+    private var themeColor: UIColor = AppTheme.darkGreen
     
     init(stepNumber: Int, title: String, detail: String, iconName: String, largeImageName: String, themeColor: UIColor) {
         super.init(frame: .zero)

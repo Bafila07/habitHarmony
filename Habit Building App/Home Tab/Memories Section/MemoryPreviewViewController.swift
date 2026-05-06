@@ -45,7 +45,7 @@ final class MemoryPreviewViewController: UIViewController {
     private let tagLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
-        label.textColor = UIColor.systemBlue
+        label.textColor = AppTheme.darkGreen
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label

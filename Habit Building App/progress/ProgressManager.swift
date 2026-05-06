@@ -73,6 +73,27 @@ final class ProgressManager {
             .sorted { $0.completionPercent > $1.completionPercent }
     }
 
+    func overview() -> ProgressOverview {
+        let habits = habitDetails()
+        let today = calendar.startOfDay(for: Date())
+        let activeHabits = habits.filter { detail in
+            detail.habit.assignedDates
+                .map { calendar.startOfDay(for: $0) }
+                .contains { $0 >= today }
+        }.count
+
+        return ProgressOverview(
+            totalHabits: habits.count,
+            activeHabits: activeHabits,
+            scheduledDays: habits.reduce(0) { $0 + $1.scheduledDays },
+            elapsedDays: habits.reduce(0) { $0 + $1.elapsedDays },
+            completedDays: habits.reduce(0) { $0 + $1.completedDays },
+            pendingDays: habits.reduce(0) { $0 + $1.pendingDays },
+            missedDays: habits.reduce(0) { $0 + $1.missedDays },
+            bestStreak: habits.map(\.bestStreak).max() ?? 0
+        )
+    }
+
     func insights() -> [ProgressInsight] {
         let habits = habitDetails()
         let traits = traitSummaries().filter { $0.totalHabits > 0 }
@@ -88,29 +109,29 @@ final class ProgressManager {
                 kind: .missedHabits,
                 title: "Missed Habits",
                 value: "\(missed)",
-                message: missed == 0 ? "Nothing missed so far" : "Review recent skipped routines",
-                tintColor: .systemRed
+                message: missed == 0 ? "No missed scheduled days so far" : "Reset the easiest missed routine first",
+                tintColor: AppTheme.danger
             ),
             ProgressInsight(
                 kind: .improvement,
                 title: "Needs Focus",
                 value: weakest.map { "\(Int($0.percent.rounded()))%" } ?? "0%",
-                message: weakest.map { "Support \($0.trait) this week" } ?? "Add habits to begin tracking",
-                tintColor: .systemOrange
+                message: weakest.map { "Use a smaller cue for \($0.trait) this week" } ?? "Add habits to begin tracking",
+                tintColor: AppTheme.warning
             ),
             ProgressInsight(
                 kind: .bestTrait,
                 title: "Strongest Trait",
                 value: strongest.map { "\(Int($0.percent.rounded()))%" } ?? "0%",
                 message: strongest.map { "\($0.trait) is trending well" } ?? "No completed habits yet",
-                tintColor: .systemGreen
+                tintColor: AppTheme.primaryGreen
             ),
             ProgressInsight(
                 kind: .consistency,
                 title: "Consistency",
                 value: "\(Int(consistency.rounded()))%",
                 message: consistencyMessage(for: consistency),
-                tintColor: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
+                tintColor: AppTheme.darkGreen
             )
         ]
     }

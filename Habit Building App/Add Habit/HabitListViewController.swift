@@ -44,7 +44,7 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
         habitsCollectionView.dataSource = self
         habitsCollectionView.delegate = self
         habitsCollectionView.setCollectionViewLayout(generateHabitListLayout(), animated: true)
-        view.backgroundColor = UIColor.systemGray6
+        view.backgroundColor = AppTheme.groupedBackground
         habitsCollectionView.backgroundColor = .clear
 
         setupBottomSelectionView()
@@ -203,7 +203,7 @@ extension HabitListViewController {
     
     private func setupBottomSelectionView() {
         bottomSelectionView = UIView()
-        bottomSelectionView.backgroundColor = UIColor(hex: "#F8F6FC")
+        bottomSelectionView.backgroundColor = AppTheme.cardBackground
         bottomSelectionView.layer.cornerRadius = 24
         bottomSelectionView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         bottomSelectionView.layer.shadowColor = UIColor.black.cgColor
@@ -221,6 +221,7 @@ extension HabitListViewController {
         
         let clearButton = UIButton(type: .system)
         clearButton.setTitle("Clear All", for: .normal)
+        clearButton.tintColor = AppTheme.darkGreen
         clearButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .medium)
         clearButton.translatesAutoresizingMaskIntoConstraints = false
         clearButton.addTarget(self, action: #selector(clearSelection), for: .touchUpInside)
@@ -231,7 +232,7 @@ extension HabitListViewController {
         bottomSelectionView.addSubview(stackContainer)
         
         setFrequencyButton = UIButton(type: .system)
-        setFrequencyButton.backgroundColor = UIColor(hex: "#5D24FF")
+        setFrequencyButton.backgroundColor = AppTheme.darkGreen
         setFrequencyButton.setTitleColor(.white, for: .normal)
         setFrequencyButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
         setFrequencyButton.layer.cornerRadius = 12
@@ -302,7 +303,7 @@ extension HabitListViewController {
             return
         }
         
-        let countText = NSMutableAttributedString(string: "\(count)", attributes: [.foregroundColor: UIColor(hex: "#5D24FF"), .font: UIFont.systemFont(ofSize: 18, weight: .bold)])
+        let countText = NSMutableAttributedString(string: "\(count)", attributes: [.foregroundColor: AppTheme.darkGreen, .font: UIFont.systemFont(ofSize: 18, weight: .bold)])
         countText.append(NSAttributedString(string: " habits selected\n", attributes: [.foregroundColor: UIColor.label, .font: UIFont.systemFont(ofSize: 16, weight: .semibold)]))
         countText.append(NSAttributedString(string: "Let's set a routine for these", attributes: [.foregroundColor: UIColor.secondaryLabel, .font: UIFont.systemFont(ofSize: 12, weight: .regular)]))
         selectedCountLabel.numberOfLines = 2

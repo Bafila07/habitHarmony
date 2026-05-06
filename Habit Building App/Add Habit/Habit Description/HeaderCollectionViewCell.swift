@@ -31,7 +31,7 @@ class HeaderCollectionViewCell: UICollectionViewCell {
         contentView.backgroundColor = .clear
 
         // Card
-        cardView.backgroundColor = .white
+        cardView.backgroundColor = AppTheme.cardBackground
         cardView.layer.cornerRadius = 18
         cardView.layer.shadowColor = UIColor.black.cgColor
         cardView.layer.shadowOpacity = 0.06
@@ -42,7 +42,7 @@ class HeaderCollectionViewCell: UICollectionViewCell {
         contentView.addSubview(cardView)
 
         // Icon background
-        iconBg.backgroundColor = UIColor.systemBlue
+        iconBg.backgroundColor = AppTheme.darkGreen
         iconBg.layer.cornerRadius = 16
         iconBg.clipsToBounds = true
         iconBg.translatesAutoresizingMaskIntoConstraints = false
@@ -56,7 +56,7 @@ class HeaderCollectionViewCell: UICollectionViewCell {
 
         // Name label
         nameLabel.font = UIFont.systemFont(ofSize: 20, weight: .bold)
-        nameLabel.textColor = .label
+        nameLabel.textColor = AppTheme.darkGreen
         nameLabel.numberOfLines = 1
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         cardView.addSubview(nameLabel)

@@ -16,10 +16,10 @@ class DateCollectionViewCell: UICollectionViewCell {
 
     private var currentDate: Date?
     private var visualState: VisualState = .past
-    private let selectedBlue = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
-    private let selectedBlueText = UIColor.white
-    private let upcomingPurpleBackground = UIColor(red: 0.92, green: 0.89, blue: 1.0, alpha: 1.0)
-    private let upcomingPurpleText = UIColor(red: 0.43, green: 0.28, blue: 0.89, alpha: 1.0)
+    private let selectedColor = AppTheme.darkGreen
+    private let selectedText = UIColor.white
+    private let upcomingBackground = AppTheme.lightGreen.withAlphaComponent(0.22)
+    private let upcomingText = AppTheme.darkGreen
     private let pastGrayBackground = UIColor(red: 0.92, green: 0.93, blue: 0.97, alpha: 1.0)
     private let pastGrayText = UIColor(red: 0.48, green: 0.50, blue: 0.58, alpha: 1.0)
     private let activeGreenBackground = UIColor(red: 0.90, green: 0.97, blue: 0.88, alpha: 1.0)
@@ -91,10 +91,10 @@ class DateCollectionViewCell: UICollectionViewCell {
 
         switch visualState {
         case .selected:
-            cardView.backgroundColor = selectedBlue
-            dayLabel.textColor = selectedBlueText.withAlphaComponent(0.92)
-            dateLabel.textColor = selectedBlueText
-            selectionIndicatorView.backgroundColor = selectedBlueText
+            cardView.backgroundColor = selectedColor
+            dayLabel.textColor = selectedText.withAlphaComponent(0.92)
+            dateLabel.textColor = selectedText
+            selectionIndicatorView.backgroundColor = selectedText
             selectionIndicatorView.isHidden = false
             transform = .identity
 
@@ -104,9 +104,9 @@ class DateCollectionViewCell: UICollectionViewCell {
             dateLabel.textColor = activeGreenText
 
         case .upcoming:
-            cardView.backgroundColor = upcomingPurpleBackground
-            dayLabel.textColor = upcomingPurpleText.withAlphaComponent(0.85)
-            dateLabel.textColor = upcomingPurpleText
+            cardView.backgroundColor = upcomingBackground
+            dayLabel.textColor = upcomingText.withAlphaComponent(0.85)
+            dateLabel.textColor = upcomingText
 
         case .locked:
             cardView.backgroundColor = lockedBackground

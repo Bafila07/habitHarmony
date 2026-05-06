@@ -18,15 +18,18 @@ final class ProgressViewController: UIViewController {
 
     private let headerView = UIView()
     private let headerTitleLabel = UILabel()
+    private let headerMetricLabel = UILabel()
     private let headerChevron = UIImageView()
 
     private let progressManager = ProgressManager.shared
     private var insights: [ProgressInsight] = []
+    private var overview: ProgressOverview?
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         title = "Progress"
+        view.backgroundColor = AppTheme.background
         setupChart()
         setupHeader()
         setupCollectionView()
@@ -45,13 +48,15 @@ final class ProgressViewController: UIViewController {
 
     // MARK: - Chart
     private func setupChart() {
-        chartContainerView.backgroundColor = .secondarySystemBackground
+        chartContainerView.backgroundColor = AppTheme.cardBackground
         chartContainerView.layer.cornerRadius = 24
         chartContainerView.layer.cornerCurve = .continuous
         chartContainerView.layer.shadowColor = UIColor.black.cgColor
         chartContainerView.layer.shadowOpacity = 0.06
         chartContainerView.layer.shadowRadius = 12
         chartContainerView.layer.shadowOffset = CGSize(width: 0, height: 6)
+        chartContainerView.layer.borderWidth = 1
+        chartContainerView.layer.borderColor = AppTheme.cardBorder.cgColor
 
         traitChartView.translatesAutoresizingMaskIntoConstraints = false
         chartContainerView.addSubview(traitChartView)
@@ -71,36 +76,53 @@ final class ProgressViewController: UIViewController {
 
     // MARK: - Header
     private func setupHeader() {
-
         headerView.translatesAutoresizingMaskIntoConstraints = false
         headerTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        headerMetricLabel.translatesAutoresizingMaskIntoConstraints = false
         headerChevron.translatesAutoresizingMaskIntoConstraints = false
 
         headerTitleLabel.text = "Habit Insights"
-        headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .semibold)
+        headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        headerTitleLabel.textColor = AppTheme.darkGreen
 
-        headerChevron.image = UIImage(systemName: "chevron.right")
-        headerChevron.tintColor = .systemGray3
+        headerMetricLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        headerMetricLabel.textColor = AppTheme.mutedText
+        headerMetricLabel.textAlignment = .right
+
+        // Refined Chevron Setup
+        let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+        headerChevron.image = UIImage(systemName: "chevron.right", withConfiguration: config)
+        headerChevron.tintColor = AppTheme.darkGreen.withAlphaComponent(0.5)
+        headerChevron.contentMode = .scaleAspectFit
 
         view.addSubview(headerView)
         headerView.addSubview(headerTitleLabel)
+        headerView.addSubview(headerMetricLabel)
         headerView.addSubview(headerChevron)
 
         NSLayoutConstraint.activate([
-            headerView.topAnchor.constraint(equalTo: chartContainerView.bottomAnchor, constant: 12),
-            headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            headerView.topAnchor.constraint(equalTo: chartContainerView.bottomAnchor, constant: 20),
+            headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             headerView.heightAnchor.constraint(equalToConstant: 30),
 
             headerTitleLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor),
             headerTitleLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
 
+            // Constrain Chevron Size and Position
             headerChevron.trailingAnchor.constraint(equalTo: headerView.trailingAnchor),
-            headerChevron.centerYAnchor.constraint(equalTo: headerView.centerYAnchor)
+            headerChevron.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            headerChevron.widthAnchor.constraint(equalToConstant: 12),
+            headerChevron.heightAnchor.constraint(equalToConstant: 12),
+
+            headerMetricLabel.trailingAnchor.constraint(equalTo: headerChevron.leadingAnchor, constant: -8),
+            headerMetricLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            headerMetricLabel.leadingAnchor.constraint(greaterThanOrEqualTo: headerTitleLabel.trailingAnchor, constant: 12)
         ])
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(openAllHabits))
         headerView.addGestureRecognizer(tap)
+        headerView.isUserInteractionEnabled = true
     }
 
     private func observeHabitChanges() {
@@ -128,10 +150,22 @@ final class ProgressViewController: UIViewController {
 
     // MARK: - Data
     private func loadData() {
+        overview = progressManager.overview()
         traitChartView.configure(with: progressManager.topCategorySummaries())
         insights = progressManager.insights()
+        updateOverviewLabel()
 
         collectionView.reloadData()
+    }
+
+    private func updateOverviewLabel() {
+        guard let overview else {
+            headerMetricLabel.text = nil
+            return
+        }
+
+        let percent = Int(overview.percent.rounded())
+        headerMetricLabel.text = "\(overview.activeHabits) active • \(percent)%"
     }
 
     // MARK: - CollectionView
@@ -145,6 +179,7 @@ final class ProgressViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.backgroundColor = .clear
+        collectionView.alwaysBounceVertical = true
 
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
             layout.estimatedItemSize = .zero
@@ -210,7 +245,11 @@ extension ProgressViewController: UICollectionViewDelegateFlowLayout {
         let scale = max(collectionView.traitCollection.displayScale, 1)
         let width = floor(rawWidth * scale) / scale
 
-        return CGSize(width: width, height: 178)
+        if collectionView.bounds.width < 390 {
+            return CGSize(width: collectionView.bounds.width - insets.left - insets.right, height: 156)
+        }
+
+        return CGSize(width: width, height: 166)
     }
 
     func collectionView(_ collectionView: UICollectionView,

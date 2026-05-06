@@ -11,7 +11,7 @@ class HabitsScheduledViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         setupUI()
     }
     
@@ -26,13 +26,13 @@ class HabitsScheduledViewController: UIViewController {
         
         // Success Header
         let checkContainer = UIView()
-        checkContainer.backgroundColor = UIColor(hex: "#E8F8F5")
+        checkContainer.backgroundColor = AppTheme.softGreenBackground
         checkContainer.layer.cornerRadius = 40
         checkContainer.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(checkContainer)
         
         let checkImage = UIImageView(image: UIImage(systemName: "checkmark"))
-        checkImage.tintColor = UIColor(hex: "#28A745")
+        checkImage.tintColor = AppTheme.primaryGreen
         checkImage.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 32, weight: .bold)
         checkImage.translatesAutoresizingMaskIntoConstraints = false
         checkContainer.addSubview(checkImage)
@@ -78,7 +78,7 @@ class HabitsScheduledViewController: UIViewController {
         
         // Footer View
         let footerView = UIView()
-        footerView.backgroundColor = UIColor(hex: "#F8F6FC")
+        footerView.backgroundColor = AppTheme.softGreenBackground
         footerView.layer.cornerRadius = 16
         footerView.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(footerView)
@@ -99,10 +99,10 @@ class HabitsScheduledViewController: UIViewController {
         
         let gotItButton = UIButton(type: .system)
         gotItButton.setTitle("Got it", for: .normal)
-        gotItButton.setTitleColor(UIColor.systemBlue, for: .normal)
+        gotItButton.setTitleColor(AppTheme.darkGreen, for: .normal)
         gotItButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         gotItButton.layer.borderWidth = 1
-        gotItButton.layer.borderColor = UIColor.systemBlue.cgColor
+        gotItButton.layer.borderColor = AppTheme.darkGreen.cgColor
         gotItButton.layer.cornerRadius = 12
         gotItButton.translatesAutoresizingMaskIntoConstraints = false
         gotItButton.addTarget(self, action: #selector(gotItTapped), for: .touchUpInside)
@@ -176,7 +176,7 @@ class HabitsScheduledViewController: UIViewController {
         card.addSubview(iconBg)
         
         let icon = UIImageView(image: UIImage(systemName: habit.icon))
-        icon.tintColor = .systemBlue
+        icon.tintColor = AppTheme.darkGreen
         icon.translatesAutoresizingMaskIntoConstraints = false
         iconBg.addSubview(icon)
         
@@ -189,8 +189,8 @@ class HabitsScheduledViewController: UIViewController {
         let activeLabel = UILabel()
         activeLabel.text = "Active"
         activeLabel.font = .systemFont(ofSize: 12, weight: .semibold)
-        activeLabel.textColor = UIColor(hex: "#28A745")
-        activeLabel.backgroundColor = UIColor(hex: "#E8F8F5")
+        activeLabel.textColor = AppTheme.darkGreen
+        activeLabel.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
         activeLabel.textAlignment = .center
         activeLabel.layer.cornerRadius = 10
         activeLabel.clipsToBounds = true

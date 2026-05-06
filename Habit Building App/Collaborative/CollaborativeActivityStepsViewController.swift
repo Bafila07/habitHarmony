@@ -5,7 +5,6 @@ class CollaborativeActivityStepsViewController: UIViewController {
     var activity: CollaborativeActivityList?
     private var isMarkedAsDone = false
     
-    // UI Elements
     private let scrollView = UIScrollView()
     private let contentView = UIView()
     private let contentStackView = UIStackView()
@@ -27,7 +26,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
     
     private let bottomContainerView: UIView = {
         let view = UIView()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
@@ -42,12 +41,13 @@ class CollaborativeActivityStepsViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
+        scrollView.backgroundColor = AppTheme.background
+        contentView.backgroundColor = AppTheme.background
         
         setupLayout()
         configureData()
         
-        // Initial state
         isMarkedAsDone = false
         updateActionButtonState()
         
@@ -86,22 +86,22 @@ class CollaborativeActivityStepsViewController: UIViewController {
     private func updateActionButtonState() {
         if isMarkedAsDone {
             actionButton.setTitle("Capture Moment", for: .normal)
-            actionButton.setTitleColor(.systemBlue, for: .normal)
-            actionButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.12)
+            actionButton.setTitleColor(AppTheme.darkGreen, for: .normal)
+            actionButton.backgroundColor = AppTheme.darkGreen.withAlphaComponent(0.12)
             
             let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
             actionButton.setImage(UIImage(systemName: "camera.fill", withConfiguration: config), for: .normal)
-            actionButton.tintColor = .systemBlue
+            actionButton.tintColor = AppTheme.darkGreen
             actionButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -12, bottom: 0, right: 0)
             actionButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 0)
         } else {
             actionButton.setTitle("Mark as Done", for: .normal)
-            actionButton.setTitleColor(.systemGreen, for: .normal)
-            actionButton.backgroundColor = UIColor.systemGreen.withAlphaComponent(0.12)
+            actionButton.setTitleColor(AppTheme.primaryGreen, for: .normal)
+            actionButton.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
             
             let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
             actionButton.setImage(UIImage(systemName: "checkmark.circle.fill", withConfiguration: config), for: .normal)
-            actionButton.tintColor = .systemGreen
+            actionButton.tintColor = AppTheme.primaryGreen
             actionButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -12, bottom: 0, right: 0)
             actionButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 0)
         }
@@ -181,11 +181,12 @@ class CollaborativeActivityStepsViewController: UIViewController {
         let header = createHeaderView(title: activity.title, description: activity.description)
         contentStackView.addArrangedSubview(header)
         
+        // Changed to matching green theme colors for the step segments
         let themeColors: [UIColor] = [
-            UIColor(red: 0.1, green: 0.5, blue: 0.95, alpha: 1.0), // Blue
-            UIColor(red: 0.2, green: 0.7, blue: 0.35, alpha: 1.0), // Green
-            UIColor(red: 0.9, green: 0.55, blue: 0.1, alpha: 1.0), // Orange
-            UIColor(red: 0.65, green: 0.35, blue: 0.85, alpha: 1.0)  // Purple
+            AppTheme.darkGreen,
+            AppTheme.primaryGreen,
+            AppTheme.darkGreen.withAlphaComponent(0.85),
+            AppTheme.primaryGreen.withAlphaComponent(0.85)
         ]
         let defaultIcons = ["face.smiling", "bubble.left.and.bubble.right", "hand.wave", "star"]
         
@@ -215,12 +216,13 @@ class CollaborativeActivityStepsViewController: UIViewController {
     
     private func createHeaderView(title: String, description: String) -> UIView {
         let container = UIView()
+        container.backgroundColor = .clear
         
         let titleLabel = UILabel()
         titleLabel.text = title
         titleLabel.font = UIFont.systemFont(ofSize: 32, weight: .bold)
         titleLabel.numberOfLines = 0
-        titleLabel.textColor = UIColor(red: 0.05, green: 0.1, blue: 0.2, alpha: 1.0)
+        titleLabel.textColor = AppTheme.darkGreen
         
         let descLabel = UILabel()
         descLabel.text = description
@@ -243,7 +245,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
             topSpacer.topAnchor.constraint(equalTo: container.topAnchor),
             topSpacer.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             topSpacer.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            topSpacer.heightAnchor.constraint(equalToConstant: 120), // Fixes back button overlap
+            topSpacer.heightAnchor.constraint(equalToConstant: 120),
             
             textStack.topAnchor.constraint(equalTo: topSpacer.bottomAnchor, constant: 8),
             textStack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
@@ -256,7 +258,8 @@ class CollaborativeActivityStepsViewController: UIViewController {
     
     private func createBenefitsView(benefits: [ActivityBenefit]) -> UIView {
         let container = UIView()
-        container.backgroundColor = UIColor(red: 0.96, green: 0.96, blue: 0.99, alpha: 1.0)
+        // Changed to a light green tint for the segment background
+        container.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.08)
         container.layer.cornerRadius = 24
         
         let headerStack = UIStackView()
@@ -265,8 +268,9 @@ class CollaborativeActivityStepsViewController: UIViewController {
         headerStack.alignment = .center
         
         let iconContainer = UIView()
-        let purpleColor = UIColor(red: 0.55, green: 0.45, blue: 0.95, alpha: 1.0)
-        iconContainer.backgroundColor = purpleColor.withAlphaComponent(0.2)
+        // Changed to use the dark green from the theme
+        let themeIconColor = AppTheme.darkGreen
+        iconContainer.backgroundColor = themeIconColor.withAlphaComponent(0.12)
         iconContainer.layer.cornerRadius = 14
         iconContainer.translatesAutoresizingMaskIntoConstraints = false
         iconContainer.widthAnchor.constraint(equalToConstant: 28).isActive = true
@@ -275,7 +279,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
         let heartIcon = UIImageView()
         let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
         heartIcon.image = UIImage(systemName: "heart.fill", withConfiguration: config)
-        heartIcon.tintColor = purpleColor
+        heartIcon.tintColor = themeIconColor
         heartIcon.translatesAutoresizingMaskIntoConstraints = false
         
         iconContainer.addSubview(heartIcon)
@@ -287,7 +291,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
         let headerLabel = UILabel()
         headerLabel.text = "Benefits of Check-In"
         headerLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
-        headerLabel.textColor = UIColor(red: 0.05, green: 0.1, blue: 0.2, alpha: 1.0)
+        headerLabel.textColor = AppTheme.darkGreen
         
         headerStack.addArrangedSubview(iconContainer)
         headerStack.addArrangedSubview(headerLabel)
@@ -307,7 +311,7 @@ class CollaborativeActivityStepsViewController: UIViewController {
             let icon = UIImageView()
             let iconConfig = UIImage.SymbolConfiguration(pointSize: 26, weight: .regular)
             icon.image = UIImage(systemName: benefit.iconName, withConfiguration: iconConfig)
-            icon.tintColor = purpleColor
+            icon.tintColor = themeIconColor
             
             let title = UILabel()
             title.text = benefit.title
@@ -333,11 +337,11 @@ class CollaborativeActivityStepsViewController: UIViewController {
         for (index, colView) in colViews.enumerated() {
             columnsStack.addArrangedSubview(colView)
             
-            // Add a vertical divider if it's not the last column
             if index < colViews.count - 1 {
                 let dividerWrapper = UIView()
                 let divider = UIView()
-                divider.backgroundColor = UIColor(red: 0.85, green: 0.85, blue: 0.92, alpha: 1.0)
+                // Changed to a green-tinted divider
+                divider.backgroundColor = AppTheme.darkGreen.withAlphaComponent(0.15)
                 divider.translatesAutoresizingMaskIntoConstraints = false
                 dividerWrapper.addSubview(divider)
                 
@@ -353,7 +357,6 @@ class CollaborativeActivityStepsViewController: UIViewController {
             }
         }
         
-        // Ensure equal widths for the content columns
         for i in 1..<colViews.count {
             colViews[i].widthAnchor.constraint(equalTo: colViews[0].widthAnchor).isActive = true
         }

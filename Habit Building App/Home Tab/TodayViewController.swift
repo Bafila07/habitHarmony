@@ -10,7 +10,7 @@ final class TodayViewController: UIViewController {
         let label = UILabel()
         label.text = "Home"
         label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
-        label.textColor = .black
+        label.textColor = AppTheme.darkGreen
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -41,10 +41,13 @@ final class TodayViewController: UIViewController {
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
+        view.backgroundColor = AppTheme.background
         setupTableView()
         observeMemoryChanges()
         observeHabitChanges()
     }
+    
+    
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -92,6 +95,8 @@ final class TodayViewController: UIViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 74
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
+        tableView.backgroundColor = AppTheme.background
+        tableView.separatorStyle = .none
         configureHomeHeader()
     }
 
@@ -296,12 +301,22 @@ final class TodayViewController: UIViewController {
     }
 
     private func checkAndShowWeekendRewardAlert() {
+        let calendar = Calendar.current
+        let weekday = calendar.component(.weekday, from: Date())
+        guard weekday == 1 || weekday == 7 else { return }
+
+        let todayKey = Habit.dateKey(for: Date())
+        let storageKey = "habitHarmony.weekendRewardAlertShownDate"
+        guard UserDefaults.standard.string(forKey: storageKey) != todayKey else { return }
+
         let alert = UIAlertController(
             title: "Weekend Reward!",
             message: "It's the weekend! Don't forget to give your child a small reward or plan a fun activity to celebrate their consistency this week.",
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Got it!", style: .default, handler: nil))
+        alert.addAction(UIAlertAction(title: "Got it!", style: .default) { _ in
+            UserDefaults.standard.set(todayKey, forKey: storageKey)
+        })
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             self.present(alert, animated: true)
@@ -448,12 +463,12 @@ extension TodayViewController: UITableViewDelegate {
         let label = UILabel()
         label.font = UIFont.boldSystemFont(ofSize: 20)
         label.text = habitsHeaderTitle()
-        label.textColor = .black
+        label.textColor = AppTheme.darkGreen
         label.translatesAutoresizingMaskIntoConstraints = false
 
         let templatesButton = UIButton(type: .system)
         templatesButton.setImage(UIImage(systemName: "photo.artframe"), for: .normal)
-        templatesButton.tintColor = .black
+        templatesButton.tintColor = AppTheme.darkGreen
         templatesButton.translatesAutoresizingMaskIntoConstraints = false
         templatesButton.addTarget(self, action: #selector(templatesButtonTapped), for: .touchUpInside)
 
@@ -536,7 +551,7 @@ final class MonthMemoriesViewController: UIViewController {
         layout.sectionInset = UIEdgeInsets(top: 16, left: 16, bottom: 88, right: 16)
 
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = .systemBackground
+        collectionView.backgroundColor = AppTheme.background
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.dataSource = self
         collectionView.delegate = self
@@ -576,7 +591,7 @@ final class MonthMemoriesViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "rectangle.3.group"),
             style: .plain,
@@ -760,7 +775,7 @@ final class MonthMemoryCell: UICollectionViewCell {
 
     private let selectionBadge: UIImageView = {
         let imageView = UIImageView()
-        imageView.tintColor = .systemBlue
+        imageView.tintColor = AppTheme.darkGreen
         imageView.backgroundColor = .white
         imageView.layer.cornerRadius = 14
         imageView.clipsToBounds = true
@@ -836,7 +851,7 @@ final class MonthMemoryCell: UICollectionViewCell {
         dateLabel.text = formatter.string(from: memory.date)
 
         imageView.layer.borderWidth = isPicked ? 3 : 0
-        imageView.layer.borderColor = UIColor.systemBlue.cgColor
+        imageView.layer.borderColor = AppTheme.darkGreen.cgColor
         selectionBadge.isHidden = !isPicked
         selectionBadge.image = UIImage(systemName: "checkmark.circle.fill")
     }

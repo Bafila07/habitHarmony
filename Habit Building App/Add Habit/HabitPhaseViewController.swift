@@ -25,15 +25,26 @@ class HabitPhaseViewController: UIViewController {
         phaseCollectionView.dataSource = self
         phaseCollectionView.delegate = self
 
-        phaseCollectionView.backgroundColor = UIColor.systemGroupedBackground
+        phaseCollectionView.backgroundColor = AppTheme.groupedBackground
         phaseCollectionView.showsVerticalScrollIndicator = false
-        view.backgroundColor = UIColor.systemGroupedBackground
-        phaseCollectionView.backgroundColor = UIColor.systemGroupedBackground
+        view.backgroundColor = AppTheme.groupedBackground
+        phaseCollectionView.backgroundColor = AppTheme.groupedBackground
         
         registerCell()
 
         // Apply compositional layout
         phaseCollectionView.setCollectionViewLayout(generateLayout(), animated: false)
+        observeHabitChanges()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        phases = dataModel.getPhases()
+        phaseCollectionView.reloadData()
     }
 
     func registerCell() {
@@ -48,6 +59,19 @@ class HabitPhaseViewController: UIViewController {
             forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
             withReuseIdentifier: "PhasesTitleCell"
         )
+    }
+
+    private func observeHabitChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func habitDataChanged() {
+        phaseCollectionView.reloadData()
     }
 }
 
@@ -71,7 +95,10 @@ extension HabitPhaseViewController: UICollectionViewDataSource {
         ) as! HabitPhasesCell
 
         let phase = phases[indexPath.row]
-        cell.configureCell(with: phase)
+        cell.configureCell(
+            with: phase,
+            progressSummary: dataModel.phaseProgressSummary(for: phase.type)
+        )
 
         return cell
     }

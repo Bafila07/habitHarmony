@@ -124,13 +124,14 @@ final class HabitTableViewCell: UITableViewCell {
         backgroundColor = .clear
         contentView.backgroundColor = .clear
 
-        // Card: white, 16pt radius, subtle shadow.
-        cardView.backgroundColor = UIColor(red: 0.97, green: 0.97, blue: 1.0, alpha: 1.0)
+        cardView.backgroundColor = AppTheme.cardBackground
         cardView.layer.cornerRadius = 16
         cardView.layer.masksToBounds = false
         contentView.clipsToBounds = false
+        cardView.layer.borderWidth = 1
+        cardView.layer.borderColor = AppTheme.cardBorder.cgColor
 
-        cardView.layer.shadowColor = UIColor(red: 0.20, green: 0.18, blue: 0.40, alpha: 1.0).cgColor
+        cardView.layer.shadowColor = AppTheme.darkGreen.cgColor
         cardView.layer.shadowOffset = CGSize(width: 0, height: 2)
         cardView.layer.shadowRadius = 8
         cardView.layer.shadowOpacity = 0.08
@@ -138,13 +139,13 @@ final class HabitTableViewCell: UITableViewCell {
         // Icon container: round circle like the reference.
         iconContainerView.layer.cornerRadius = 20
         iconContainerView.clipsToBounds = true
-        iconContainerView.backgroundColor = UIColor(red: 0.93, green: 0.93, blue: 1.0, alpha: 1.0)
+        iconContainerView.backgroundColor = AppTheme.softGreenBackground
 
         iconImageView.contentMode = .scaleAspectFit
 
         // Title
         habitTitleLabel.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
-        habitTitleLabel.textColor = UIColor(red: 0.10, green: 0.08, blue: 0.22, alpha: 1.0)
+        habitTitleLabel.textColor = AppTheme.darkGreen
 
         // Status pill
         statusLabel?.font = UIFont.systemFont(ofSize: 11, weight: .bold)
@@ -254,14 +255,14 @@ final class HabitTableViewCell: UITableViewCell {
 
     private func styleDayBadge(checked: Int, total: Int) {
         if checked == total {
-            dayBadgeLabel.backgroundColor = UIColor(red: 0.20, green: 0.80, blue: 0.40, alpha: 0.14)
-            dayBadgeLabel.textColor       = UIColor(red: 0.10, green: 0.58, blue: 0.22, alpha: 1.0)
+            dayBadgeLabel.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
+            dayBadgeLabel.textColor       = AppTheme.darkGreen
         } else if checked > 0 {
             dayBadgeLabel.backgroundColor = UIColor(red: 1.00, green: 0.74, blue: 0.18, alpha: 0.18)
             dayBadgeLabel.textColor       = UIColor(red: 0.78, green: 0.44, blue: 0.00, alpha: 1.0)
         } else {
-            dayBadgeLabel.backgroundColor = UIColor(red: 0.56, green: 0.44, blue: 0.92, alpha: 0.14)
-            dayBadgeLabel.textColor       = UIColor(red: 0.40, green: 0.28, blue: 0.78, alpha: 1.0)
+            dayBadgeLabel.backgroundColor = AppTheme.lightGreen.withAlphaComponent(0.22)
+            dayBadgeLabel.textColor       = AppTheme.darkGreen
         }
     }
 
@@ -309,8 +310,8 @@ final class HabitTableViewCell: UITableViewCell {
             self.expandedContentView.alpha = expanded ? 1 : 0
             self.dividerView.alpha         = expanded ? 1 : 0
             self.cardView.backgroundColor  = expanded
-                ? .white
-                : UIColor(red: 0.97, green: 0.97, blue: 1.0, alpha: 1.0)
+                ? AppTheme.cardBackground
+                : AppTheme.cardBackground
             self.cardView.layer.shadowOpacity = expanded ? 0.10 : 0.07
             self.contentView.layoutIfNeeded()
         }
@@ -382,7 +383,7 @@ final class HabitTableViewCell: UITableViewCell {
     }
 
     private func refreshCheckboxUI() {
-        let greenChecked = UIColor(red: 0.18, green: 0.72, blue: 0.32, alpha: 1.0)
+        let greenChecked = AppTheme.primaryGreen
         let emptyGray    = UIColor(red: 0.80, green: 0.80, blue: 0.84, alpha: 1.0)
         let lockedGray = UIColor(red: 0.70, green: 0.71, blue: 0.76, alpha: 1.0)
 
@@ -427,6 +428,7 @@ final class HabitTableViewCell: UITableViewCell {
 
         let oldState = dayStates[sender.tag]
         let newStatus: HabitStatus = oldState.status == .approved ? .notDone : .approved
+        selectedStatus = newStatus
         dayStates[sender.tag] = HabitDayState(
             date: oldState.date,
             status: newStatus,
@@ -463,16 +465,16 @@ final class HabitTableViewCell: UITableViewCell {
     private func applyStatusPill(_ status: HabitStatus) {
         switch status {
         case .approved:
-            statusLabel?.textColor       = UIColor(red: 0.10, green: 0.58, blue: 0.22, alpha: 1.0)
-            statusLabel?.backgroundColor = UIColor(red: 0.20, green: 0.80, blue: 0.40, alpha: 0.13)
+            statusLabel?.textColor       = AppTheme.darkGreen
+            statusLabel?.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
 
         case .pendingApproval:
             statusLabel?.textColor       = UIColor(red: 0.78, green: 0.44, blue: 0.00, alpha: 1.0)
             statusLabel?.backgroundColor = UIColor(red: 1.00, green: 0.74, blue: 0.18, alpha: 0.18)
 
         case .notDone, .rejected:
-            statusLabel?.textColor       = UIColor(red: 0.50, green: 0.50, blue: 0.56, alpha: 1.0)
-            statusLabel?.backgroundColor = UIColor(red: 0.90, green: 0.90, blue: 0.94, alpha: 1.0)
+            statusLabel?.textColor       = AppTheme.neutral
+            statusLabel?.backgroundColor = UIColor.systemGray6
         }
     }
 }

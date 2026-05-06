@@ -221,6 +221,27 @@ struct HabitListProgress {
     var completed: Int
 }
 
+struct HabitPhaseProgressSummary {
+    let phase: HabitPhaseType
+    let activeHabits: Int
+    let totalHabits: Int
+    let scheduledDays: Int
+    let elapsedDays: Int
+    let completedDays: Int
+    let pendingDays: Int
+    let missedDays: Int
+    let completedHabits: Int
+
+    var progress: Float {
+        guard elapsedDays > 0 else { return 0 }
+        return Float(completedDays) / Float(elapsedDays)
+    }
+
+    var percent: Int {
+        Int((Double(progress) * 100).rounded())
+    }
+}
+
 struct HabitDayState {
     let date: Date
     let status: HabitStatus

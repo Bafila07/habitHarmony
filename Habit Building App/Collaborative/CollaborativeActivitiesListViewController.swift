@@ -18,13 +18,11 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     private var selectedMaterial: String?
     private var sortByAgeAscending = true
     
-    // MARK: - New UI State
     private var isShowingCustom = false
     
-    // MARK: - Custom Views
     private let toggleContainer: UIView = {
         let v = UIView()
-        v.backgroundColor = UIColor.systemGray6
+        v.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.12)
         v.layer.cornerRadius = 20
         v.translatesAutoresizingMaskIntoConstraints = false
         return v
@@ -57,6 +55,10 @@ final class CollaborativeActivitiesListViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        view.backgroundColor = AppTheme.background
+        collaborativeActivitiesCollectionView.backgroundColor = .clear
+        
         setupData()
         setupCollectionView()
         setupToggleAndEmptyState()
@@ -100,33 +102,28 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     private func setupToggleAndEmptyState() {
         guard let stackView = collaborativeActivitiesCollectionView.superview as? UIStackView else { return }
         
-        // Remove old padding hack
         collaborativeActivitiesCollectionView.contentInset = .zero
 
-        // Toggle Container
         toggleContainer.addSubview(defaultButton)
         toggleContainer.addSubview(customButton)
         
         defaultButton.addTarget(self, action: #selector(toggleTapped(_:)), for: .touchUpInside)
         customButton.addTarget(self, action: #selector(toggleTapped(_:)), for: .touchUpInside)
         
-        // Insert into StackView
         stackView.insertArrangedSubview(toggleContainer, at: 1)
         stackView.setCustomSpacing(12, after: toggleContainer)
         
-        // Insert empty state view into the stack view at index 2
-        // The stack view will automatically swap between the collection view and the empty state!
         stackView.insertArrangedSubview(emptyStateView, at: 2)
         
-        let lightPurple = UIColor(red: 177/255, green: 130/255, blue: 248/255, alpha: 1)
         let emptyImageView = UIImageView(image: UIImage(systemName: "list.clipboard.fill"))
         emptyImageView.contentMode = .scaleAspectFit
-        emptyImageView.tintColor = lightPurple
+        emptyImageView.tintColor = AppTheme.primaryGreen.withAlphaComponent(0.6)
         emptyImageView.translatesAutoresizingMaskIntoConstraints = false
         
         let emptyTitle = UILabel()
         emptyTitle.text = "Your Custom Activities"
         emptyTitle.font = .systemFont(ofSize: 20, weight: .bold)
+        emptyTitle.textColor = AppTheme.darkGreen
         emptyTitle.textAlignment = .center
         emptyTitle.translatesAutoresizingMaskIntoConstraints = false
         
@@ -139,7 +136,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         emptySubtitle.translatesAutoresizingMaskIntoConstraints = false
         
         let addIconContainer = UIView()
-        addIconContainer.backgroundColor = lightPurple
+        addIconContainer.backgroundColor = AppTheme.darkGreen
         addIconContainer.layer.cornerRadius = 20
         addIconContainer.translatesAutoresizingMaskIntoConstraints = false
         
@@ -170,7 +167,6 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             customButton.bottomAnchor.constraint(equalTo: toggleContainer.bottomAnchor, constant: -4),
             customButton.widthAnchor.constraint(equalTo: toggleContainer.widthAnchor, multiplier: 0.5, constant: -4),
             
-            // Center the empty state content vertically
             emptyImageView.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
             emptyImageView.centerYAnchor.constraint(equalTo: emptyStateView.centerYAnchor, constant: -60),
             emptyImageView.widthAnchor.constraint(equalToConstant: 100),
@@ -211,7 +207,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         
         let undoBtn = UIButton(type: .system)
         undoBtn.setTitle("Undo", for: .normal)
-        undoBtn.setTitleColor(UIColor(red: 160/255, green: 140/255, blue: 255/255, alpha: 1), for: .normal)
+        undoBtn.setTitleColor(AppTheme.primaryGreen, for: .normal)
         undoBtn.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
         undoBtn.addTarget(self, action: #selector(undoDelete), for: .touchUpInside)
         undoBtn.translatesAutoresizingMaskIntoConstraints = false
@@ -267,11 +263,11 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     }
     
     private func updateToggleUI() {
-        let activeColor = UIColor(red: 110/255, green: 90/255, blue: 243/255, alpha: 1) // Purple/Blue active
+        let activeColor = AppTheme.darkGreen
         let inactiveColor = UIColor.clear
         
         let activeTextColor = UIColor.white
-        let inactiveTextColor = UIColor.darkGray
+        let inactiveTextColor = AppTheme.darkGreen.withAlphaComponent(0.7)
         
         if isShowingCustom {
             customButton.backgroundColor = activeColor
@@ -290,7 +286,6 @@ final class CollaborativeActivitiesListViewController: UIViewController {
                 emptyStateView.isHidden = true
             }
             
-            // Show + button in nav bar
             let addBtn = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: self, action: #selector(addCustomActivity))
             addBtn.tintColor = activeColor
             navigationItem.rightBarButtonItem = addBtn
@@ -307,7 +302,6 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             collaborativeActivitiesCollectionView.isHidden = false
             emptyStateView.isHidden = true
             
-            // Restore filter menu
             setupFilterMenu()
         }
         applyAdvancedFilter()
@@ -316,7 +310,6 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     @objc private func addCustomActivity() {
         let vc = AddCustomActivityViewController()
         vc.delegate = self
-        // Use a sheet presentation
         vc.modalPresentationStyle = .formSheet
         if let sheet = vc.sheetPresentationController {
             sheet.detents = [.large()]
@@ -375,6 +368,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             primaryAction: nil,
             menu: menu
         )
+        navigationItem.rightBarButtonItem?.tintColor = AppTheme.darkGreen
     }
 
     private func handleFilterTap(
@@ -515,28 +509,26 @@ final class CollaborativeActivitiesListViewController: UIViewController {
                 heightDimension: .fractionalHeight(1.0)
             )
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
-            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
+            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 2, bottom: 12, trailing: 2)
 
             let groupSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .absolute(310)
+                heightDimension: .absolute(140)
             )
             let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
 
             let section = NSCollectionLayoutSection(group: group)
             section.contentInsets = NSDirectionalEdgeInsets(
-                top: 16,
-                leading: 12,
-                bottom: 20,
-                trailing: 12
+                top: 8,
+                leading: 8,
+                bottom: 12,
+                trailing: 8
             )
 
             return section
         }
     }
 }
-
-// MARK: - UICollectionViewDataSource
 
 extension CollaborativeActivitiesListViewController: UICollectionViewDataSource {
 
@@ -556,7 +548,6 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDataSource 
         let activity = filteredActivities[indexPath.item]
         cell.configureCell(with: activity)
         
-        // Deletion only for Custom activities
         cell.isDeletable = isShowingCustom
         cell.onDelete = { [weak self] confirm in
             if confirm {
@@ -570,8 +561,6 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDataSource 
     }
 }
 
-// MARK: - UICollectionViewDelegate
-
 extension CollaborativeActivitiesListViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -582,7 +571,6 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDelegate {
     }
     
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
-        // Only for Custom Activities
         guard isShowingCustom else { return nil }
         
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
@@ -615,8 +603,6 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDelegate {
     }
 }
 
-
-// MARK: - AddCustomActivityDelegate
 extension CollaborativeActivitiesListViewController: AddCustomActivityDelegate {
     func didAddCustomActivity(_ activity: CollaborativeActivityList) {
         customActivities.append(activity)

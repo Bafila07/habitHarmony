@@ -216,22 +216,72 @@ final class HabitDataModel {
         }
     }
 
-    func phaseProgress(for phase: HabitPhaseType) -> Float {
+    func phaseProgressSummary(for phase: HabitPhaseType, through date: Date = Date()) -> HabitPhaseProgressSummary {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: date)
         let templateIds = Set(habits.filter { $0.phase == phase }.map(\.id))
-        let today = Date()
-
-        let activeHabits = userHabits.filter { habit in
-            guard isScheduled(habit, on: today) else { return false }
-            return habit.templateId.map { templateIds.contains($0) } ?? false
+        let phaseHabits = userHabits.filter { habit in
+            habit.templateId.map { templateIds.contains($0) } ?? false
         }
 
-        guard !activeHabits.isEmpty else { return 0 }
+        var scheduledDays = 0
+        var elapsedDays = 0
+        var completedDays = 0
+        var pendingDays = 0
+        var missedDays = 0
+        var activeHabits = 0
+        var completedHabits = 0
 
-        let completed = activeHabits.filter {
-            status(for: $0.id, date: today) == .approved
-        }.count
+        for habit in phaseHabits {
+            let dates = assignedDates(for: habit)
+                .map { calendar.startOfDay(for: $0) }
+                .sorted()
+            let elapsedDates = dates.filter { $0 <= today }
 
-        return Float(completed) / Float(activeHabits.count)
+            scheduledDays += dates.count
+            elapsedDays += elapsedDates.count
+
+            if dates.contains(where: { $0 >= today }) {
+                activeHabits += 1
+            }
+
+            let approvedCount = elapsedDates.filter {
+                status(for: habit.id, date: $0) == .approved
+            }.count
+            let pendingCount = elapsedDates.filter {
+                status(for: habit.id, date: $0) == .pendingApproval
+            }.count
+            let missedCount = elapsedDates.filter { day in
+                let dayStatus = status(for: habit.id, date: day)
+                return dayStatus == .notDone || dayStatus == .rejected
+            }.count
+
+            completedDays += approvedCount
+            pendingDays += pendingCount
+            missedDays += missedCount
+
+            if !dates.isEmpty,
+               dates.last.map({ $0 <= today }) == true,
+               approvedCount == dates.count {
+                completedHabits += 1
+            }
+        }
+
+        return HabitPhaseProgressSummary(
+            phase: phase,
+            activeHabits: activeHabits,
+            totalHabits: phaseHabits.count,
+            scheduledDays: scheduledDays,
+            elapsedDays: elapsedDays,
+            completedDays: completedDays,
+            pendingDays: pendingDays,
+            missedDays: missedDays,
+            completedHabits: completedHabits
+        )
+    }
+
+    func phaseProgress(for phase: HabitPhaseType) -> Float {
+        phaseProgressSummary(for: phase).progress
     }
 
     // MARK: - Habit Templates

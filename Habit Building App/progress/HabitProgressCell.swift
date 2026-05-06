@@ -40,11 +40,11 @@ final class HabitProgressCell: UICollectionViewCell {
     private func setupUI() {
 
         containerView.translatesAutoresizingMaskIntoConstraints = false
-        containerView.backgroundColor = .systemBackground
+        containerView.backgroundColor = AppTheme.cardBackground
         containerView.layer.cornerRadius = 18
         containerView.layer.cornerCurve = .continuous
         containerView.layer.borderWidth = 1
-        containerView.layer.borderColor = UIColor.systemGray6.cgColor
+        containerView.layer.borderColor = AppTheme.cardBorder.cgColor
 
         containerView.layer.shadowColor = UIColor.black.cgColor
         containerView.layer.shadowOpacity = 0.06
@@ -60,23 +60,25 @@ final class HabitProgressCell: UICollectionViewCell {
             containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
 
-        iconContainerView.backgroundColor = UIColor.systemGreen.withAlphaComponent(0.12)
+        iconContainerView.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.12)
         iconContainerView.layer.cornerRadius = 22
 
         iconImageView.contentMode = .scaleAspectFit
-        iconImageView.tintColor = .systemGreen
+        iconImageView.tintColor = AppTheme.primaryGreen
 
         chevronImageView.image = UIImage(systemName: "chevron.right")
-        chevronImageView.tintColor = .systemGray3
+        chevronImageView.tintColor = AppTheme.lightGreen
         chevronImageView.contentMode = .scaleAspectFit
 
-        titleLabel.font = UIFont.systemFont(ofSize: 15, weight: .bold)
-        titleLabel.textColor = .label
+        titleLabel.font = UIFont.systemFont(ofSize: 14, weight: .bold)
+        titleLabel.textColor = AppTheme.darkGreen
         titleLabel.textAlignment = .left
         titleLabel.numberOfLines = 1
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.82
 
         percentageLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
-        percentageLabel.textColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
+        percentageLabel.textColor = AppTheme.darkGreen
         percentageLabel.textAlignment = .left
 
         percentageLabel.setContentHuggingPriority(.required, for: .vertical)
@@ -155,6 +157,8 @@ final class HabitProgressCell: UICollectionViewCell {
         case .consistency:
             iconImageView.image = UIImage(systemName: "chart.line.uptrend.xyaxis")
         }
+
+        accessibilityLabel = "\(insight.title), \(insight.value), \(insight.message)"
     }
 
     // MARK: - Habit Mode (AllHabits screen)

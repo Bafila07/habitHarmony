@@ -42,11 +42,11 @@ enum TraitCategory: String, CaseIterable {
     var color: UIColor {
         switch self {
         case .selfManagement:
-            return UIColor(red: 0.52, green: 0.86, blue: 0.32, alpha: 1.0)
+            return AppTheme.primaryGreen
         case .learningGrowth:
-            return UIColor(red: 0.78, green: 0.91, blue: 0.69, alpha: 1.0)
+            return AppTheme.lightGreen
         case .wellbeing:
-            return UIColor(red: 0.00, green: 0.25, blue: 0.22, alpha: 1.0)
+            return AppTheme.darkGreen
         }
     }
 }
@@ -62,6 +62,22 @@ struct CategoryProgressSummary {
     let category: TraitCategory
     let percent: Double
     let traits: [TraitProgressSummary]
+}
+
+struct ProgressOverview {
+    let totalHabits: Int
+    let activeHabits: Int
+    let scheduledDays: Int
+    let elapsedDays: Int
+    let completedDays: Int
+    let pendingDays: Int
+    let missedDays: Int
+    let bestStreak: Int
+
+    var percent: Double {
+        guard elapsedDays > 0 else { return 0 }
+        return (Double(completedDays) / Double(elapsedDays)) * 100
+    }
 }
 
 enum ProgressInsightKind {

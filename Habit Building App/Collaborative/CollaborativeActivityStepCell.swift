@@ -23,7 +23,7 @@ class CollaborativeActivityStepCell: UITableViewCell {
         cardView.layer.shadowOffset = CGSize(width: 0, height: 4)
 
         stepLabel.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        stepLabel.textColor = .systemBlue
+        stepLabel.textColor = AppTheme.darkGreen
 
         titleLabel.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
         titleLabel.textColor = .label
@@ -46,7 +46,7 @@ class CollaborativeActivityStepCell: UITableViewCell {
         stepImageView.image = UIImage(named: model.imageName)
 
         cardView.backgroundColor = isExpanded
-            ? UIColor.systemBlue.withAlphaComponent(0.08)
+            ? AppTheme.darkGreen.withAlphaComponent(0.08)
             : UIColor.secondarySystemGroupedBackground
     }
     

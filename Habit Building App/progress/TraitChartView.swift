@@ -25,20 +25,20 @@ final class TraitChartView: UIView {
     private func setupUI() {
         centerTitle.font = UIFont.systemFont(ofSize: 34, weight: .heavy)
         centerTitle.textAlignment = .center
-        centerTitle.textColor = .systemGreen
+        centerTitle.textColor = AppTheme.darkGreen
         centerTitle.translatesAutoresizingMaskIntoConstraints = false
 
-        centerSubtitle.text = "Daily Improvement"
+        centerSubtitle.text = "Overall Progress"
         centerSubtitle.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
-        centerSubtitle.textColor = UIColor(red: 0.05, green: 0.08, blue: 0.15, alpha: 1.0)
+        centerSubtitle.textColor = AppTheme.darkGreen
         centerSubtitle.textAlignment = .center
         centerSubtitle.translatesAutoresizingMaskIntoConstraints = false
 
         trendLabel.text = "Based on completed habit days"
         trendLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
-        trendLabel.textColor = .secondaryLabel
+        trendLabel.textColor = AppTheme.darkGreen
         trendLabel.textAlignment = .center
-        trendLabel.backgroundColor = UIColor(red: 0.96, green: 0.97, blue: 0.98, alpha: 1.0)
+        trendLabel.backgroundColor = AppTheme.softGreenBackground
         trendLabel.layer.cornerRadius = 12
         trendLabel.layer.masksToBounds = true
         trendLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -70,7 +70,10 @@ final class TraitChartView: UIView {
         self.summaries = summaries
         let avg = summaries.isEmpty ? 0 : summaries.map(\.percent).reduce(0, +) / Double(summaries.count)
         centerTitle.text = "\(Int(avg.rounded()))%"
-        centerTitle.textColor = summaries.first?.category.color ?? .systemGreen
+        centerTitle.textColor = AppTheme.progressColor(for: avg)
+        trendLabel.text = summaries.contains(where: { $0.percent > 0 })
+            ? "Based on completed habit days"
+            : "Add and complete habits to fill this"
         setNeedsLayout()
     }
 
@@ -107,12 +110,22 @@ final class TraitChartView: UIView {
                 clockwise: true
             )
 
+            let track = CAShapeLayer()
+            track.path = path.cgPath
+            track.strokeColor = summary.category.color.withAlphaComponent(0.18).cgColor
+            track.fillColor = UIColor.clear.cgColor
+            track.lineWidth = lineWidth
+            track.lineCap = .round
+            layer.addSublayer(track)
+
             let shape = CAShapeLayer()
             shape.path = path.cgPath
             shape.strokeColor = summary.category.color.cgColor
             shape.fillColor = UIColor.clear.cgColor
             shape.lineWidth = lineWidth
             shape.lineCap = .round
+            shape.strokeStart = 0
+            shape.strokeEnd = CGFloat(max(0, min(summary.percent, 100)) / 100)
             layer.addSublayer(shape)
 
             let midAngle = currentAngle + (segmentAngle / 2)
@@ -122,7 +135,7 @@ final class TraitChartView: UIView {
             let label = UILabel()
             label.text = "\(Int(summary.percent.rounded()))%"
             label.font = UIFont.systemFont(ofSize: 14, weight: .heavy)
-            label.textColor = UIColor.black.withAlphaComponent(0.8)
+            label.textColor = AppTheme.darkGreen
             label.sizeToFit()
             label.center = CGPoint(x: x, y: y)
             label.transform = CGAffineTransform(rotationAngle: midAngle + .pi/2)
@@ -148,6 +161,8 @@ final class TraitChartView: UIView {
             title.font = UIFont.systemFont(ofSize: 15, weight: .bold)
             title.textColor = summary.category.color
             title.textAlignment = .center
+            title.adjustsFontSizeToFitWidth = true
+            title.minimumScaleFactor = 0.78
             title.translatesAutoresizingMaskIntoConstraints = false
 
             container.addSubview(title)

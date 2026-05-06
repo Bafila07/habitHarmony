@@ -11,6 +11,7 @@ final class HabitDetailViewController: UIViewController {
 
     var habitTitle: String = ""
     var completedDays: Int = 0
+    var elapsedDays: Int = 0
     var totalDays: Int = 30
     var missedDays: Int = 0
     var pendingDays: Int = 0
@@ -19,6 +20,7 @@ final class HabitDetailViewController: UIViewController {
     var completionPercent: Double = 0
 
     var completedDayIndices: Set<Int> = []
+    var dayStates: [HabitDayState] = []
 
     private let titleLabel = UILabel()
     private let progressLabel = UILabel()
@@ -46,7 +48,7 @@ final class HabitDetailViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         setupUI()
         configureData()
     }
@@ -56,12 +58,14 @@ final class HabitDetailViewController: UIViewController {
 
         titleLabel.font = UIFont.systemFont(ofSize: 22, weight: .bold)
         titleLabel.textAlignment = .center
+        titleLabel.textColor = AppTheme.darkGreen
 
         progressLabel.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         progressLabel.textAlignment = .center
+        progressLabel.textColor = AppTheme.darkGreen
 
-        progressBar.progressTintColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
-        progressBar.trackTintColor = .systemGray5
+        progressBar.progressTintColor = AppTheme.primaryGreen
+        progressBar.trackTintColor = AppTheme.lightGreen.withAlphaComponent(0.24)
 
         metricsStackView.axis = .vertical
         metricsStackView.spacing = 8
@@ -121,9 +125,10 @@ final class HabitDetailViewController: UIViewController {
 
         titleLabel.text = habitTitle
 
-        progressLabel.text = "\(completedDays) / \(totalDays) days completed"
+        let trackedDays = elapsedDays > 0 ? elapsedDays : totalDays
+        progressLabel.text = "\(completedDays) / \(max(trackedDays, 1)) elapsed days completed"
 
-        let progress = totalDays == 0 ? 0 : Float(completedDays) / Float(totalDays)
+        let progress = Float(completionPercent / 100)
         progressBar.setProgress(progress, animated: true)
         configureMetrics()
 
@@ -135,11 +140,11 @@ final class HabitDetailViewController: UIViewController {
 
         let firstRow = UIStackView(arrangedSubviews: [
             metricView(title: "Missed", value: "\(missedDays)", color: .systemRed),
-            metricView(title: "Pending", value: "\(pendingDays)", color: .systemOrange)
+            metricView(title: "Pending", value: "\(pendingDays)", color: AppTheme.warning)
         ])
         let secondRow = UIStackView(arrangedSubviews: [
-            metricView(title: "Current Streak", value: "\(currentStreak)", color: .systemGreen),
-            metricView(title: "Best Streak", value: "\(bestStreak)", color: UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0))
+            metricView(title: "Current Streak", value: "\(currentStreak)", color: AppTheme.primaryGreen),
+            metricView(title: "Best Streak", value: "\(bestStreak)", color: AppTheme.darkGreen)
         ])
 
         [firstRow, secondRow].forEach {
@@ -152,8 +157,10 @@ final class HabitDetailViewController: UIViewController {
 
     private func metricView(title: String, value: String, color: UIColor) -> UIView {
         let container = UIView()
-        container.backgroundColor = .secondarySystemBackground
+        container.backgroundColor = AppTheme.cardBackground
         container.layer.cornerRadius = 8
+        container.layer.borderWidth = 1
+        container.layer.borderColor = AppTheme.cardBorder.cgColor
 
         let valueLabel = UILabel()
         valueLabel.text = value
@@ -199,7 +206,7 @@ final class HabitDetailViewController: UIViewController {
 extension HabitDetailViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return totalDays
+        return dayStates.isEmpty ? totalDays : dayStates.count
     }
 
     func collectionView(_ collectionView: UICollectionView,
@@ -207,8 +214,12 @@ extension HabitDetailViewController: UICollectionViewDataSource, UICollectionVie
 
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "DayCell", for: indexPath) as! DayCell
 
-        let isCompleted = completedDayIndices.contains(indexPath.row)
-        cell.configure(day: indexPath.row + 1, isCompleted: isCompleted)
+        if indexPath.row < dayStates.count {
+            cell.configure(state: dayStates[indexPath.row])
+        } else {
+            let isCompleted = completedDayIndices.contains(indexPath.row)
+            cell.configure(day: indexPath.row + 1, isCompleted: isCompleted)
+        }
 
         return cell
     }
@@ -228,6 +239,7 @@ extension HabitDetailViewController: UICollectionViewDataSource, UICollectionVie
 final class DayCell: UICollectionViewCell {
 
     private let label = UILabel()
+    private let iconView = UIImageView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -237,10 +249,18 @@ final class DayCell: UICollectionViewCell {
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
 
         contentView.addSubview(label)
+        contentView.addSubview(iconView)
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.contentMode = .scaleAspectFit
 
         NSLayoutConstraint.activate([
             label.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
+            label.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+
+            iconView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
+            iconView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
+            iconView.widthAnchor.constraint(equalToConstant: 9),
+            iconView.heightAnchor.constraint(equalToConstant: 9)
         ])
 
         contentView.layer.cornerRadius = 8
@@ -254,11 +274,45 @@ final class DayCell: UICollectionViewCell {
         label.text = "\(day)"
 
         if isCompleted {
-            contentView.backgroundColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
+            contentView.backgroundColor = AppTheme.primaryGreen
             label.textColor = .white
         } else {
             contentView.backgroundColor = .systemGray6
             label.textColor = .label
+        }
+        iconView.image = nil
+    }
+
+    func configure(state: HabitDayState) {
+        label.text = "\(state.dayNumber)"
+        iconView.image = nil
+
+        switch state.status {
+        case .approved:
+            contentView.backgroundColor = AppTheme.primaryGreen
+            label.textColor = .white
+            iconView.image = UIImage(systemName: "checkmark")
+            iconView.tintColor = .white
+        case .pendingApproval:
+            contentView.backgroundColor = AppTheme.warning.withAlphaComponent(0.16)
+            label.textColor = AppTheme.warning
+            iconView.image = UIImage(systemName: "clock.fill")
+            iconView.tintColor = AppTheme.warning
+        case .rejected:
+            contentView.backgroundColor = AppTheme.danger.withAlphaComponent(0.12)
+            label.textColor = AppTheme.danger
+            iconView.image = UIImage(systemName: "xmark")
+            iconView.tintColor = AppTheme.danger
+        case .notDone:
+            if state.isFuture {
+                contentView.backgroundColor = AppTheme.lightGreen.withAlphaComponent(0.18)
+                label.textColor = AppTheme.darkGreen.withAlphaComponent(0.58)
+                iconView.image = UIImage(systemName: "lock.fill")
+                iconView.tintColor = AppTheme.darkGreen.withAlphaComponent(0.45)
+            } else {
+                contentView.backgroundColor = UIColor.systemGray6
+                label.textColor = .secondaryLabel
+            }
         }
     }
 }

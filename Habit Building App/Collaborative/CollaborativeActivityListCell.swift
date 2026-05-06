@@ -178,7 +178,7 @@ class CollaborativeActivityListCell: UICollectionViewCell {
 
         statusLabel.layer.cornerRadius = 10
         statusLabel.layer.masksToBounds = true
-        statusLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+        statusLabel.font = UIFont.systemFont(ofSize: 10, weight: .medium)
         
         let playCount = CollaborativeActivityProgressStore.shared.playCount(for: activity.id)
         if playCount == 0 {

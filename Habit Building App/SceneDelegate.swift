@@ -50,7 +50,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             window.rootViewController = todayVC
         }
 
-        window.tintColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
+        window.tintColor = AppTheme.darkGreen
         window.makeKeyAndVisible()
     }
 
@@ -84,4 +84,3 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 
 }
-
