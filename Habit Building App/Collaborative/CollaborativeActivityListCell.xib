@@ -22,6 +22,13 @@
                             <constraint firstAttribute="height" constant="200" id="aH5-Hl-99K"/>
                         </constraints>
                     </imageView>
+                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Not Played" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="abc-12-def" customClass="PaddingLabel" customModule="Habit_Building_App" customModuleProvider="target">
+                        <rect key="frame" x="250" y="12" width="77" height="24"/>
+                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="12"/>
+                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <nil key="highlightedColor"/>
+                    </label>
                     <stackView opaque="NO" contentMode="scaleAspectFill" axis="vertical" distribution="fillProportionally" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="drV-xV-rAd">
                         <rect key="frame" x="12" y="208" width="315" height="97"/>
                         <subviews>
@@ -101,6 +108,8 @@
                 <constraint firstItem="drV-xV-rAd" firstAttribute="top" secondItem="fc5-sk-MwE" secondAttribute="bottom" constant="8" id="hZo-Ae-fRu"/>
                 <constraint firstItem="fc5-sk-MwE" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" id="lZO-3n-PND"/>
                 <constraint firstItem="drV-xV-rAd" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" constant="12" id="rjo-yj-uQy"/>
+                <constraint firstItem="abc-12-def" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" constant="12" id="abc-top-001"/>
+                <constraint firstAttribute="trailing" secondItem="abc-12-def" secondAttribute="trailing" constant="12" id="abc-trl-002"/>
             </constraints>
             <size key="customSize" width="339" height="317"/>
             <connections>
@@ -109,6 +118,7 @@
                 <outlet property="materialsLabel" destination="PY4-3n-GSt" id="dSm-Wt-P4l"/>
                 <outlet property="timeLabel" destination="NUM-gL-Fjz" id="es7-VI-ZfI"/>
                 <outlet property="titleLabel" destination="Pt5-5M-kXO" id="7cX-qs-U80"/>
+                <outlet property="statusLabel" destination="abc-12-def" id="abc-34-ghi"/>
             </connections>
             <point key="canvasLocation" x="245.52238805970148" y="245.42334096109838"/>
         </collectionViewCell>

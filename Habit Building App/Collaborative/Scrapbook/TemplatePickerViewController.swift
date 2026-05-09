@@ -130,9 +130,9 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
     
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
-                        minimumInteritemSpacingForSection section: Int) -> CGFloat { 16 }
+                        minimumInteritemSpacingForSectionAt section: Int) -> CGFloat { 16 }
     
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
-                        minimumLineSpacingForSection section: Int) -> CGFloat { 16 }
+                        minimumLineSpacingForSectionAt section: Int) -> CGFloat { 16 }
 }

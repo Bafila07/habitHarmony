@@ -5,19 +5,71 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     @IBOutlet private weak var collaborativeActivitiesCollectionView: UICollectionView!
 
     private var allActivities: [CollaborativeActivityList] = []
+    private var customActivities: [CollaborativeActivityList] = []
     private var filteredActivities: [CollaborativeActivityList] = []
     private var selectedActivity: CollaborativeActivityList?
+    
+    private var lastDeletedActivity: (activity: CollaborativeActivityList, index: Int)?
+    private var undoTimer: Timer?
+    private let undoView = UIView()
 
     private var selectedTime: String?
     private var selectedAge: String?
     private var selectedMaterial: String?
     private var sortByAgeAscending = true
+    
+    private var isShowingCustom = false
+    
+    private let toggleContainer: UIView = {
+        let v = UIView()
+        v.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.12)
+        v.layer.cornerRadius = 20
+        v.translatesAutoresizingMaskIntoConstraints = false
+        return v
+    }()
+    
+    private let defaultButton: UIButton = {
+        let b = UIButton(type: .system)
+        b.setTitle("Default Activities", for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
+        b.layer.cornerRadius = 14
+        b.translatesAutoresizingMaskIntoConstraints = false
+        return b
+    }()
+    
+    private let customButton: UIButton = {
+        let b = UIButton(type: .system)
+        b.setTitle("Custom Activities", for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
+        b.layer.cornerRadius = 14
+        b.translatesAutoresizingMaskIntoConstraints = false
+        return b
+    }()
+    
+    private let emptyStateView: UIView = {
+        let v = UIView()
+        v.translatesAutoresizingMaskIntoConstraints = false
+        v.isHidden = true
+        return v
+    }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        view.backgroundColor = AppTheme.background
+        collaborativeActivitiesCollectionView.backgroundColor = .clear
+        
         setupData()
         setupCollectionView()
+        setupToggleAndEmptyState()
         setupFilterMenu()
+        setupUndoView()
+        updateToggleUI()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleProgressChange), name: .collaborativeActivityProgressDidChange, object: nil)
+    }
+
+    @objc private func handleProgressChange() {
+        collaborativeActivitiesCollectionView.reloadData()
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
@@ -45,6 +97,225 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             UINib(nibName: "CollaborativeActivityListCell", bundle: nil),
             forCellWithReuseIdentifier: "collaborative_list_cell"
         )
+    }
+        
+    private func setupToggleAndEmptyState() {
+        guard let stackView = collaborativeActivitiesCollectionView.superview as? UIStackView else { return }
+        
+        collaborativeActivitiesCollectionView.contentInset = .zero
+
+        toggleContainer.addSubview(defaultButton)
+        toggleContainer.addSubview(customButton)
+        
+        defaultButton.addTarget(self, action: #selector(toggleTapped(_:)), for: .touchUpInside)
+        customButton.addTarget(self, action: #selector(toggleTapped(_:)), for: .touchUpInside)
+        
+        stackView.insertArrangedSubview(toggleContainer, at: 1)
+        stackView.setCustomSpacing(12, after: toggleContainer)
+        
+        stackView.insertArrangedSubview(emptyStateView, at: 2)
+        
+        let emptyImageView = UIImageView(image: UIImage(systemName: "list.clipboard.fill"))
+        emptyImageView.contentMode = .scaleAspectFit
+        emptyImageView.tintColor = AppTheme.primaryGreen.withAlphaComponent(0.6)
+        emptyImageView.translatesAutoresizingMaskIntoConstraints = false
+        
+        let emptyTitle = UILabel()
+        emptyTitle.text = "Your Custom Activities"
+        emptyTitle.font = .systemFont(ofSize: 20, weight: .bold)
+        emptyTitle.textColor = AppTheme.darkGreen
+        emptyTitle.textAlignment = .center
+        emptyTitle.translatesAutoresizingMaskIntoConstraints = false
+        
+        let emptySubtitle = UILabel()
+        emptySubtitle.text = "Add activities that matter to your family\nand build your own collection."
+        emptySubtitle.font = .systemFont(ofSize: 14, weight: .regular)
+        emptySubtitle.textColor = .secondaryLabel
+        emptySubtitle.textAlignment = .center
+        emptySubtitle.numberOfLines = 0
+        emptySubtitle.translatesAutoresizingMaskIntoConstraints = false
+        
+        let addIconContainer = UIView()
+        addIconContainer.backgroundColor = AppTheme.darkGreen
+        addIconContainer.layer.cornerRadius = 20
+        addIconContainer.translatesAutoresizingMaskIntoConstraints = false
+        
+        let addIcon = UIImageView(image: UIImage(systemName: "plus"))
+        addIcon.tintColor = .white
+        addIcon.translatesAutoresizingMaskIntoConstraints = false
+        addIconContainer.addSubview(addIcon)
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(addCustomActivity))
+        addIconContainer.addGestureRecognizer(tap)
+        addIconContainer.isUserInteractionEnabled = true
+        
+        emptyStateView.addSubview(emptyImageView)
+        emptyStateView.addSubview(addIconContainer)
+        emptyStateView.addSubview(emptyTitle)
+        emptyStateView.addSubview(emptySubtitle)
+        
+        NSLayoutConstraint.activate([
+            toggleContainer.heightAnchor.constraint(equalToConstant: 36),
+            
+            defaultButton.leadingAnchor.constraint(equalTo: toggleContainer.leadingAnchor, constant: 4),
+            defaultButton.topAnchor.constraint(equalTo: toggleContainer.topAnchor, constant: 4),
+            defaultButton.bottomAnchor.constraint(equalTo: toggleContainer.bottomAnchor, constant: -4),
+            defaultButton.widthAnchor.constraint(equalTo: toggleContainer.widthAnchor, multiplier: 0.5, constant: -4),
+            
+            customButton.trailingAnchor.constraint(equalTo: toggleContainer.trailingAnchor, constant: -4),
+            customButton.topAnchor.constraint(equalTo: toggleContainer.topAnchor, constant: 4),
+            customButton.bottomAnchor.constraint(equalTo: toggleContainer.bottomAnchor, constant: -4),
+            customButton.widthAnchor.constraint(equalTo: toggleContainer.widthAnchor, multiplier: 0.5, constant: -4),
+            
+            emptyImageView.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
+            emptyImageView.centerYAnchor.constraint(equalTo: emptyStateView.centerYAnchor, constant: -60),
+            emptyImageView.widthAnchor.constraint(equalToConstant: 100),
+            emptyImageView.heightAnchor.constraint(equalToConstant: 120),
+            
+            addIconContainer.trailingAnchor.constraint(equalTo: emptyImageView.trailingAnchor, constant: 15),
+            addIconContainer.bottomAnchor.constraint(equalTo: emptyImageView.bottomAnchor, constant: 5),
+            addIconContainer.widthAnchor.constraint(equalToConstant: 40),
+            addIconContainer.heightAnchor.constraint(equalToConstant: 40),
+            
+            addIcon.centerXAnchor.constraint(equalTo: addIconContainer.centerXAnchor),
+            addIcon.centerYAnchor.constraint(equalTo: addIconContainer.centerYAnchor),
+            addIcon.widthAnchor.constraint(equalToConstant: 20),
+            addIcon.heightAnchor.constraint(equalToConstant: 20),
+            
+            emptyTitle.topAnchor.constraint(equalTo: emptyImageView.bottomAnchor, constant: 24),
+            emptyTitle.leadingAnchor.constraint(equalTo: emptyStateView.leadingAnchor),
+            emptyTitle.trailingAnchor.constraint(equalTo: emptyStateView.trailingAnchor),
+            
+            emptySubtitle.topAnchor.constraint(equalTo: emptyTitle.bottomAnchor, constant: 8),
+            emptySubtitle.leadingAnchor.constraint(equalTo: emptyStateView.leadingAnchor, constant: 20),
+            emptySubtitle.trailingAnchor.constraint(equalTo: emptyStateView.trailingAnchor, constant: -20)
+        ])
+    }
+    
+    private func setupUndoView() {
+        undoView.backgroundColor = UIColor(white: 0.1, alpha: 0.9)
+        undoView.layer.cornerRadius = 12
+        undoView.translatesAutoresizingMaskIntoConstraints = false
+        undoView.isHidden = true
+        view.addSubview(undoView)
+        
+        let label = UILabel()
+        label.text = "Activity deleted"
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 14)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        
+        let undoBtn = UIButton(type: .system)
+        undoBtn.setTitle("Undo", for: .normal)
+        undoBtn.setTitleColor(AppTheme.primaryGreen, for: .normal)
+        undoBtn.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
+        undoBtn.addTarget(self, action: #selector(undoDelete), for: .touchUpInside)
+        undoBtn.translatesAutoresizingMaskIntoConstraints = false
+        
+        undoView.addSubview(label)
+        undoView.addSubview(undoBtn)
+        
+        NSLayoutConstraint.activate([
+            undoView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -100),
+            undoView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            undoView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            undoView.heightAnchor.constraint(equalToConstant: 50),
+            
+            label.leadingAnchor.constraint(equalTo: undoView.leadingAnchor, constant: 16),
+            label.centerYAnchor.constraint(equalTo: undoView.centerYAnchor),
+            
+            undoBtn.trailingAnchor.constraint(equalTo: undoView.trailingAnchor, constant: -16),
+            undoBtn.centerYAnchor.constraint(equalTo: undoView.centerYAnchor)
+        ])
+    }
+    
+    @objc private func undoDelete() {
+        guard let last = lastDeletedActivity else { return }
+        customActivities.insert(last.activity, at: last.index)
+        lastDeletedActivity = nil
+        hideUndoView()
+        updateToggleUI()
+    }
+    
+    private func showUndoView() {
+        undoView.isHidden = false
+        undoView.alpha = 0
+        UIView.animate(withDuration: 0.3) {
+            self.undoView.alpha = 1
+        }
+        undoTimer?.invalidate()
+        undoTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false) { [weak self] _ in
+            self?.hideUndoView()
+        }
+    }
+    
+    private func hideUndoView() {
+        UIView.animate(withDuration: 0.3, animations: {
+            self.undoView.alpha = 0
+        }) { _ in
+            self.undoView.isHidden = true
+        }
+    }
+
+    @objc private func toggleTapped(_ sender: UIButton) {
+        isShowingCustom = (sender == customButton)
+        updateToggleUI()
+    }
+    
+    private func updateToggleUI() {
+        let activeColor = AppTheme.darkGreen
+        let inactiveColor = UIColor.clear
+        
+        let activeTextColor = UIColor.white
+        let inactiveTextColor = AppTheme.darkGreen.withAlphaComponent(0.7)
+        
+        if isShowingCustom {
+            customButton.backgroundColor = activeColor
+            customButton.setTitleColor(activeTextColor, for: .normal)
+            customButton.tintColor = activeTextColor
+            
+            defaultButton.backgroundColor = inactiveColor
+            defaultButton.setTitleColor(inactiveTextColor, for: .normal)
+            defaultButton.tintColor = inactiveTextColor
+            
+            if customActivities.isEmpty {
+                collaborativeActivitiesCollectionView.isHidden = true
+                emptyStateView.isHidden = false
+            } else {
+                collaborativeActivitiesCollectionView.isHidden = false
+                emptyStateView.isHidden = true
+            }
+            
+            let addBtn = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: self, action: #selector(addCustomActivity))
+            addBtn.tintColor = activeColor
+            navigationItem.rightBarButtonItem = addBtn
+            
+        } else {
+            defaultButton.backgroundColor = activeColor
+            defaultButton.setTitleColor(activeTextColor, for: .normal)
+            defaultButton.tintColor = activeTextColor
+            
+            customButton.backgroundColor = inactiveColor
+            customButton.setTitleColor(inactiveTextColor, for: .normal)
+            customButton.tintColor = inactiveTextColor
+            
+            collaborativeActivitiesCollectionView.isHidden = false
+            emptyStateView.isHidden = true
+            
+            setupFilterMenu()
+        }
+        applyAdvancedFilter()
+    }
+    
+    @objc private func addCustomActivity() {
+        let vc = AddCustomActivityViewController()
+        vc.delegate = self
+        vc.modalPresentationStyle = .formSheet
+        if let sheet = vc.sheetPresentationController {
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
+        }
+        present(vc, animated: true)
     }
 
     private func setupFilterMenu() {
@@ -97,6 +368,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             primaryAction: nil,
             menu: menu
         )
+        navigationItem.rightBarButtonItem?.tintColor = AppTheme.darkGreen
     }
 
     private func handleFilterTap(
@@ -194,7 +466,9 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     }
 
     private func applyAdvancedFilter() {
-        filteredActivities = allActivities.filter { activity in
+        let source = isShowingCustom ? customActivities : allActivities
+        
+        filteredActivities = source.filter { activity in
             var matches = true
 
             if let time = selectedTime {
@@ -235,7 +509,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
                 heightDimension: .fractionalHeight(1.0)
             )
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
-            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
+            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 4, bottom: 12, trailing: 4)
 
             let groupSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
@@ -256,8 +530,6 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     }
 }
 
-// MARK: - UICollectionViewDataSource
-
 extension CollaborativeActivitiesListViewController: UICollectionViewDataSource {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -275,17 +547,65 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDataSource 
 
         let activity = filteredActivities[indexPath.item]
         cell.configureCell(with: activity)
-
+        
+        cell.isDeletable = isShowingCustom
+        cell.onDelete = { [weak self] confirm in
+            if confirm {
+                self?.confirmDelete(at: indexPath)
+            } else {
+                self?.performDelete(at: indexPath)
+            }
+        }
+        
         return cell
     }
 }
 
-// MARK: - UICollectionViewDelegate
-
 extension CollaborativeActivitiesListViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        selectedActivity = filteredActivities[indexPath.item]
-        performSegue(withIdentifier: "collaborative_to_steps", sender: self)
+        let activity = filteredActivities[indexPath.item]
+        let vc = CollaborativeActivityStepsViewController()
+        vc.activity = activity
+        navigationController?.pushViewController(vc, animated: true)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
+        guard isShowingCustom else { return nil }
+        
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            let delete = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in
+                self?.confirmDelete(at: indexPath)
+            }
+            return UIMenu(title: "", children: [delete])
+        }
+    }
+    
+    private func confirmDelete(at indexPath: IndexPath) {
+        let alert = UIAlertController(title: "Delete this activity?", message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            self?.performDelete(at: indexPath)
+        })
+        present(alert, animated: true)
+    }
+    
+    private func performDelete(at indexPath: IndexPath) {
+        guard indexPath.item < filteredActivities.count else { return }
+        let activity = filteredActivities[indexPath.item]
+        if let index = customActivities.firstIndex(where: { $0.id == activity.id }) {
+            lastDeletedActivity = (activity, index)
+            customActivities.remove(at: index)
+            view.bringSubviewToFront(undoView)
+            showUndoView()
+            updateToggleUI()
+        }
+    }
+}
+
+extension CollaborativeActivitiesListViewController: AddCustomActivityDelegate {
+    func didAddCustomActivity(_ activity: CollaborativeActivityList) {
+        customActivities.append(activity)
+        updateToggleUI()
     }
 }

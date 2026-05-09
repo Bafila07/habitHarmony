@@ -12,152 +12,120 @@ class HabitListCell: UICollectionViewCell {
 
     @IBOutlet weak var iconImage: UIImageView!
     @IBOutlet weak var titleLabel: UILabel!
-    @IBOutlet weak var traitLabel1: TagPaddingLabel!
-    @IBOutlet weak var traitLabel2: TagPaddingLabel!
-    @IBOutlet weak var traitLabel3: TagPaddingLabel!
+    @IBOutlet weak var traitLabel1: UILabel!
     @IBOutlet weak var mainCardView: UIStackView!
-    @IBOutlet weak var infoButton: UIButton!
-
-    var onInfoTapped: (() -> Void)?
+    @IBOutlet weak var checkmarkImage: UIImageView!
     
+    var onInfoTapped: (() -> Void)?
+    private var infoButton: UIButton?
 
     override func awakeFromNib() {
         super.awakeFromNib()
 
         setupCardUI()
-        setupTraitCapsules()
         setupIconBox()
-        setupInfoButton()
-        repositionInfoButton()
 
-        titleLabel.font = .systemFont(ofSize: 20, weight: .semibold)
+        titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
         titleLabel.textColor = .label
+        
+        traitLabel1.font = .systemFont(ofSize: 13, weight: .medium)
+        traitLabel1.textColor = .secondaryLabel
+        traitLabel1.adjustsFontSizeToFitWidth = true
+        traitLabel1.minimumScaleFactor = 0.80
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        onInfoTapped = nil
     }
 
-    @IBAction func infoButtonTapped(_ sender: UIButton) {
-        onInfoTapped?()
-    }
-
-    func configureCell(with habit: HabitList) {
-        let iconConfig = UIImage.SymbolConfiguration(pointSize: 24, weight: .regular)
+    func configureCell(with habit: HabitList, index: Int) {
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: 26, weight: .regular)
         iconImage.image = UIImage(systemName: habit.icon, withConfiguration: iconConfig)
         titleLabel.text = habit.title
         
-        let traits = habit.traits
-        configureTraitLabel(traitLabel1, trait: traits[safe: 0])
-        configureTraitLabel(traitLabel2, trait: traits[safe: 1])
-        configureTraitLabel(traitLabel3, trait: traits[safe: 2])
+        let traitsText = habit.traits.map { $0.title }.joined(separator: " • ")
+        traitLabel1.text = traitsText
+        
+        let colorIndex = index % 5
+        applyTheme(for: colorIndex)
+    }
+    
+    func setSelectionState(isSelected: Bool) {
+        if isSelected {
+            checkmarkImage.image = UIImage(systemName: "checkmark.circle.fill")
+            checkmarkImage.tintColor = AppTheme.darkGreen
+        } else {
+            checkmarkImage.image = UIImage(systemName: "circle")
+            checkmarkImage.tintColor = .systemGray4
+        }
     }
 }
 
 private extension HabitListCell {
     func setupCardUI() {
         // Card shape on contentView; shadow on cell layer.
-        contentView.layer.cornerRadius = 20
+        contentView.layer.cornerRadius = 16
         contentView.layer.masksToBounds = true
-//        contentView.backgroundColor = UIColor.systemGray6
         contentView.backgroundColor = UIColor.systemGray.withAlphaComponent(0.08)
 
         layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.08
-        layer.shadowOffset = CGSize(width: 0, height: 4)
-        layer.shadowRadius = 10
+        layer.shadowOpacity = 0.04
+        layer.shadowOffset = CGSize(width: 0, height: 2)
+        layer.shadowRadius = 6
         layer.masksToBounds = false
 
         // Use layoutMargins on the stack view to create internal padding.
         mainCardView.isLayoutMarginsRelativeArrangement = true
-        mainCardView.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        mainCardView.layoutMargins = UIEdgeInsets(top: 12, left: 10, bottom: 12, right: 10)
+        
+        // Find the inner horizontal stack view and reduce its spacing to maximize text width
+        if let innerStack = mainCardView.arrangedSubviews.first as? UIStackView {
+            innerStack.spacing = 8
+            
+            // Add Info button
+            let infoBtn = UIButton(type: .system)
+            infoBtn.setImage(UIImage(systemName: "info.circle"), for: .normal)
+            infoBtn.translatesAutoresizingMaskIntoConstraints = false
+            infoBtn.addTarget(self, action: #selector(infoButtonTapped), for: .touchUpInside)
+            
+            NSLayoutConstraint.activate([
+                infoBtn.widthAnchor.constraint(equalToConstant: 20),
+                infoBtn.heightAnchor.constraint(equalToConstant: 20)
+            ])
+            
+            let count = innerStack.arrangedSubviews.count
+            innerStack.insertArrangedSubview(infoBtn, at: count - 1)
+            self.infoButton = infoBtn
+        }
+    }
+    
+    @objc private func infoButtonTapped() {
+        onInfoTapped?()
     }
 
     func setupIconBox() {
         iconImage.backgroundColor = .white
-        iconImage.layer.cornerRadius = 18
+        iconImage.layer.cornerRadius = 14
         iconImage.clipsToBounds = true
         iconImage.contentMode = .center
-        iconImage.tintColor = .systemBlue
+        iconImage.tintColor = AppTheme.darkGreen
     }
 
-    func setupInfoButton() {
-        var config = UIButton.Configuration.plain()
-        let infoSymbolConfig = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-        config.image = UIImage(systemName: "info.circle", withConfiguration: infoSymbolConfig)
-        config.baseForegroundColor = .secondaryLabel
-        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-        infoButton.configuration = config
-        infoButton.backgroundColor = .clear
-    }
-
-    func repositionInfoButton() {
-        guard let superview = infoButton.superview else { return }
-
-        if let stackView = superview as? UIStackView {
-            stackView.removeArrangedSubview(infoButton)
-        }
-
-        infoButton.removeFromSuperview()
-        contentView.addSubview(infoButton)
-        infoButton.translatesAutoresizingMaskIntoConstraints = false
-
-        NSLayoutConstraint.activate([
-            infoButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 16),
-            infoButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            infoButton.widthAnchor.constraint(equalToConstant: 22),
-            infoButton.heightAnchor.constraint(equalToConstant: 22)
-        ])
-    }
-
-    func setupTraitCapsules() {
-        [traitLabel1, traitLabel2, traitLabel3].forEach { label in
-            label.backgroundColor = UIColor.white.withAlphaComponent(0.4)
-            label.layer.borderWidth = 0.5
-            label.layer.borderColor = UIColor.systemGray4.cgColor
-
-            label.textColor = .systemBlue
-            label.font = .systemFont(ofSize: 12, weight: .medium)
-
-            label.textAlignment = .center
-            label.layer.cornerRadius = 10
-            label.layer.masksToBounds = true
-            label.numberOfLines = 1
-            label.lineBreakMode = .byTruncatingTail
-            label.allowsDefaultTighteningForTruncation = true
-            label.baselineAdjustment = .alignCenters
-            label.adjustsFontSizeToFitWidth = true
-            label.minimumScaleFactor = 0.85
-
-            label.topInset = 5
-            label.bottomInset = 5
-            label.leftInset = 10
-            label.rightInset = 10
-        }
-    }
-
-    func configureTraitLabel(_ label: UILabel, trait: HabitTrait?) {
-        guard let trait else {
-            label.attributedText = nil
-            label.text = nil
-            return
-        }
-
-        let baseFont = label.font ?? .systemFont(ofSize: 14, weight: .medium)
-        let iconConfig = UIImage.SymbolConfiguration(pointSize: baseFont.pointSize, weight: .regular)
-        let traitIconImage = UIImage(systemName: trait.icon, withConfiguration: iconConfig)?
-            .withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal)
-
-        let attachment = NSTextAttachment()
-        attachment.image = traitIconImage
+    func applyTheme(for index: Int) {
+        let themes = [
+            (bg: UIColor(hex: "#F5EEFE"), iconBg: UIColor(hex: "#EAD7FD"), iconTint: UIColor(hex: "#8B3DFF")), // Purple
+            (bg: UIColor(hex: "#FFF4E5"), iconBg: UIColor(hex: "#FFE4C4"), iconTint: UIColor(hex: "#FF8C00")), // Orange
+            (bg: UIColor(hex: "#E8F8F5"), iconBg: UIColor(hex: "#D1F2EB"), iconTint: UIColor(hex: "#1ABC9C")), // Green
+            (bg: UIColor(hex: "#FDEDEC"), iconBg: UIColor(hex: "#FADBD8"), iconTint: UIColor(hex: "#E74C3C")), // Red/Pink
+            (bg: UIColor(hex: "#EBF5FB"), iconBg: UIColor(hex: "#D6EAF8"), iconTint: UIColor(hex: "#3498DB"))  // Blue
+        ]
         
+        let theme = themes[index % themes.count]
         
-        // Nudge down slightly so it aligns with text baseline.
-        attachment.bounds = CGRect(x: 0, y: -1, width: baseFont.pointSize, height: baseFont.pointSize)
-        let attributed = NSMutableAttributedString(attachment: attachment)
-        attributed.append(NSAttributedString(string: "  \(trait.title)"))
-        label.attributedText = attributed
+        contentView.backgroundColor = theme.bg
+        iconImage.backgroundColor = theme.iconBg
+        iconImage.tintColor = theme.iconTint
+        infoButton?.tintColor = theme.iconTint
     }
 }
 
@@ -167,5 +135,4 @@ private extension Array {
         return self[index]
     }
 }
-
 

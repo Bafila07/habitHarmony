@@ -13,10 +13,14 @@ enum ScrapbookCollageRenderer {
         "frame1": TemplateConfig(
             backgroundImage: "frame1",
             slots: [
-                (0.10, 0.12, 0.36, 0.24, -0.06),
-                (0.50, 0.15, 0.34, 0.24, 0.05),
-                (0.14, 0.50, 0.30, 0.20, -0.03),
-                (0.52, 0.55, 0.29, 0.20, 0.04)
+                // Top-left polaroid (tilted slightly left)
+                (0.03, 0.04, 0.44, 0.28, -0.06),
+                // Top-right polaroid (tilted slightly right)
+                (0.46, 0.08, 0.46, 0.28, 0.05),
+                // Bottom-left large polaroid
+                (0.02, 0.43, 0.52, 0.38, -0.03),
+                // Bottom-right smaller polaroid
+                (0.50, 0.50, 0.44, 0.28, 0.04)
             ]
         ),
         "frame2": TemplateConfig(
@@ -149,7 +153,12 @@ final class ScrapbookViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
-        guard !hasStartedCaptureFlow else { return }
+        guard !hasStartedCaptureFlow else {
+            if navigationController?.topViewController == self {
+                closeCaptureFlow(animated: false)
+            }
+            return
+        }
         hasStartedCaptureFlow = true
         presentDetailsSheet()
     }
@@ -238,7 +247,7 @@ final class ScrapbookViewController: UIViewController {
                 descriptionText: momentDescription,
                 date: Date(),
                 shareAction: { [weak self] preview in
-                    self?.presentSaveOptions(from: preview)
+                    self?.finalizeSave(saveToMemories: true, saveToPhotos: false, presenter: preview)
                 }
             )
 
@@ -319,6 +328,7 @@ final class CaptureMomentDetailsViewController: UIViewController {
     private let initialTitle: String
     private let initialTag: String
     private let initialDescription: String
+    private var didAction = false
 
     private let stackView: UIStackView = {
         let stackView = UIStackView()
@@ -366,20 +376,6 @@ final class CaptureMomentDetailsViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         title = "Activity Moment"
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "xmark"),
-            style: .plain,
-            target: self,
-            action: #selector(cancelTapped)
-        )
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "checkmark"),
-            style: .done,
-            target: self,
-            action: #selector(doneTapped)
-        )
-        navigationItem.leftBarButtonItem?.tintColor = .black
-        navigationItem.rightBarButtonItem?.tintColor = .systemBlue
         setupUI()
         mediaToolbar.onCameraTapped = { [weak self] in
             self?.handleCameraTapped()
@@ -389,6 +385,13 @@ final class CaptureMomentDetailsViewController: UIViewController {
         }
         setupMediaToolbar()
         configure()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if (navigationController?.isBeingDismissed == true || isBeingDismissed) && !didAction {
+            onCancel?()
+        }
     }
 
     private func setupUI() {
@@ -585,6 +588,7 @@ extension CaptureMomentDetailsViewController: PHPickerViewControllerDelegate {
             provider.loadObject(ofClass: UIImage.self) { image, _ in
                 DispatchQueue.main.async {
                     guard let image = image as? UIImage else { return }
+                    self?.didAction = true
                     self?.dismiss(animated: true) {
                         self?.onImagePicked?(image)
                     }
@@ -602,6 +606,7 @@ extension CaptureMomentDetailsViewController: UIImagePickerControllerDelegate, U
         }
 
         dismiss(animated: true) { [weak self] in
+            self?.didAction = true
             self?.dismiss(animated: true) {
                 self?.onImagePicked?(image)
             }

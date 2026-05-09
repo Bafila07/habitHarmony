@@ -10,7 +10,7 @@ final class TodayViewController: UIViewController {
         let label = UILabel()
         label.text = "Home"
         label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
-        label.textColor = .black
+        label.textColor = AppTheme.darkGreen
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -25,6 +25,7 @@ final class TodayViewController: UIViewController {
     private var habits: [Habit] = []
     private var selectedDate = Date()
     private var memoryMonths: [MemoryMonthDisplay] = []
+    private var expandedHabitIDs = Set<String>()
     private var visibleSections: [Section] {
         var sections: [Section] = []
         if !memoryMonths.isEmpty {
@@ -40,9 +41,13 @@ final class TodayViewController: UIViewController {
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
+        view.backgroundColor = AppTheme.background
         setupTableView()
         observeMemoryChanges()
+        observeHabitChanges()
     }
+    
+    
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -51,6 +56,11 @@ final class TodayViewController: UIViewController {
         navigationController?.navigationBar.prefersLargeTitles = false
         loadMemories()
         reloadHabits()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        checkAndShowWeekendRewardAlert()
     }
 
     override func viewDidLayoutSubviews() {
@@ -85,6 +95,8 @@ final class TodayViewController: UIViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 74
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
+        tableView.backgroundColor = AppTheme.background
+        tableView.separatorStyle = .none
         configureHomeHeader()
     }
 
@@ -129,6 +141,15 @@ final class TodayViewController: UIViewController {
         )
     }
 
+    private func observeHabitChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
+    }
+
 
     @IBAction private func addButtonTapped(_ sender: UIButton) {
         let storyboard = UIStoryboard(name: "Temp", bundle: nil)
@@ -149,6 +170,11 @@ final class TodayViewController: UIViewController {
 
     @objc private func memoryAdded() {
         loadMemories()
+    }
+
+    @objc private func habitDataChanged() {
+        habits = HabitDataModel.shared.getHabits(for: selectedDate)
+        tableView.reloadData()
     }
 
     @objc private func templatesButtonTapped() {
@@ -217,6 +243,23 @@ final class TodayViewController: UIViewController {
         reloadHabits()
     }
 
+    private func updateDayStatus(for habit: Habit, date: Date, status: HabitStatus) {
+        HabitDataModel.shared.updateHabitStatus(
+            habitId: habit.habitId,
+            status: status,
+            for: date
+        )
+
+        switch status {
+        case .approved:
+            HabitStore.shared.parentApproved(habitId: habit.habitId, for: date)
+        case .rejected:
+            HabitStore.shared.parentRejected(habitId: habit.habitId, for: date)
+        case .notDone, .pendingApproval:
+            HabitStore.shared.onHabitsUpdated?()
+        }
+    }
+
     private func confirmDeleteHabit(_ habit: Habit, completion: @escaping () -> Void) {
         let alert = UIAlertController(
             title: "Delete Habit?",
@@ -242,7 +285,7 @@ final class TodayViewController: UIViewController {
         let calendar = Calendar.current
 
         if calendar.isDateInToday(selectedDate) {
-            return "Today's Habit Check"
+            return "Habit Check"
         }
 
         let formatter = DateFormatter()
@@ -255,6 +298,29 @@ final class TodayViewController: UIViewController {
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         return formatter.string(from: selectedDate)
+    }
+
+    private func checkAndShowWeekendRewardAlert() {
+        let calendar = Calendar.current
+        let weekday = calendar.component(.weekday, from: Date())
+        guard weekday == 1 || weekday == 7 else { return }
+
+        let todayKey = Habit.dateKey(for: Date())
+        let storageKey = "habitHarmony.weekendRewardAlertShownDate"
+        guard UserDefaults.standard.string(forKey: storageKey) != todayKey else { return }
+
+        let alert = UIAlertController(
+            title: "Weekend Reward!",
+            message: "It's the weekend! Don't forget to give your child a small reward or plan a fun activity to celebrate their consistency this week.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Got it!", style: .default) { _ in
+            UserDefaults.standard.set(todayKey, forKey: storageKey)
+        })
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.present(alert, animated: true)
+        }
     }
 }
 
@@ -304,7 +370,10 @@ extension TodayViewController: UITableViewDataSource {
                 for: indexPath
             ) as! InlineCalendarTableViewCell
 
-            cell.configure(selectedDate: selectedDate)
+            cell.configure(
+                selectedDate: selectedDate,
+                scheduledDates: HabitDataModel.shared.allAssignedDates()
+            )
             cell.onDateSelected = { [weak self] date in
                 self?.selectedDate = date
                 self?.reloadHabits()
@@ -323,7 +392,15 @@ extension TodayViewController: UITableViewDataSource {
                 withIdentifier: "HabitTableViewCell",
                 for: indexPath
             ) as! HabitTableViewCell
-            cell.configure(with: habits[indexPath.row])
+            let habit = habits[indexPath.row]
+            cell.configure(
+                with: habit,
+                isExpanded: expandedHabitIDs.contains(habit.habitId),
+                dayStates: HabitDataModel.shared.dayStates(for: habit.habitId)
+            )
+            cell.onDayStatusChanged = { [weak self] date, status in
+                self?.updateDayStatus(for: habit, date: date, status: status)
+            }
             return cell
         }
     }
@@ -386,12 +463,12 @@ extension TodayViewController: UITableViewDelegate {
         let label = UILabel()
         label.font = UIFont.boldSystemFont(ofSize: 20)
         label.text = habitsHeaderTitle()
-        label.textColor = .black
+        label.textColor = AppTheme.darkGreen
         label.translatesAutoresizingMaskIntoConstraints = false
 
         let templatesButton = UIButton(type: .system)
         templatesButton.setImage(UIImage(systemName: "photo.artframe"), for: .normal)
-        templatesButton.tintColor = .black
+        templatesButton.tintColor = AppTheme.darkGreen
         templatesButton.translatesAutoresizingMaskIntoConstraints = false
         templatesButton.addTarget(self, action: #selector(templatesButtonTapped), for: .touchUpInside)
 
@@ -428,7 +505,31 @@ extension TodayViewController: UITableViewDelegate {
             return
         }
 
-        showApprovalPopup(for: habits[indexPath.row])
+        let habit = habits[indexPath.row]
+        if expandedHabitIDs.contains(habit.habitId) {
+            expandedHabitIDs.remove(habit.habitId)
+        } else {
+            expandedHabitIDs.insert(habit.habitId)
+        }
+
+        guard let cell = tableView.cellForRow(at: indexPath) as? HabitTableViewCell else {
+            tableView.reloadRows(at: [indexPath], with: .automatic)
+            return
+        }
+
+        let isExpanded = expandedHabitIDs.contains(habit.habitId)
+        cell.setExpanded(isExpanded, animated: true)
+        UIView.animate(
+            withDuration: 0.55,
+            delay: 0,
+            usingSpringWithDamping: 0.82,
+            initialSpringVelocity: 0.4,
+            options: [.curveEaseInOut, .allowUserInteraction],
+            animations: {
+                tableView.beginUpdates()
+                tableView.endUpdates()
+            }
+        )
     }
 }
 
@@ -450,7 +551,7 @@ final class MonthMemoriesViewController: UIViewController {
         layout.sectionInset = UIEdgeInsets(top: 16, left: 16, bottom: 88, right: 16)
 
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = .systemBackground
+        collectionView.backgroundColor = AppTheme.background
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.dataSource = self
         collectionView.delegate = self
@@ -490,7 +591,7 @@ final class MonthMemoriesViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "rectangle.3.group"),
             style: .plain,
@@ -674,7 +775,7 @@ final class MonthMemoryCell: UICollectionViewCell {
 
     private let selectionBadge: UIImageView = {
         let imageView = UIImageView()
-        imageView.tintColor = .systemBlue
+        imageView.tintColor = AppTheme.darkGreen
         imageView.backgroundColor = .white
         imageView.layer.cornerRadius = 14
         imageView.clipsToBounds = true
@@ -750,7 +851,7 @@ final class MonthMemoryCell: UICollectionViewCell {
         dateLabel.text = formatter.string(from: memory.date)
 
         imageView.layer.borderWidth = isPicked ? 3 : 0
-        imageView.layer.borderColor = UIColor.systemBlue.cgColor
+        imageView.layer.borderColor = AppTheme.darkGreen.cgColor
         selectionBadge.isHidden = !isPicked
         selectionBadge.image = UIImage(systemName: "checkmark.circle.fill")
     }

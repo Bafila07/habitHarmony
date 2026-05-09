@@ -20,6 +20,7 @@ final class InlineCalendarTableViewCell: UITableViewCell {
     private var selectedIndex: Int?
     private var baseDate = Date()
     private var selectedDate = Date()
+    private var scheduledDateKeys = Set<String>()
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -37,8 +38,9 @@ final class InlineCalendarTableViewCell: UITableViewCell {
         }
     }
 
-    func configure(selectedDate: Date) {
+    func configure(selectedDate: Date, scheduledDates: [Date] = []) {
         self.selectedDate = selectedDate
+        scheduledDateKeys = Set(scheduledDates.map { Habit.dateKey(for: $0) })
         baseDate = selectedDate
         setupDates()
         updateMonthLabel()
@@ -106,12 +108,12 @@ final class InlineCalendarTableViewCell: UITableViewCell {
 
         monthLabel.text = formatter.string(from: baseDate)
         monthLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
-        monthLabel.textColor = UIColor(red: 0.08, green: 0.13, blue: 0.29, alpha: 1.0)
+        monthLabel.textColor = AppTheme.darkGreen
     }
 
     private func styleContainer() {
         backgroundColor = .clear
-        contentView.backgroundColor = UIColor(red: 0.96, green: 0.95, blue: 1.0, alpha: 1.0)
+        contentView.backgroundColor = AppTheme.softGreenBackground
         contentView.layer.cornerRadius = 28
         contentView.layer.masksToBounds = true
         layer.shadowColor = UIColor.clear.cgColor
@@ -123,7 +125,7 @@ final class InlineCalendarTableViewCell: UITableViewCell {
                 return
             }
 
-            button.backgroundColor = .white
+            button.backgroundColor = AppTheme.cardBackground
             button.layer.cornerRadius = 15
             button.layer.masksToBounds = false
             button.layer.shadowColor = UIColor.black.withAlphaComponent(0.06).cgColor
@@ -137,7 +139,7 @@ final class InlineCalendarTableViewCell: UITableViewCell {
                 blue: 0.97,
                 alpha: 1.0
             ).cgColor
-            button.tintColor = UIColor(red: 0.34, green: 0.36, blue: 0.44, alpha: 1.0)
+            button.tintColor = AppTheme.darkGreen
             button.setPreferredSymbolConfiguration(
                 UIImage.SymbolConfiguration(pointSize: 12, weight: .bold),
                 forImageIn: .normal
@@ -212,12 +214,19 @@ extension InlineCalendarTableViewCell: UICollectionViewDataSource {
         let date = dates[indexPath.item]
         let normalizedDate = calendar.startOfDay(for: date)
         let normalizedSelectedDate = calendar.startOfDay(for: selectedDate)
+        let today = calendar.startOfDay(for: Date())
+        let isScheduled = scheduledDateKeys.contains(Habit.dateKey(for: normalizedDate))
+        let isFuture = normalizedDate > today
 
         let visualState: DateCollectionViewCell.VisualState
         if indexPath.item == selectedIndex {
             visualState = .selected
-        } else if normalizedDate > normalizedSelectedDate {
+        } else if isScheduled && !isFuture {
+            visualState = .active
+        } else if isScheduled && isFuture {
             visualState = .upcoming
+        } else if normalizedDate > normalizedSelectedDate || isFuture {
+            visualState = .locked
         } else {
             visualState = .past
         }
@@ -232,8 +241,13 @@ extension InlineCalendarTableViewCell: UICollectionViewDataSource {
 extension InlineCalendarTableViewCell: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let date = Calendar.current.startOfDay(for: dates[indexPath.item])
+        let isScheduled = scheduledDateKeys.contains(Habit.dateKey(for: date))
+        let isFuture = date > Calendar.current.startOfDay(for: Date())
+        guard isScheduled, !isFuture else { return }
+
         selectedIndex = indexPath.item
-        selectedDate = dates[indexPath.item]
+        selectedDate = date
 
         UIView.performWithoutAnimation {
             collectionView.reloadData()

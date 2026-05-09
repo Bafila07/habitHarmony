@@ -16,30 +16,48 @@ final class ProgressViewController: UIViewController {
     private let gridInsets = UIEdgeInsets(top: 12, left: 16, bottom: 16, right: 16)
     private let gridSpacing: CGFloat = 12
 
-    // Header UI
     private let headerView = UIView()
     private let headerTitleLabel = UILabel()
+    private let headerMetricLabel = UILabel()
     private let headerChevron = UIImageView()
 
-    // Data
-    private var insights: [(title: String, percent: Int, message: String)] = [
-        ("Hydration", 50, "Drink more water 💧"),
-        ("Fitness", 80, "Great consistency 🏃"),
-        ("Learning", 60, "Keep reading 📚"),
-        ("Responsibility", 75, "Helping regularly ❤️")
-    ]
+    private let progressManager = ProgressManager.shared
+    private var insights: [ProgressInsight] = []
+    private var overview: ProgressOverview?
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        title = "Progress"
+        view.backgroundColor = AppTheme.background
         setupChart()
         setupHeader()
         setupCollectionView()
+        observeHabitChanges()
+        loadData()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         loadData()
     }
 
     // MARK: - Chart
     private func setupChart() {
+        chartContainerView.backgroundColor = AppTheme.cardBackground
+        chartContainerView.layer.cornerRadius = 24
+        chartContainerView.layer.cornerCurve = .continuous
+        chartContainerView.layer.shadowColor = UIColor.black.cgColor
+        chartContainerView.layer.shadowOpacity = 0.06
+        chartContainerView.layer.shadowRadius = 12
+        chartContainerView.layer.shadowOffset = CGSize(width: 0, height: 6)
+        chartContainerView.layer.borderWidth = 1
+        chartContainerView.layer.borderColor = AppTheme.cardBorder.cgColor
+
         traitChartView.translatesAutoresizingMaskIntoConstraints = false
         chartContainerView.addSubview(traitChartView)
 
@@ -49,40 +67,71 @@ final class ProgressViewController: UIViewController {
             traitChartView.leadingAnchor.constraint(equalTo: chartContainerView.leadingAnchor),
             traitChartView.trailingAnchor.constraint(equalTo: chartContainerView.trailingAnchor)
         ])
+
+        chartContainerView.isUserInteractionEnabled = true
+        chartContainerView.addGestureRecognizer(
+            UITapGestureRecognizer(target: self, action: #selector(openTraitDetails))
+        )
     }
 
     // MARK: - Header
     private func setupHeader() {
-
         headerView.translatesAutoresizingMaskIntoConstraints = false
         headerTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        headerMetricLabel.translatesAutoresizingMaskIntoConstraints = false
         headerChevron.translatesAutoresizingMaskIntoConstraints = false
 
-        headerTitleLabel.text = "Today’s Best Activities"
-        headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .semibold)
+        headerTitleLabel.text = "Habit Insights"
+        headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        headerTitleLabel.textColor = AppTheme.darkGreen
 
-        headerChevron.image = UIImage(systemName: "chevron.right")
-        headerChevron.tintColor = .systemGray3
+        headerMetricLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        headerMetricLabel.textColor = AppTheme.mutedText
+        headerMetricLabel.textAlignment = .right
+
+        // Refined Chevron Setup
+        let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+        headerChevron.image = UIImage(systemName: "chevron.right", withConfiguration: config)
+        headerChevron.tintColor = AppTheme.darkGreen.withAlphaComponent(0.5)
+        headerChevron.contentMode = .scaleAspectFit
 
         view.addSubview(headerView)
         headerView.addSubview(headerTitleLabel)
+        headerView.addSubview(headerMetricLabel)
         headerView.addSubview(headerChevron)
 
         NSLayoutConstraint.activate([
-            headerView.topAnchor.constraint(equalTo: chartContainerView.bottomAnchor, constant: 12),
-            headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            headerView.topAnchor.constraint(equalTo: chartContainerView.bottomAnchor, constant: 20),
+            headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             headerView.heightAnchor.constraint(equalToConstant: 30),
 
             headerTitleLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor),
             headerTitleLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
 
+            // Constrain Chevron Size and Position
             headerChevron.trailingAnchor.constraint(equalTo: headerView.trailingAnchor),
-            headerChevron.centerYAnchor.constraint(equalTo: headerView.centerYAnchor)
+            headerChevron.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            headerChevron.widthAnchor.constraint(equalToConstant: 12),
+            headerChevron.heightAnchor.constraint(equalToConstant: 12),
+
+            headerMetricLabel.trailingAnchor.constraint(equalTo: headerChevron.leadingAnchor, constant: -8),
+            headerMetricLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            headerMetricLabel.leadingAnchor.constraint(greaterThanOrEqualTo: headerTitleLabel.trailingAnchor, constant: 12)
         ])
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(openAllHabits))
         headerView.addGestureRecognizer(tap)
+        headerView.isUserInteractionEnabled = true
+    }
+
+    private func observeHabitChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
     }
 
     @objc private func openAllHabits() {
@@ -90,18 +139,33 @@ final class ProgressViewController: UIViewController {
         navigationController?.pushViewController(vc, animated: true)
     }
 
+    @objc private func openTraitDetails() {
+        let vc = TraitDetailsViewController()
+        navigationController?.pushViewController(vc, animated: true)
+    }
+
+    @objc private func habitDataChanged() {
+        loadData()
+    }
+
     // MARK: - Data
     private func loadData() {
-        traitChartView.configure(with: [
-            "Discipline": 80,
-            "Consistency": 65,
-            "Focus": 72,
-            "Order": 30,
-            "Awareness": 50,
-            "Health": 80,
-            "Self-Control": 60,
-            "Responsibility": 100
-        ])
+        overview = progressManager.overview()
+        traitChartView.configure(with: progressManager.topCategorySummaries())
+        insights = progressManager.insights()
+        updateOverviewLabel()
+
+        collectionView.reloadData()
+    }
+
+    private func updateOverviewLabel() {
+        guard let overview else {
+            headerMetricLabel.text = nil
+            return
+        }
+
+        let percent = Int(overview.percent.rounded())
+        headerMetricLabel.text = "\(overview.activeHabits) active • \(percent)%"
     }
 
     // MARK: - CollectionView
@@ -115,8 +179,8 @@ final class ProgressViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.backgroundColor = .clear
+        collectionView.alwaysBounceVertical = true
 
-        // Disable storyboard self-sizing (estimatedItemSize=Automatic) so the 2-column grid aligns perfectly.
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
             layout.estimatedItemSize = .zero
             layout.minimumLineSpacing = gridSpacing
@@ -124,7 +188,6 @@ final class ProgressViewController: UIViewController {
             layout.sectionInset = gridInsets
         }
 
-        // ✅ IMPORTANT: Update TOP constraint dynamically
         if let topConstraint = collectionView.constraints.first(where: { $0.firstAttribute == .top }) {
             topConstraint.isActive = false
         }
@@ -157,11 +220,7 @@ extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDe
 
         let item = insights[indexPath.row]
 
-        cell.configureInsight(
-            title: item.title,
-            percent: item.percent,
-            message: item.message
-        )
+        cell.configureInsight(item)
 
         return cell
     }
@@ -186,7 +245,11 @@ extension ProgressViewController: UICollectionViewDelegateFlowLayout {
         let scale = max(collectionView.traitCollection.displayScale, 1)
         let width = floor(rawWidth * scale) / scale
 
-        return CGSize(width: width, height: 116)
+        if collectionView.bounds.width < 390 {
+            return CGSize(width: collectionView.bounds.width - insets.left - insets.right, height: 156)
+        }
+
+        return CGSize(width: width, height: 166)
     }
 
     func collectionView(_ collectionView: UICollectionView,

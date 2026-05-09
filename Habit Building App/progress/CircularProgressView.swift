@@ -36,12 +36,12 @@ final class CircularProgressView: UIView {
     // MARK: - Setup Layers
     private func setupLayers() {
 
-        trackLayer.strokeColor = UIColor.systemGray5.cgColor
+        trackLayer.strokeColor = AppTheme.lightGreen.withAlphaComponent(0.24).cgColor
         trackLayer.fillColor = UIColor.clear.cgColor
         trackLayer.lineWidth = 8
         trackLayer.lineCap = .round
 
-        progressLayer.strokeColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0).cgColor
+        progressLayer.strokeColor = AppTheme.primaryGreen.cgColor
         progressLayer.fillColor = UIColor.clear.cgColor
         progressLayer.lineWidth = 8
         progressLayer.lineCap = .round
@@ -54,7 +54,7 @@ final class CircularProgressView: UIView {
     // MARK: - Label
     private func setupLabel() {
         percentageLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
-        percentageLabel.textColor = .label
+        percentageLabel.textColor = AppTheme.darkGreen
         percentageLabel.textAlignment = .center
         percentageLabel.translatesAutoresizingMaskIntoConstraints = false
 
@@ -111,5 +111,10 @@ final class CircularProgressView: UIView {
         } else {
             progressLayer.strokeEnd = clampedValue
         }
+    }
+
+    func setProgressColor(_ color: UIColor) {
+        progressLayer.strokeColor = color.cgColor
+        percentageLabel.textColor = color
     }
 }

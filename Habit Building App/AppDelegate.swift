@@ -13,8 +13,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        let selectedBlue = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
-        UITabBar.appearance().tintColor = selectedBlue
+        AppTheme.applyGlobalAppearance()
         return true
     }
 
@@ -34,4 +33,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
-

@@ -12,6 +12,9 @@ final class HabitProgressCell: UICollectionViewCell {
     static let identifier = "HabitProgressCell"
 
     private let containerView = UIView()
+    private let iconContainerView = UIView()
+    private let iconImageView = UIImageView()
+    private let chevronImageView = UIImageView()
     private let titleLabel = UILabel()
     private let percentageLabel = UILabel()
     private let insightLabel = UILabel()
@@ -31,21 +34,22 @@ final class HabitProgressCell: UICollectionViewCell {
         titleLabel.text = nil
         percentageLabel.text = nil
         insightLabel.text = nil
+        iconImageView.image = nil
     }
 
     private func setupUI() {
 
-        // MARK: - Container
         containerView.translatesAutoresizingMaskIntoConstraints = false
-        containerView.backgroundColor = .secondarySystemBackground
+        containerView.backgroundColor = AppTheme.cardBackground
         containerView.layer.cornerRadius = 18
         containerView.layer.cornerCurve = .continuous
+        containerView.layer.borderWidth = 1
+        containerView.layer.borderColor = AppTheme.cardBorder.cgColor
 
-        // Better shadow performance
         containerView.layer.shadowColor = UIColor.black.cgColor
-        containerView.layer.shadowOpacity = 0.05
-        containerView.layer.shadowRadius = 6
-        containerView.layer.shadowOffset = CGSize(width: 0, height: 3)
+        containerView.layer.shadowOpacity = 0.06
+        containerView.layer.shadowRadius = 9
+        containerView.layer.shadowOffset = CGSize(width: 0, height: 5)
 
         contentView.addSubview(containerView)
 
@@ -56,63 +60,112 @@ final class HabitProgressCell: UICollectionViewCell {
             containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
 
-        // MARK: - Title
-        titleLabel.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
-        titleLabel.textColor = .label
-        titleLabel.textAlignment = .center
+        iconContainerView.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.12)
+        iconContainerView.layer.cornerRadius = 22
+
+        iconImageView.contentMode = .scaleAspectFit
+        iconImageView.tintColor = AppTheme.primaryGreen
+
+        chevronImageView.image = UIImage(systemName: "chevron.right")
+        chevronImageView.tintColor = AppTheme.lightGreen
+        chevronImageView.contentMode = .scaleAspectFit
+
+        titleLabel.font = UIFont.systemFont(ofSize: 14, weight: .bold)
+        titleLabel.textColor = AppTheme.darkGreen
+        titleLabel.textAlignment = .left
         titleLabel.numberOfLines = 1
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.82
 
-        // MARK: - Percentage
-        percentageLabel.font = UIFont.systemFont(ofSize: 26, weight: .bold)
-        percentageLabel.textColor = UIColor(red: 0.09, green: 0.40, blue: 0.86, alpha: 1.0)
-        percentageLabel.textAlignment = .center
+        percentageLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        percentageLabel.textColor = AppTheme.darkGreen
+        percentageLabel.textAlignment = .left
 
-        // Prevent weird compression
         percentageLabel.setContentHuggingPriority(.required, for: .vertical)
 
-        // MARK: - Insight
         insightLabel.font = UIFont.systemFont(ofSize: 13)
         insightLabel.textColor = .secondaryLabel
         insightLabel.numberOfLines = 2
-        insightLabel.textAlignment = .center
+        insightLabel.textAlignment = .left
 
         insightLabel.setContentHuggingPriority(.defaultLow, for: .vertical)
 
-        [titleLabel, percentageLabel, insightLabel].forEach {
+        [iconContainerView, chevronImageView, titleLabel, percentageLabel, insightLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             containerView.addSubview($0)
         }
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        iconContainerView.addSubview(iconImageView)
 
         NSLayoutConstraint.activate([
+            iconContainerView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 16),
+            iconContainerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 16),
+            iconContainerView.widthAnchor.constraint(equalToConstant: 44),
+            iconContainerView.heightAnchor.constraint(equalToConstant: 44),
 
-            // Title (TOP)
-            titleLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 12),
-            titleLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 8),
-            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -8),
+            iconImageView.centerXAnchor.constraint(equalTo: iconContainerView.centerXAnchor),
+            iconImageView.centerYAnchor.constraint(equalTo: iconContainerView.centerYAnchor),
+            iconImageView.widthAnchor.constraint(equalToConstant: 22),
+            iconImageView.heightAnchor.constraint(equalToConstant: 22),
 
-            // Percentage (CENTER AREA - slightly above center for balance)
-            percentageLabel.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            percentageLabel.centerYAnchor.constraint(equalTo: containerView.centerYAnchor, constant: -4),
+            chevronImageView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 18),
+            chevronImageView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -16),
+            chevronImageView.widthAnchor.constraint(equalToConstant: 14),
+            chevronImageView.heightAnchor.constraint(equalToConstant: 18),
 
-            // Insight (BOTTOM)
+            titleLabel.topAnchor.constraint(equalTo: iconContainerView.bottomAnchor, constant: 14),
+            titleLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 16),
+            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -16),
+
+            percentageLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 6),
+            percentageLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            percentageLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+
             insightLabel.topAnchor.constraint(equalTo: percentageLabel.bottomAnchor, constant: 6),
-            insightLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 8),
-            insightLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -8),
-            insightLabel.bottomAnchor.constraint(lessThanOrEqualTo: containerView.bottomAnchor, constant: -10)
+            insightLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            insightLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            insightLabel.bottomAnchor.constraint(lessThanOrEqualTo: containerView.bottomAnchor, constant: -14)
         ])
     }
 
     // MARK: - Insight Mode
     func configureInsight(title: String, percent: Int, message: String) {
+        configureInsight(title: title, value: "\(percent)%", message: message)
+    }
+
+    func configureInsight(title: String, value: String, message: String) {
         titleLabel.text = title
-        percentageLabel.text = "\(percent)%"
+        percentageLabel.text = value
         insightLabel.text = message
+    }
+
+    func configureInsight(_ insight: ProgressInsight) {
+        titleLabel.text = insight.title
+        percentageLabel.text = insight.value
+        insightLabel.text = insight.message
+        percentageLabel.textColor = insight.tintColor
+        iconContainerView.backgroundColor = insight.tintColor.withAlphaComponent(0.12)
+        iconImageView.tintColor = insight.tintColor
+
+        switch insight.kind {
+        case .missedHabits:
+            iconImageView.image = UIImage(systemName: "calendar.badge.exclamationmark")
+        case .improvement:
+            iconImageView.image = UIImage(systemName: "target")
+        case .bestTrait:
+            iconImageView.image = UIImage(systemName: "trophy.fill")
+        case .consistency:
+            iconImageView.image = UIImage(systemName: "chart.line.uptrend.xyaxis")
+        }
+
+        accessibilityLabel = "\(insight.title), \(insight.value), \(insight.message)"
     }
 
     // MARK: - Habit Mode (AllHabits screen)
     func configureHabit(title: String, completed: Int, total: Int) {
 
         titleLabel.text = title
+        iconImageView.image = UIImage(systemName: "circle.grid.2x2.fill")
 
         let percent = Int((Double(completed) / Double(total)) * 100)
         percentageLabel.text = "\(percent)%"
@@ -123,11 +176,11 @@ final class HabitProgressCell: UICollectionViewCell {
     private func generateInsight(percent: Int) -> String {
         switch percent {
         case 80...100:
-            return "Excellent consistency 🚀"
+            return "Excellent consistency"
         case 50..<80:
-            return "Good progress 💪"
+            return "Good progress"
         default:
-            return "Keep improving 🔄"
+            return "Keep improving"
         }
     }
 }

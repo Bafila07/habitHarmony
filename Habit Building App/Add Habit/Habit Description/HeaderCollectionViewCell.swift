@@ -31,7 +31,7 @@ class HeaderCollectionViewCell: UICollectionViewCell {
         contentView.backgroundColor = .clear
 
         // Card
-        cardView.backgroundColor = .white
+        cardView.backgroundColor = AppTheme.cardBackground
         cardView.layer.cornerRadius = 18
         cardView.layer.shadowColor = UIColor.black.cgColor
         cardView.layer.shadowOpacity = 0.06
@@ -42,7 +42,7 @@ class HeaderCollectionViewCell: UICollectionViewCell {
         contentView.addSubview(cardView)
 
         // Icon background
-        iconBg.backgroundColor = UIColor.systemBlue
+        iconBg.backgroundColor = AppTheme.darkGreen
         iconBg.layer.cornerRadius = 16
         iconBg.clipsToBounds = true
         iconBg.translatesAutoresizingMaskIntoConstraints = false
@@ -56,7 +56,7 @@ class HeaderCollectionViewCell: UICollectionViewCell {
 
         // Name label
         nameLabel.font = UIFont.systemFont(ofSize: 20, weight: .bold)
-        nameLabel.textColor = .label
+        nameLabel.textColor = AppTheme.darkGreen
         nameLabel.numberOfLines = 1
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         cardView.addSubview(nameLabel)
@@ -75,11 +75,11 @@ class HeaderCollectionViewCell: UICollectionViewCell {
             cardView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
 
-            // Icon bg: 56×56, left-padded, vertically centered
+            // Icon bg: 52×52, left-padded, vertically centered
             iconBg.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
             iconBg.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
-            iconBg.widthAnchor.constraint(equalToConstant: 56),
-            iconBg.heightAnchor.constraint(equalToConstant: 56),
+            iconBg.widthAnchor.constraint(equalToConstant: 52),
+            iconBg.heightAnchor.constraint(equalToConstant: 52),
 
             // Icon image centered in icon bg
             iconImg.centerXAnchor.constraint(equalTo: iconBg.centerXAnchor),
@@ -102,10 +102,23 @@ class HeaderCollectionViewCell: UICollectionViewCell {
     }
 
     // MARK: - Configure
-    func configure(habit: HabitList) {
+    func configure(habit: HabitList, themeIndex: Int) {
         nameLabel.text = habit.title
         subtitleLabel.text = habit.description
-        iconImg.image = UIImage(systemName: habit.icon)
-        iconBg.backgroundColor = UIColor.systemBlue
+        
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: 26, weight: .regular)
+        iconImg.image = UIImage(systemName: habit.icon, withConfiguration: iconConfig)
+        
+        let themes = [
+            (bg: UIColor(hex: "#F5EEFE"), iconBg: UIColor(hex: "#EAD7FD"), iconTint: UIColor(hex: "#8B3DFF")), // Purple
+            (bg: UIColor(hex: "#FFF4E5"), iconBg: UIColor(hex: "#FFE4C4"), iconTint: UIColor(hex: "#FF8C00")), // Orange
+            (bg: UIColor(hex: "#E8F8F5"), iconBg: UIColor(hex: "#D1F2EB"), iconTint: UIColor(hex: "#1ABC9C")), // Green
+            (bg: UIColor(hex: "#FDEDEC"), iconBg: UIColor(hex: "#FADBD8"), iconTint: UIColor(hex: "#E74C3C")), // Red/Pink
+            (bg: UIColor(hex: "#EBF5FB"), iconBg: UIColor(hex: "#D6EAF8"), iconTint: UIColor(hex: "#3498DB"))  // Blue
+        ]
+        let theme = themes[themeIndex % themes.count]
+        
+        iconBg.backgroundColor = theme.iconBg
+        iconImg.tintColor = theme.iconTint
     }
 }

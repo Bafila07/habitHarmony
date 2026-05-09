@@ -12,7 +12,7 @@ final class MemoryPreviewViewController: UIViewController {
 
     private let imageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
+        imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
@@ -45,7 +45,7 @@ final class MemoryPreviewViewController: UIViewController {
     private let tagLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
-        label.textColor = UIColor.systemBlue
+        label.textColor = AppTheme.darkGreen
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -126,7 +126,7 @@ final class MemoryPreviewViewController: UIViewController {
 
         if shareAction != nil {
             navigationItem.rightBarButtonItem = UIBarButtonItem(
-                image: UIImage(systemName: "square.and.arrow.up"),
+                image: UIImage(systemName: "checkmark"),
                 style: .plain,
                 target: self,
                 action: #selector(shareTapped)
@@ -152,7 +152,7 @@ final class MemoryPreviewViewController: UIViewController {
             infoContainer.addSubview(tagLabel)
             infoContainer.addSubview(descriptionLabel)
 
-            let imageHeight = UIScreen.main.bounds.height * 0.52
+            let imageHeight = UIScreen.main.bounds.height * 0.55
 
             NSLayoutConstraint.activate([
                 imageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
