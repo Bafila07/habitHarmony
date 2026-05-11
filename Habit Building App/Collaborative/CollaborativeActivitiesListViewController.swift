@@ -509,20 +509,20 @@ final class CollaborativeActivitiesListViewController: UIViewController {
                 heightDimension: .fractionalHeight(1.0)
             )
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
-            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 2, bottom: 12, trailing: 2)
+            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 4, bottom: 12, trailing: 4)
 
             let groupSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .absolute(140)
+                heightDimension: .absolute(310)
             )
             let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
 
             let section = NSCollectionLayoutSection(group: group)
             section.contentInsets = NSDirectionalEdgeInsets(
-                top: 8,
-                leading: 8,
-                bottom: 12,
-                trailing: 8
+                top: 16,
+                leading: 12,
+                bottom: 20,
+                trailing: 12
             )
 
             return section
