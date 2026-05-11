@@ -28,9 +28,7 @@ final class TodayViewController: UIViewController {
     private var expandedHabitIDs = Set<String>()
     private var visibleSections: [Section] {
         var sections: [Section] = []
-        if !memoryMonths.isEmpty {
-            sections.append(.memories)
-        }
+        sections.append(.memories)
         sections.append(.calendar)
         sections.append(.habits)
         return sections
@@ -205,6 +203,12 @@ final class TodayViewController: UIViewController {
         navigationController?.pushViewController(vc, animated: true)
     }
 
+    private func presentCustomCamera() {
+        let cameraVC = CustomCameraViewController(nibName: "CustomCameraViewController", bundle: nil)
+        cameraVC.modalPresentationStyle = .fullScreen
+        present(cameraVC, animated: true)
+    }
+
     private func showApprovalPopup(for habit: Habit) {
         let alert = UIAlertController(
             title: "Review Habit",
@@ -361,6 +365,9 @@ extension TodayViewController: UITableViewDataSource {
             cell.configure(with: memoryMonths)
             cell.onMonthSelected = { [weak self] month in
                 self?.showMonth(month)
+            }
+            cell.onAddPhotoSelected = { [weak self] in
+                self?.presentCustomCamera()
             }
             return cell
 

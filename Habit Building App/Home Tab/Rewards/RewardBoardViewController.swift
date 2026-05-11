@@ -111,76 +111,76 @@ class RewardBoardViewController: UIViewController {
         ])
         
         // --- BOTTOM ---
-        bottomContainer.backgroundColor = UIColor(red: 0.95, green: 0.93, blue: 0.98, alpha: 1.0)
-        bottomContainer.layer.cornerRadius = 24
-        bottomContainer.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-        bottomContainer.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(bottomContainer)
+//        bottomContainer.backgroundColor = UIColor(red: 0.95, green: 0.93, blue: 0.98, alpha: 1.0)
+//        bottomContainer.layer.cornerRadius = 24
+//        bottomContainer.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+//        bottomContainer.translatesAutoresizingMaskIntoConstraints = false
+//        view.addSubview(bottomContainer)
+//        
+//        // Add subtle gradient to bottom container
+//        let gradient = CAGradientLayer()
+//        gradient.colors = [
+//            UIColor(red: 0.95, green: 0.93, blue: 0.98, alpha: 1.0).cgColor,
+//            UIColor(red: 0.9, green: 0.88, blue: 0.95, alpha: 1.0).cgColor
+//        ]
+//        gradient.locations = [0.0, 1.0]
+//        gradient.cornerRadius = 24
+//        gradient.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+//        
+//        let gradientView = UIView()
+//        gradientView.layer.insertSublayer(gradient, at: 0)
+//        gradientView.translatesAutoresizingMaskIntoConstraints = false
+//        gradientView.layer.cornerRadius = 24
+//        gradientView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+//        gradientView.clipsToBounds = true
+//        bottomContainer.addSubview(gradientView)
+//        
+//        let bottomTitle = UILabel()
+//        bottomTitle.text = "Keep going!"
+//        bottomTitle.font = .systemFont(ofSize: 15, weight: .bold)
+//        bottomTitle.textColor = .black
+//        bottomTitle.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        let bottomSub = UILabel()
+//        bottomSub.text = "More check-ins, more stars, more rewards."
+//        bottomSub.font = .systemFont(ofSize: 11, weight: .regular)
+//        bottomSub.textColor = .secondaryLabel
+//        bottomSub.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        let bottomStack = UIStackView(arrangedSubviews: [bottomTitle, bottomSub])
+//        bottomStack.axis = .vertical
+//        bottomStack.spacing = 2
+//        bottomStack.translatesAutoresizingMaskIntoConstraints = false
+//        bottomContainer.addSubview(bottomStack)
+//        
+//        let giftLabel = UILabel()
+//        giftLabel.text = "🎁"
+//        giftLabel.font = .systemFont(ofSize: 50)
+//        giftLabel.translatesAutoresizingMaskIntoConstraints = false
+//        bottomContainer.addSubview(giftLabel)
         
-        // Add subtle gradient to bottom container
-        let gradient = CAGradientLayer()
-        gradient.colors = [
-            UIColor(red: 0.95, green: 0.93, blue: 0.98, alpha: 1.0).cgColor,
-            UIColor(red: 0.9, green: 0.88, blue: 0.95, alpha: 1.0).cgColor
-        ]
-        gradient.locations = [0.0, 1.0]
-        gradient.cornerRadius = 24
-        gradient.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-        
-        let gradientView = UIView()
-        gradientView.layer.insertSublayer(gradient, at: 0)
-        gradientView.translatesAutoresizingMaskIntoConstraints = false
-        gradientView.layer.cornerRadius = 24
-        gradientView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-        gradientView.clipsToBounds = true
-        bottomContainer.addSubview(gradientView)
-        
-        let bottomTitle = UILabel()
-        bottomTitle.text = "Keep going!"
-        bottomTitle.font = .systemFont(ofSize: 15, weight: .bold)
-        bottomTitle.textColor = .black
-        bottomTitle.translatesAutoresizingMaskIntoConstraints = false
-        
-        let bottomSub = UILabel()
-        bottomSub.text = "More check-ins, more stars, more rewards."
-        bottomSub.font = .systemFont(ofSize: 11, weight: .regular)
-        bottomSub.textColor = .secondaryLabel
-        bottomSub.translatesAutoresizingMaskIntoConstraints = false
-        
-        let bottomStack = UIStackView(arrangedSubviews: [bottomTitle, bottomSub])
-        bottomStack.axis = .vertical
-        bottomStack.spacing = 2
-        bottomStack.translatesAutoresizingMaskIntoConstraints = false
-        bottomContainer.addSubview(bottomStack)
-        
-        let giftLabel = UILabel()
-        giftLabel.text = "🎁"
-        giftLabel.font = .systemFont(ofSize: 50)
-        giftLabel.translatesAutoresizingMaskIntoConstraints = false
-        bottomContainer.addSubview(giftLabel)
-        
-        NSLayoutConstraint.activate([
-            bottomContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            bottomContainer.heightAnchor.constraint(equalToConstant: 100),
-            
-            gradientView.topAnchor.constraint(equalTo: bottomContainer.topAnchor),
-            gradientView.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor),
-            gradientView.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor),
-            gradientView.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor),
-            
-            bottomStack.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 20),
-            bottomStack.centerYAnchor.constraint(equalTo: bottomContainer.centerYAnchor, constant: -8),
-            bottomStack.trailingAnchor.constraint(lessThanOrEqualTo: giftLabel.leadingAnchor, constant: -8),
-            
-            giftLabel.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -20),
-            giftLabel.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -16)
-        ])
-        
+//        NSLayoutConstraint.activate([
+//            bottomContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+//            bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+//            bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+//            bottomContainer.heightAnchor.constraint(equalToConstant: 100),
+//            
+//            gradientView.topAnchor.constraint(equalTo: bottomContainer.topAnchor),
+//            gradientView.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor),
+//            gradientView.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor),
+//            gradientView.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor),
+//            
+//            bottomStack.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 20),
+//            bottomStack.centerYAnchor.constraint(equalTo: bottomContainer.centerYAnchor, constant: -8),
+//            bottomStack.trailingAnchor.constraint(lessThanOrEqualTo: giftLabel.leadingAnchor, constant: -8),
+//            
+//            giftLabel.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -20),
+//            giftLabel.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -16)
+//        ])
+//        
         // Adjust layout of gradient after frames are set
         DispatchQueue.main.async {
-            gradient.frame = gradientView.bounds
+        //    gradient.frame = gradientView.bounds
         }
         
         // Adjust collection view insets so it scrolls under the header and footer
