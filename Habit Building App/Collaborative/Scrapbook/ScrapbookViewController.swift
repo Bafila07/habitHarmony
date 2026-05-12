@@ -343,7 +343,9 @@ final class CaptureMomentDetailsViewController: UIViewController {
     private let descriptionView: UITextView = {
         let view = UITextView()
         view.font = UIFont.systemFont(ofSize: 17)
-        view.backgroundColor = UIColor.systemGray6
+        view.backgroundColor = AppTheme.softGreenBackground
+        view.textColor = .label
+        view.tintColor = AppTheme.darkGreen
         view.layer.cornerRadius = 18
         view.textContainerInset = UIEdgeInsets(top: 14, left: 12, bottom: 14, right: 12)
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -354,7 +356,7 @@ final class CaptureMomentDetailsViewController: UIViewController {
         let label = UILabel()
         label.text = "Description"
         label.font = UIFont.systemFont(ofSize: 17)
-        label.textColor = .placeholderText
+        label.textColor = AppTheme.mutedText.withAlphaComponent(0.55)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -374,8 +376,13 @@ final class CaptureMomentDetailsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         title = "Activity Moment"
+        navigationController?.navigationBar.tintColor = AppTheme.darkGreen
+        navigationController?.navigationBar.titleTextAttributes = [
+            .foregroundColor: AppTheme.darkGreen,
+            .font: UIFont.systemFont(ofSize: 18, weight: .bold)
+        ]
         setupUI()
         mediaToolbar.onCameraTapped = { [weak self] in
             self?.handleCameraTapped()
@@ -398,7 +405,7 @@ final class CaptureMomentDetailsViewController: UIViewController {
         let descriptionLabel = UILabel()
         descriptionLabel.text = "Add a title, tag, and description for this memory."
         descriptionLabel.font = UIFont.systemFont(ofSize: 16, weight: .regular)
-        descriptionLabel.textColor = .secondaryLabel
+        descriptionLabel.textColor = AppTheme.mutedText
         descriptionLabel.numberOfLines = 0
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
 
@@ -625,7 +632,7 @@ final class CaptureMediaToolbarView: UIView {
 
     private let containerView: UIView = {
         let view = UIView()
-        view.backgroundColor = .white
+        view.backgroundColor = AppTheme.cardBackground
         view.layer.cornerRadius = 20
         view.layer.shadowColor = UIColor.black.cgColor
         view.layer.shadowOpacity = 0.10
@@ -696,8 +703,8 @@ final class CaptureIconButton: UIButton {
         let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium)
         let image = UIImage(systemName: systemName, withConfiguration: config)
         setImage(image, for: .normal)
-        tintColor = UIColor(red: 0.10, green: 0.10, blue: 0.11, alpha: 1)
-        backgroundColor = UIColor.systemGray6
+        tintColor = AppTheme.darkGreen
+        backgroundColor = AppTheme.softGreenBackground
         layer.cornerRadius = 14
         clipsToBounds = true
         translatesAutoresizingMaskIntoConstraints = false
@@ -717,9 +724,11 @@ final class CaptureTextField: UITextField {
     init(placeholder: String) {
         super.init(frame: .zero)
         self.placeholder = placeholder
-        backgroundColor = UIColor.systemGray6
+        backgroundColor = AppTheme.softGreenBackground
         layer.cornerRadius = 18
         font = UIFont.systemFont(ofSize: 17)
+        textColor = .label
+        tintColor = AppTheme.darkGreen
         borderStyle = .none
         clearButtonMode = .whileEditing
         autocapitalizationType = .words

@@ -8,7 +8,7 @@ class TemplatePreviewCell: UICollectionViewCell {
     
     private let cardBackground: UIView = {
         let view = UIView()
-        view.backgroundColor = .white
+        view.backgroundColor = AppTheme.cardBackground
         view.layer.cornerRadius = 14   // ✅ refined
         
         // Shadow
@@ -20,7 +20,7 @@ class TemplatePreviewCell: UICollectionViewCell {
         
         // Subtle border
         view.layer.borderWidth = 0.5
-        view.layer.borderColor = UIColor.systemGray5.cgColor
+        view.layer.borderColor = AppTheme.cardBorder.cgColor
         
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
@@ -44,7 +44,7 @@ class TemplatePreviewCell: UICollectionViewCell {
     private let nameLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
-        label.textColor = .black
+        label.textColor = .label
         label.numberOfLines = 2
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -52,7 +52,7 @@ class TemplatePreviewCell: UICollectionViewCell {
     
     private let ageContainerView: UIView = {
         let view = UIView()
-        view.backgroundColor = UIColor(red: 0.95, green: 0.9, blue: 1.0, alpha: 1.0)
+        view.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.16)
         view.layer.cornerRadius = 8
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
@@ -61,7 +61,7 @@ class TemplatePreviewCell: UICollectionViewCell {
     private let ageLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
-        label.textColor = UIColor(red: 0.5, green: 0.3, blue: 1.0, alpha: 1.0)
+        label.textColor = AppTheme.darkGreen
         label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label

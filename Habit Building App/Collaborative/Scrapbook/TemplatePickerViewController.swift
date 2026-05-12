@@ -24,9 +24,21 @@ class TemplatePickerViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
+        title = "Choose a Template"
+        navigationController?.navigationBar.tintColor = AppTheme.darkGreen
+        navigationController?.navigationBar.titleTextAttributes = [
+            .foregroundColor: AppTheme.darkGreen,
+            .font: UIFont.systemFont(ofSize: 18, weight: .bold)
+        ]
+        navigationController?.navigationBar.largeTitleTextAttributes = [
+            .foregroundColor: AppTheme.darkGreen
+        ]
         
         collectionView.delegate = self
         collectionView.dataSource = self
+        collectionView.backgroundColor = AppTheme.background
+        collectionView.showsVerticalScrollIndicator = false
     }
     
 }
@@ -43,8 +55,17 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
         imageView?.image = UIImage(named: templates[indexPath.item])
         imageView?.contentMode = .scaleAspectFill
         imageView?.clipsToBounds = true
-        //cell.layer.cornerRadius = 12
-        cell.clipsToBounds = true
+        cell.contentView.backgroundColor = AppTheme.cardBackground
+        cell.contentView.layer.cornerRadius = 12
+        cell.contentView.layer.borderWidth = 1
+        cell.contentView.layer.borderColor = AppTheme.cardBorder.cgColor
+        cell.contentView.layer.masksToBounds = true
+        cell.layer.shadowColor = UIColor.black.cgColor
+        cell.layer.shadowOpacity = 0.06
+        cell.layer.shadowOffset = CGSize(width: 0, height: 4)
+        cell.layer.shadowRadius = 10
+        cell.layer.masksToBounds = false
+        cell.clipsToBounds = false
         return cell
     }
     

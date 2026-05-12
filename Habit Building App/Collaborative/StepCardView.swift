@@ -47,7 +47,6 @@ class StepCardView: UIView {
         imageView.clipsToBounds = true
         imageView.layer.cornerRadius = 12
         imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.heightAnchor.constraint(equalToConstant: 160).isActive = true
         return imageView
     }()
     
@@ -64,7 +63,7 @@ class StepCardView: UIView {
         let stack = UIStackView()
         stack.axis = .horizontal
         stack.spacing = 16
-        stack.alignment = .center
+        stack.alignment = .top
         stack.translatesAutoresizingMaskIntoConstraints = false
         return stack
     }()
@@ -116,7 +115,7 @@ class StepCardView: UIView {
             iconImageView.widthAnchor.constraint(equalToConstant: 28),
             iconImageView.heightAnchor.constraint(equalToConstant: 28),
             
-            detailImageView.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.45),
+            detailImageView.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.42),
             detailImageView.heightAnchor.constraint(equalTo: detailImageView.widthAnchor, multiplier: 0.75),
             
             mainStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),

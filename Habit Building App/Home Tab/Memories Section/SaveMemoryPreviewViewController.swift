@@ -50,6 +50,29 @@ class SaveMemoryPreviewViewController: UIViewController {
         return btn
     }()
 
+    // Floating Text View
+    private lazy var floatingTextView: UITextView = {
+        let tv = UITextView()
+        tv.backgroundColor = .clear
+        tv.textColor = .white
+        tv.font = UIFont.systemFont(ofSize: 36, weight: .bold)
+        tv.textAlignment = .center
+        tv.isScrollEnabled = false
+        tv.delegate = self
+        tv.isHidden = true
+        tv.tintColor = .white
+        tv.translatesAutoresizingMaskIntoConstraints = false
+        tv.layer.shadowColor = UIColor.black.cgColor
+        tv.layer.shadowOffset = CGSize(width: 0, height: 1)
+        tv.layer.shadowOpacity = 0.8
+        tv.layer.shadowRadius = 2
+        return tv
+    }()
+    
+    private var floatingTextCenterXConstraint: NSLayoutConstraint!
+    private var floatingTextCenterYConstraint: NSLayoutConstraint!
+    private var isDraggingText = false
+
     // Bottom Controls
     private let bottomContainerView: UIView = {
         let view = UIView()
@@ -66,8 +89,8 @@ class SaveMemoryPreviewViewController: UIViewController {
         return view
     }()
 
-    private let captionTextField: UITextField = {
-        let tf = UITextField()
+    private let captionTextField: EmojiTextField = {
+        let tf = EmojiTextField()
         tf.attributedPlaceholder = NSAttributedString(
             string: "Add a caption...",
             attributes: [NSAttributedString.Key.foregroundColor: UIColor.white.withAlphaComponent(0.7)]
@@ -79,12 +102,12 @@ class SaveMemoryPreviewViewController: UIViewController {
         return tf
     }()
 
-    private let smileyImageView: UIImageView = {
-        let iv = UIImageView(image: UIImage(systemName: "face.smiling"))
-        iv.tintColor = .white
-        iv.contentMode = .scaleAspectFit
-        iv.translatesAutoresizingMaskIntoConstraints = false
-        return iv
+    private let emojiButton: UIButton = {
+        let btn = UIButton(type: .system)
+        btn.setImage(UIImage(systemName: "face.smiling"), for: .normal)
+        btn.tintColor = .white
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        return btn
     }()
 
     private let saveButton: UIButton = {
@@ -116,8 +139,12 @@ class SaveMemoryPreviewViewController: UIViewController {
         setupKeyboardObservers()
         
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.delegate = self
         view.addGestureRecognizer(tapGesture)
         captionTextField.delegate = self
+        
+        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
+        view.addGestureRecognizer(panGesture)
     }
 
     override func viewDidLayoutSubviews() {
@@ -139,6 +166,7 @@ class SaveMemoryPreviewViewController: UIViewController {
         view.layer.addSublayer(topGradientLayer)
         view.layer.addSublayer(gradientLayer)
 
+        view.addSubview(floatingTextView)
         view.addSubview(backButton)
         view.addSubview(textFormatButton)
         view.addSubview(bottomContainerView)
@@ -147,11 +175,17 @@ class SaveMemoryPreviewViewController: UIViewController {
         bottomContainerView.addSubview(saveButton)
 
         captionContainerView.addSubview(captionTextField)
-        captionContainerView.addSubview(smileyImageView)
+        captionContainerView.addSubview(emojiButton)
 
         bottomConstraint = bottomContainerView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
+        floatingTextCenterXConstraint = floatingTextView.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        floatingTextCenterYConstraint = floatingTextView.centerYAnchor.constraint(equalTo: view.centerYAnchor)
 
         NSLayoutConstraint.activate([
+            floatingTextCenterXConstraint,
+            floatingTextCenterYConstraint,
+            floatingTextView.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -32),
+
             backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
             backButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             backButton.widthAnchor.constraint(equalToConstant: 44),
@@ -177,19 +211,20 @@ class SaveMemoryPreviewViewController: UIViewController {
             captionContainerView.heightAnchor.constraint(equalToConstant: 54),
             captionContainerView.topAnchor.constraint(equalTo: bottomContainerView.topAnchor),
 
-            smileyImageView.trailingAnchor.constraint(equalTo: captionContainerView.trailingAnchor, constant: -16),
-            smileyImageView.centerYAnchor.constraint(equalTo: captionContainerView.centerYAnchor),
-            smileyImageView.widthAnchor.constraint(equalToConstant: 24),
-            smileyImageView.heightAnchor.constraint(equalToConstant: 24),
+            emojiButton.trailingAnchor.constraint(equalTo: captionContainerView.trailingAnchor, constant: -16),
+            emojiButton.centerYAnchor.constraint(equalTo: captionContainerView.centerYAnchor),
+            emojiButton.widthAnchor.constraint(equalToConstant: 24),
+            emojiButton.heightAnchor.constraint(equalToConstant: 24),
 
             captionTextField.leadingAnchor.constraint(equalTo: captionContainerView.leadingAnchor, constant: 20),
-            captionTextField.trailingAnchor.constraint(equalTo: smileyImageView.leadingAnchor, constant: -12),
+            captionTextField.trailingAnchor.constraint(equalTo: emojiButton.leadingAnchor, constant: -12),
             captionTextField.centerYAnchor.constraint(equalTo: captionContainerView.centerYAnchor)
         ])
 
         backButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
         textFormatButton.addTarget(self, action: #selector(textFormatTapped), for: .touchUpInside)
         saveButton.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
+        emojiButton.addTarget(self, action: #selector(emojiTapped), for: .touchUpInside)
     }
 
     private func setupKeyboardObservers() {
@@ -223,11 +258,71 @@ class SaveMemoryPreviewViewController: UIViewController {
     }
 
     @objc private func textFormatTapped() {
+        floatingTextView.isHidden = false
+        floatingTextView.becomeFirstResponder()
+    }
+
+    @objc private func emojiTapped() {
+        captionTextField.requestedEmojiKeyboard = true
+        if captionTextField.isFirstResponder {
+            captionTextField.resignFirstResponder()
+        }
         captionTextField.becomeFirstResponder()
     }
 
+    @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
+        let location = gesture.location(in: view)
+        
+        switch gesture.state {
+        case .began:
+            if !floatingTextView.isHidden && floatingTextView.frame.contains(location) {
+                isDraggingText = true
+            } else {
+                isDraggingText = false
+            }
+        case .changed, .ended:
+            if isDraggingText {
+                let translation = gesture.translation(in: view)
+                floatingTextCenterXConstraint.constant += translation.x
+                floatingTextCenterYConstraint.constant += translation.y
+                gesture.setTranslation(.zero, in: view)
+            }
+        default:
+            isDraggingText = false
+        }
+    }
+
+    private func renderImageWithOverlay() -> Data? {
+        if floatingTextView.isHidden || (floatingTextView.text?.isEmpty ?? true) {
+            return imageToSave.jpegData(compressionQuality: 0.85)
+        }
+        
+        topGradientLayer.isHidden = true
+        gradientLayer.isHidden = true
+        backButton.isHidden = true
+        textFormatButton.isHidden = true
+        bottomContainerView.isHidden = true
+        floatingTextView.resignFirstResponder()
+        
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = UIScreen.main.scale
+        let renderer = UIGraphicsImageRenderer(size: view.bounds.size, format: format)
+        
+        let combinedImage = renderer.image { context in
+            view.layer.render(in: context.cgContext)
+        }
+        
+        topGradientLayer.isHidden = false
+        gradientLayer.isHidden = false
+        backButton.isHidden = false
+        textFormatButton.isHidden = false
+        bottomContainerView.isHidden = false
+        
+        return combinedImage.jpegData(compressionQuality: 0.85)
+    }
+
     @objc private func saveTapped() {
-        guard let imageData = imageToSave.jpegData(compressionQuality: 0.85) else { return }
+        guard let imageData = renderImageWithOverlay() else { return }
         
         let caption = captionTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let title = caption.isEmpty ? "Untitled Moment" : caption
@@ -255,5 +350,40 @@ extension SaveMemoryPreviewViewController: UITextFieldDelegate {
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         textField.resignFirstResponder()
         return true
+    }
+}
+
+extension SaveMemoryPreviewViewController: UITextViewDelegate {
+    func textViewDidEndEditing(_ textView: UITextView) {
+        if textView == floatingTextView {
+            if textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                textView.isHidden = true
+            }
+        }
+    }
+}
+
+extension SaveMemoryPreviewViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if touch.view is UIControl || touch.view is UITextView || touch.view is UITextField {
+            return false
+        }
+        return true
+    }
+}
+
+private class EmojiTextField: UITextField {
+    var requestedEmojiKeyboard = false
+
+    override var textInputMode: UITextInputMode? {
+        if requestedEmojiKeyboard {
+            requestedEmojiKeyboard = false
+            for mode in UITextInputMode.activeInputModes {
+                if mode.primaryLanguage == "emoji" {
+                    return mode
+                }
+            }
+        }
+        return super.textInputMode
     }
 }

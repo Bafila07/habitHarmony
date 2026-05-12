@@ -37,10 +37,10 @@ class RewardBoardViewController: UIViewController {
     }
 
     private func setupCustomUI() {
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppTheme.background
         
         // --- HEADER ---
-        headerContainer.backgroundColor = UIColor(white: 1.0, alpha: 0.95)
+        headerContainer.backgroundColor = AppTheme.cardBackground.withAlphaComponent(0.95)
         headerContainer.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(headerContainer)
         
@@ -53,8 +53,8 @@ class RewardBoardViewController: UIViewController {
         let closeButton = UIButton(type: .system)
         let closeConfig = UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)
         closeButton.setImage(UIImage(systemName: "xmark", withConfiguration: closeConfig), for: .normal)
-        closeButton.tintColor = .systemGray
-        closeButton.backgroundColor = .systemGray6
+        closeButton.tintColor = AppTheme.darkGreen
+        closeButton.backgroundColor = AppTheme.softGreenBackground
         closeButton.layer.cornerRadius = 16
         closeButton.translatesAutoresizingMaskIntoConstraints = false
         closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
@@ -69,13 +69,13 @@ class RewardBoardViewController: UIViewController {
         let titleLabel = UILabel()
         titleLabel.text = "Reward Board"
         titleLabel.font = .systemFont(ofSize: 20, weight: .bold)
-        titleLabel.textColor = .black
+        titleLabel.textColor = AppTheme.darkGreen
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         
         let subtitleLabel = UILabel()
         subtitleLabel.text = "Collect stars together and unlock exciting rewards!"
         subtitleLabel.font = .systemFont(ofSize: 13, weight: .regular)
-        subtitleLabel.textColor = .secondaryLabel
+        subtitleLabel.textColor = AppTheme.mutedText
         subtitleLabel.numberOfLines = 0
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         
@@ -179,9 +179,9 @@ class RewardBoardViewController: UIViewController {
 //        ])
 //        
         // Adjust layout of gradient after frames are set
-        DispatchQueue.main.async {
+     //   DispatchQueue.main.async {
         //    gradient.frame = gradientView.bounds
-        }
+      //  }
         
         // Adjust collection view insets so it scrolls under the header and footer
         collectionView.contentInset = UIEdgeInsets(top: 130, left: 0, bottom: 100, right: 0)
@@ -193,7 +193,7 @@ class RewardBoardViewController: UIViewController {
     }
 
     func setupCollectionView() {
-        collectionView.backgroundColor = .systemBackground
+        collectionView.backgroundColor = AppTheme.background
         collectionView.register(RewardProgrammaticCell.self, forCellWithReuseIdentifier: cellIdentifier)
         collectionView.collectionViewLayout = createLayout()
         collectionView.dataSource = self
@@ -328,10 +328,10 @@ class RewardProgrammaticCell: UICollectionViewCell {
     }
     
     private func setupUI() {
-        contentView.backgroundColor = .white
+        contentView.backgroundColor = AppTheme.cardBackground
         contentView.layer.cornerRadius = 16
         contentView.layer.borderWidth = 1.0
-        contentView.layer.borderColor = UIColor.systemGray6.cgColor
+        contentView.layer.borderColor = AppTheme.cardBorder.cgColor
         
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOffset = CGSize(width: 0, height: 4)
@@ -340,7 +340,7 @@ class RewardProgrammaticCell: UICollectionViewCell {
         layer.masksToBounds = false
         contentView.layer.masksToBounds = true
         
-        iconContainer.backgroundColor = UIColor(red: 1.0, green: 0.98, blue: 0.9, alpha: 1.0)
+        iconContainer.backgroundColor = AppTheme.softTint(AppTheme.warning, alpha: 0.15)
         iconContainer.layer.cornerRadius = 20
         iconContainer.translatesAutoresizingMaskIntoConstraints = false
         
@@ -348,9 +348,18 @@ class RewardProgrammaticCell: UICollectionViewCell {
         iconLabel.font = .systemFont(ofSize: 18)
         iconLabel.translatesAutoresizingMaskIntoConstraints = false
         
-        titleLabel.font = .systemFont(ofSize: 14, weight: .medium)
-        titleLabel.textColor = .black
+        titleLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        titleLabel.textColor = .label
         titleLabel.numberOfLines = 2
+        
+        titleLabel.lineBreakMode = .byTruncatingTail
+
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        claimButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        claimButton.setContentHuggingPriority(.required, for: .horizontal)
+        
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         
         claimButton.layer.cornerRadius = 14
@@ -384,7 +393,8 @@ class RewardProgrammaticCell: UICollectionViewCell {
             claimButton.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             claimButton.leadingAnchor.constraint(equalTo: titleLabel.trailingAnchor, constant: 12),
             claimButton.heightAnchor.constraint(equalToConstant: 28),
-            claimButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 75)
+            //claimButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 75)
+            claimButton.widthAnchor.constraint(equalToConstant: 110)
         ])
     }
     
@@ -394,28 +404,30 @@ class RewardProgrammaticCell: UICollectionViewCell {
         let count = reward.redeemCount
         if count == 0 {
             claimButton.setTitle("Claim", for: .normal)
-            claimButton.setTitleColor(UIColor(red: 0.15, green: 0.68, blue: 0.38, alpha: 1.0), for: .normal)
-            claimButton.backgroundColor = .white
+            claimButton.setTitleColor(AppTheme.primaryGreen, for: .normal)
+            claimButton.backgroundColor = .clear
             claimButton.layer.borderWidth = 1.0
-            claimButton.layer.borderColor = UIColor(red: 0.15, green: 0.68, blue: 0.38, alpha: 1.0).cgColor
+            claimButton.layer.borderColor = AppTheme.primaryGreen.cgColor
             
             let config = UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
             claimButton.setImage(UIImage(systemName: "gift", withConfiguration: config), for: .normal)
-            claimButton.tintColor = UIColor(red: 0.15, green: 0.68, blue: 0.38, alpha: 1.0)
-            claimButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -6, bottom: 0, right: 0)
-            claimButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 2, bottom: 0, right: 0)
+            claimButton.tintColor = AppTheme.primaryGreen
+            claimButton.semanticContentAttribute = .forceLeftToRight
+            claimButton.imageView?.contentMode = .scaleAspectFit
+            claimButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
         } else {
             let titleText = count == 1 ? "Claimed" : "Claimed ×\(count)"
             claimButton.setTitle(titleText, for: .normal)
-            claimButton.setTitleColor(UIColor(red: 0.1, green: 0.5, blue: 0.2, alpha: 1.0), for: .normal)
-            claimButton.backgroundColor = UIColor(red: 0.88, green: 0.96, blue: 0.9, alpha: 1.0)
+            claimButton.setTitleColor(AppTheme.darkGreen, for: .normal)
+            claimButton.backgroundColor = AppTheme.softGreenBackground
             claimButton.layer.borderWidth = 0
             
             let config = UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
             claimButton.setImage(UIImage(systemName: "checkmark.circle.fill", withConfiguration: config), for: .normal)
-            claimButton.tintColor = UIColor(red: 0.1, green: 0.5, blue: 0.2, alpha: 1.0)
-            claimButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -6, bottom: 0, right: 0)
-            claimButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 2, bottom: 0, right: 0)
+            claimButton.tintColor = AppTheme.darkGreen
+            claimButton.semanticContentAttribute = .forceLeftToRight
+            claimButton.imageView?.contentMode = .scaleAspectFit
+            claimButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
         }
     }
     

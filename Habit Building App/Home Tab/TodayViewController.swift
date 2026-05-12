@@ -52,6 +52,7 @@ final class TodayViewController: UIViewController {
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
+        selectedDate = Calendar.current.startOfDay(for: Date())
         loadMemories()
         reloadHabits()
     }
@@ -474,7 +475,7 @@ extension TodayViewController: UITableViewDelegate {
         label.translatesAutoresizingMaskIntoConstraints = false
 
         let templatesButton = UIButton(type: .system)
-        templatesButton.setImage(UIImage(systemName: "photo.artframe"), for: .normal)
+        templatesButton.setImage(UIImage(systemName: "photo.on.rectangle.angled"), for: .normal)
         templatesButton.tintColor = AppTheme.darkGreen
         templatesButton.translatesAutoresizingMaskIntoConstraints = false
         templatesButton.addTarget(self, action: #selector(templatesButtonTapped), for: .touchUpInside)
