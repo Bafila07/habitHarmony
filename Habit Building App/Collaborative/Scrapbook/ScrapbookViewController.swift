@@ -343,7 +343,7 @@ final class CaptureMomentDetailsViewController: UIViewController {
     private let descriptionView: UITextView = {
         let view = UITextView()
         view.font = UIFont.systemFont(ofSize: 17)
-        view.backgroundColor = AppTheme.softGreenBackground
+        view.backgroundColor = AppTheme.cardBackground
         view.textColor = .label
         view.tintColor = AppTheme.darkGreen
         view.layer.cornerRadius = 18
@@ -442,9 +442,9 @@ final class CaptureMomentDetailsViewController: UIViewController {
         view.addSubview(mediaToolbar)
 
         NSLayoutConstraint.activate([
-            mediaToolbar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            mediaToolbar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            mediaToolbar.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -12)
+            mediaToolbar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            mediaToolbar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            mediaToolbar.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -16)
         ])
     }
 
@@ -633,7 +633,7 @@ final class CaptureMediaToolbarView: UIView {
     private let containerView: UIView = {
         let view = UIView()
         view.backgroundColor = AppTheme.cardBackground
-        view.layer.cornerRadius = 20
+        view.layer.cornerRadius = 16
         view.layer.shadowColor = UIColor.black.cgColor
         view.layer.shadowOpacity = 0.10
         view.layer.shadowRadius = 12
@@ -724,7 +724,7 @@ final class CaptureTextField: UITextField {
     init(placeholder: String) {
         super.init(frame: .zero)
         self.placeholder = placeholder
-        backgroundColor = AppTheme.softGreenBackground
+        backgroundColor = AppTheme.cardBackground
         layer.cornerRadius = 18
         font = UIFont.systemFont(ofSize: 17)
         textColor = .label

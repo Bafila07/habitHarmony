@@ -22,16 +22,7 @@ class MemoriesTableViewCell: UITableViewCell {
         return l
     }()
 
-    private let emptyLabel: UILabel = {
-        let l = UILabel()
-        l.text = "No memories yet"
-        l.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        l.textColor = .secondaryLabel
-        l.textAlignment = .center
-        l.isHidden = true
-        l.translatesAutoresizingMaskIntoConstraints = false
-        return l
-    }()
+
 
     private let collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -73,7 +64,6 @@ class MemoriesTableViewCell: UITableViewCell {
 
         contentView.addSubview(sectionTitleLabel)
         contentView.addSubview(collectionView)
-        contentView.addSubview(emptyLabel)
 
         collectionView.delegate = self
         collectionView.dataSource = self
@@ -98,10 +88,6 @@ class MemoriesTableViewCell: UITableViewCell {
             collectionView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             collectionView.heightAnchor.constraint(equalToConstant: 175),
 
-            // Empty Label
-            emptyLabel.centerXAnchor.constraint(equalTo: collectionView.centerXAnchor),
-            emptyLabel.centerYAnchor.constraint(equalTo: collectionView.centerYAnchor),
-
             collectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
         ])
     }
@@ -111,7 +97,6 @@ class MemoriesTableViewCell: UITableViewCell {
     func configure(with months: [MemoryMonthDisplay]) {
         self.months = months
 
-        emptyLabel.isHidden = true
         collectionView.isHidden = false
 
         collectionView.reloadData()

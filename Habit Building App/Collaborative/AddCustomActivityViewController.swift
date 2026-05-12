@@ -139,7 +139,7 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         
         let pillView = UIView()
         pillView.backgroundColor = AppTheme.cardBackground
-        pillView.layer.cornerRadius = 28
+        pillView.layer.cornerRadius = 16
         pillView.layer.shadowColor = UIColor.black.cgColor
         pillView.layer.shadowOpacity = 0.08
         pillView.layer.shadowOffset = CGSize(width: 0, height: 4)
@@ -164,15 +164,14 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
             bottomToolbarContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bottomToolbarContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
-            pillView.centerXAnchor.constraint(equalTo: bottomToolbarContainer.centerXAnchor),
+            pillView.leadingAnchor.constraint(equalTo: bottomToolbarContainer.leadingAnchor, constant: 20),
+            pillView.trailingAnchor.constraint(equalTo: bottomToolbarContainer.trailingAnchor, constant: -20),
             pillView.topAnchor.constraint(equalTo: bottomToolbarContainer.topAnchor, constant: 16),
             pillView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
             pillView.heightAnchor.constraint(equalToConstant: 56),
             
             stack.centerXAnchor.constraint(equalTo: pillView.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: pillView.centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: pillView.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: pillView.trailingAnchor, constant: -24)
+            stack.centerYAnchor.constraint(equalTo: pillView.centerYAnchor)
         ])
     }
     

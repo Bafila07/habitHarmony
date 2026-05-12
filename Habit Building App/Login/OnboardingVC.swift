@@ -82,8 +82,8 @@ class OnboardingVC: UIViewController, UIPageViewControllerDataSource, UIPageView
     private func setupBottomControls() {
         pageControl.numberOfPages = pages.count
         pageControl.currentPage = 0
-        pageControl.currentPageIndicatorTintColor = UIColor(red: 167/255, green: 110/255, blue: 243/255, alpha: 1)
-        pageControl.pageIndicatorTintColor = UIColor(red: 230/255, green: 215/255, blue: 250/255, alpha: 1)
+        pageControl.currentPageIndicatorTintColor = AppTheme.darkGreen
+        pageControl.pageIndicatorTintColor = AppTheme.softGreenBackground
         pageControl.translatesAutoresizingMaskIntoConstraints = false
         pageControl.isUserInteractionEnabled = false
 
@@ -130,7 +130,7 @@ class OnboardingVC: UIViewController, UIPageViewControllerDataSource, UIPageView
         pageControl.currentPage = index
         if index == pages.count - 1 {
             actionButton.setTitle("Let's get started", for: .normal)
-            actionButton.backgroundColor = UIColor(red: 204/255, green: 153/255, blue: 255/255, alpha: 1)
+            actionButton.backgroundColor = AppTheme.darkGreen
             actionButton.setTitleColor(.white, for: .normal)
             actionButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
             actionBtnWidthConstraint?.constant = 200

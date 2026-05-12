@@ -13,8 +13,8 @@ enum AppTheme {
 
     static let groupedBackground = UIColor { trait in
         trait.userInterfaceStyle == .dark
-            ? UIColor(red: 0.06, green: 0.10, blue: 0.09, alpha: 1.0)
-            : UIColor(red: 0.94, green: 0.98, blue: 0.92, alpha: 1.0)
+            ? UIColor(red: 0.04, green: 0.08, blue: 0.07, alpha: 1.0)
+            : UIColor(red: 0.97, green: 0.99, blue: 0.96, alpha: 1.0)
     }
 
     static let cardBackground = UIColor { trait in
@@ -57,9 +57,9 @@ enum AppTheme {
 
     static func applyGlobalAppearance() {
         let navAppearance = UINavigationBarAppearance()
-        navAppearance.configureWithDefaultBackground()
-        navAppearance.backgroundColor = cardBackground
-        navAppearance.shadowColor = cardBorder
+        navAppearance.configureWithOpaqueBackground()
+        navAppearance.backgroundColor = background
+        navAppearance.shadowColor = .clear
         navAppearance.titleTextAttributes = [.foregroundColor: darkGreen]
         navAppearance.largeTitleTextAttributes = [.foregroundColor: darkGreen]
 

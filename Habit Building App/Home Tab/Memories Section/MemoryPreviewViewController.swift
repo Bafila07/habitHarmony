@@ -20,7 +20,7 @@ final class MemoryPreviewViewController: UIViewController {
 
     private let infoContainer: UIView = {
         let view = UIView()
-        view.backgroundColor = AppTheme.cardBackground
+        view.backgroundColor = AppTheme.background
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()

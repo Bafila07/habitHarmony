@@ -40,7 +40,7 @@ class RewardBoardViewController: UIViewController {
         view.backgroundColor = AppTheme.background
         
         // --- HEADER ---
-        headerContainer.backgroundColor = AppTheme.cardBackground.withAlphaComponent(0.95)
+        headerContainer.backgroundColor = AppTheme.background
         headerContainer.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(headerContainer)
         

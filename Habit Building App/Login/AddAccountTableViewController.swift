@@ -26,6 +26,7 @@ final class AddAccountTableViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
         configureUI()
         configureDatePickers()
         setupKeyboardDismiss()
