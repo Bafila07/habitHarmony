@@ -20,7 +20,7 @@ final class MemoryPreviewViewController: UIViewController {
 
     private let infoContainer: UIView = {
         let view = UIView()
-        view.backgroundColor = .white
+        view.backgroundColor = AppTheme.background
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
@@ -28,7 +28,7 @@ final class MemoryPreviewViewController: UIViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 24, weight: .bold)
-        label.textColor = .black
+        label.textColor = AppTheme.darkGreen
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -37,7 +37,7 @@ final class MemoryPreviewViewController: UIViewController {
     private let dateLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 15, weight: .medium)
-        label.textColor = UIColor.black.withAlphaComponent(0.7)
+        label.textColor = AppTheme.mutedText
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -54,7 +54,7 @@ final class MemoryPreviewViewController: UIViewController {
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 17, weight: .regular)
-        label.textColor = UIColor.black.withAlphaComponent(0.82)
+        label.textColor = .label
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -63,7 +63,7 @@ final class MemoryPreviewViewController: UIViewController {
     private let compactTitleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
-        label.textColor = .label
+        label.textColor = AppTheme.darkGreen
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.85
         label.numberOfLines = 1
@@ -122,7 +122,7 @@ final class MemoryPreviewViewController: UIViewController {
     }
 
     private func setupUI() {
-        view.backgroundColor = showsInfoPanel ? .white : .systemGroupedBackground
+        view.backgroundColor = AppTheme.background
 
         if shareAction != nil {
             navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -131,8 +131,14 @@ final class MemoryPreviewViewController: UIViewController {
                 target: self,
                 action: #selector(shareTapped)
             )
-            navigationItem.rightBarButtonItem?.tintColor = .black
+            navigationItem.rightBarButtonItem?.tintColor = AppTheme.darkGreen
         }
+
+        navigationController?.navigationBar.tintColor = AppTheme.darkGreen
+        navigationController?.navigationBar.titleTextAttributes = [
+            .foregroundColor: AppTheme.darkGreen,
+            .font: UIFont.systemFont(ofSize: 17, weight: .bold)
+        ]
 
         if !showsInfoPanel {
             navigationController?.navigationBar.prefersLargeTitles = false

@@ -9,6 +9,7 @@ class ForgotPasswordViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
         configureUI()
     }
 

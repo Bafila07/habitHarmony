@@ -41,7 +41,7 @@ final class InlineCalendarTableViewCell: UITableViewCell {
     func configure(selectedDate: Date, scheduledDates: [Date] = []) {
         self.selectedDate = selectedDate
         scheduledDateKeys = Set(scheduledDates.map { Habit.dateKey(for: $0) })
-        baseDate = selectedDate
+        baseDate = Calendar.current.startOfDay(for: Date())
         setupDates()
         updateMonthLabel()
         collectionView.reloadData()
@@ -225,8 +225,9 @@ extension InlineCalendarTableViewCell: UICollectionViewDataSource {
             visualState = .active
         } else if isScheduled && isFuture {
             visualState = .upcoming
-        } else if normalizedDate > normalizedSelectedDate || isFuture {
+        } else if isFuture {
             visualState = .locked
+        
         } else {
             visualState = .past
         }
@@ -244,7 +245,7 @@ extension InlineCalendarTableViewCell: UICollectionViewDelegate {
         let date = Calendar.current.startOfDay(for: dates[indexPath.item])
         let isScheduled = scheduledDateKeys.contains(Habit.dateKey(for: date))
         let isFuture = date > Calendar.current.startOfDay(for: Date())
-        guard isScheduled, !isFuture else { return }
+        guard !isFuture else { return }
 
         selectedIndex = indexPath.item
         selectedDate = date

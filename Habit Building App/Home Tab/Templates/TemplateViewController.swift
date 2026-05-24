@@ -49,6 +49,7 @@ final class TemplateViewController: UIViewController {
     // MARK: - LIFECYCLE
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
         filteredTemplates = allTemplates
         setupNavigationBar()
         setupCollectionView()
@@ -67,6 +68,7 @@ final class TemplateViewController: UIViewController {
         let titleLabel = UILabel()
         titleLabel.text = "Templates"
         titleLabel.font = UIFont.systemFont(ofSize: 28, weight: .bold)
+        titleLabel.textColor = AppTheme.darkGreen
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
@@ -74,7 +76,7 @@ final class TemplateViewController: UIViewController {
         let subtitleLabel = UILabel()
         subtitleLabel.text = "Choose a template to create your habit chart"
         subtitleLabel.font = UIFont.systemFont(ofSize: 15, weight: .regular)
-        subtitleLabel.textColor = .darkGray
+        subtitleLabel.textColor = AppTheme.mutedText
         subtitleLabel.alpha = 0.8
         subtitleLabel.textAlignment = .center
         subtitleLabel.numberOfLines = 2
@@ -86,9 +88,13 @@ final class TemplateViewController: UIViewController {
         let image = UIImage(systemName: "line.3.horizontal.decrease.circle", withConfiguration: config)
 
         filterButton.setImage(image, for: .normal)
-        filterButton.tintColor = .black
-        filterButton.backgroundColor = UIColor.white
+        filterButton.tintColor = AppTheme.darkGreen
+        filterButton.backgroundColor = AppTheme.cardBackground
         filterButton.layer.cornerRadius = 18
+        filterButton.layer.shadowColor = UIColor.black.cgColor
+        filterButton.layer.shadowOpacity = 0.06
+        filterButton.layer.shadowOffset = CGSize(width: 0, height: 4)
+        filterButton.layer.shadowRadius = 10
         filterButton.translatesAutoresizingMaskIntoConstraints = false
         filterButton.addTarget(self, action: #selector(filterTapped(_:)), for: .touchUpInside)
 
@@ -132,6 +138,7 @@ final class TemplateViewController: UIViewController {
     private func setupCollectionView() {
         collectionView.delegate = self
         collectionView.dataSource = self
+        collectionView.backgroundColor = AppTheme.background
         collectionView.register(TemplatePreviewCell.self, forCellWithReuseIdentifier: "TemplatePreviewCell")
     }
 
@@ -211,7 +218,18 @@ extension TemplateViewController: UICollectionViewDelegate {
 
         guard let templateImage = UIImage(named: templateModel.id) else { return }
 
-        let allHabits = HabitDataModel.shared.getUserAddedHabits()
+       // let allHabits = HabitDataModel.shared.getUserAddedHabits()
+        let today = Calendar.current.startOfDay(for: Date())
+
+        let allHabits = HabitDataModel.shared.getUserAddedHabits().filter { habit in
+            guard let endDate = habit.endDate else {
+                return true
+            }
+
+            let normalizedEndDate = Calendar.current.startOfDay(for: endDate)
+
+            return today <= normalizedEndDate
+        }
         
         var offset = UserDefaults.standard.integer(forKey: "templateHabitOffset")
         if offset >= allHabits.count {

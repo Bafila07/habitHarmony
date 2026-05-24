@@ -67,8 +67,8 @@ class EmptyStateTableViewCell: UITableViewCell {
         contentView.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            illustrationView.heightAnchor.constraint(equalToConstant: 150),
-            illustrationView.widthAnchor.constraint(equalToConstant: 190),
+            illustrationView.heightAnchor.constraint(equalToConstant: 300),
+            illustrationView.widthAnchor.constraint(equalToConstant: 300),
 
             stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
             stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),

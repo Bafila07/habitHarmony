@@ -18,17 +18,16 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
     private let ageButton = UIButton(type: .system)
     private let materialsToggle = UISwitch()
     private let materialsTextField = UITextField()
-    private let stepsTextView = UITextView()
-    private let benefitsTextView = UITextView()
     private let uploadedImageView = UIImageView()
     
     // State
     private var isMaterialsOn = false
     private var uploadedImage: UIImage?
+    private var selectedTime: String?
+    private var selectedAge: String?
     
     // Colors
-    private let primaryPurple = UIColor(red: 110/255, green: 90/255, blue: 243/255, alpha: 1)
-    private let pillBackgroundColor = UIColor(red: 242/255, green: 242/255, blue: 247/255, alpha: 1)
+    private let pillBackgroundColor = AppTheme.softGreenBackground
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -45,7 +44,7 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
     }
     
     private func setupUI() {
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = AppTheme.background
         
         // Header
         setupHeader()
@@ -54,6 +53,8 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.delegate = self
         tableView.dataSource = self
+        tableView.backgroundColor = AppTheme.background
+        tableView.separatorColor = AppTheme.cardBorder
         tableView.keyboardDismissMode = .onDrag
         view.addSubview(tableView)
         
@@ -78,11 +79,11 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         
         let closeButton = UIButton(type: .system)
         closeButton.setImage(UIImage(systemName: "xmark"), for: .normal)
-        closeButton.tintColor = .secondaryLabel
-        closeButton.backgroundColor = .systemGray5
+        closeButton.tintColor = AppTheme.darkGreen
+        closeButton.backgroundColor = AppTheme.softGreenBackground
         closeButton.layer.cornerRadius = 16
         closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        closeButton.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         
         let titlesStack = UIStackView()
         titlesStack.axis = .vertical
@@ -93,11 +94,12 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         let titleLabel = UILabel()
         titleLabel.text = "Add New Activity"
         titleLabel.font = .systemFont(ofSize: 18, weight: .bold)
+        titleLabel.textColor = AppTheme.darkGreen
         
         let subtitleLabel = UILabel()
         subtitleLabel.text = "Create a custom activity memory."
         subtitleLabel.font = .systemFont(ofSize: 12)
-        subtitleLabel.textColor = .secondaryLabel
+        subtitleLabel.textColor = AppTheme.mutedText
         
         titlesStack.addArrangedSubview(titleLabel)
         titlesStack.addArrangedSubview(subtitleLabel)
@@ -105,9 +107,9 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         // Checkmark save button
         let saveButton = UIButton(type: .system)
         saveButton.setImage(UIImage(systemName: "checkmark", withConfiguration: UIImage.SymbolConfiguration(weight: .bold)), for: .normal)
-        saveButton.tintColor = primaryPurple
+        saveButton.tintColor = AppTheme.primaryGreen
         saveButton.translatesAutoresizingMaskIntoConstraints = false
-        saveButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        saveButton.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
         
         headerView.addSubview(closeButton)
         headerView.addSubview(titlesStack)
@@ -136,8 +138,8 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         view.addSubview(bottomToolbarContainer)
         
         let pillView = UIView()
-        pillView.backgroundColor = .systemBackground
-        pillView.layer.cornerRadius = 28
+        pillView.backgroundColor = AppTheme.cardBackground
+        pillView.layer.cornerRadius = 16
         pillView.layer.shadowColor = UIColor.black.cgColor
         pillView.layer.shadowOpacity = 0.08
         pillView.layer.shadowOffset = CGSize(width: 0, height: 4)
@@ -162,22 +164,21 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
             bottomToolbarContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bottomToolbarContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
-            pillView.centerXAnchor.constraint(equalTo: bottomToolbarContainer.centerXAnchor),
+            pillView.leadingAnchor.constraint(equalTo: bottomToolbarContainer.leadingAnchor, constant: 20),
+            pillView.trailingAnchor.constraint(equalTo: bottomToolbarContainer.trailingAnchor, constant: -20),
             pillView.topAnchor.constraint(equalTo: bottomToolbarContainer.topAnchor, constant: 16),
             pillView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
             pillView.heightAnchor.constraint(equalToConstant: 56),
             
             stack.centerXAnchor.constraint(equalTo: pillView.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: pillView.centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: pillView.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: pillView.trailingAnchor, constant: -24)
+            stack.centerYAnchor.constraint(equalTo: pillView.centerYAnchor)
         ])
     }
     
     private func createIconButton(systemName: String, action: Selector) -> UIButton {
         let btn = UIButton(type: .system)
         btn.setImage(UIImage(systemName: systemName), for: .normal)
-        btn.tintColor = .darkGray
+        btn.tintColor = AppTheme.darkGreen
         btn.backgroundColor = pillBackgroundColor
         btn.layer.cornerRadius = 14
         btn.widthAnchor.constraint(equalToConstant: 44).isActive = true
@@ -190,38 +191,47 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         nameTextField.placeholder = "e.g. Story Time"
         nameTextField.textAlignment = .right
         nameTextField.font = .systemFont(ofSize: 14)
+        nameTextField.tintColor = AppTheme.darkGreen
         
-        setupMenuButton(timeButton, placeholder: "Select time", options: ["5 min", "10 min", "15 min", "30 min", "45 min+"])
-        setupMenuButton(ageButton, placeholder: "Select age", options: ["4+ yrs", "5+ yrs", "6+ yrs", "7+ yrs", "8+ yrs"])
+        setupMenuButton(timeButton, placeholder: "Select time", options: ["5 min", "10 min", "15 min", "30 min", "45 min+"]) { [weak self] value in
+            self?.selectedTime = value
+        }
+        setupMenuButton(ageButton, placeholder: "Select age", options: ["4+ yrs", "5+ yrs", "6+ yrs", "7+ yrs", "8+ yrs"]) { [weak self] value in
+            self?.selectedAge = value
+        }
         
-        materialsToggle.onTintColor = primaryPurple
+        materialsToggle.onTintColor = AppTheme.primaryGreen
         materialsToggle.addTarget(self, action: #selector(materialsToggled), for: .valueChanged)
         
         materialsTextField.placeholder = "e.g. Paper, Glue"
         materialsTextField.font = .systemFont(ofSize: 14)
-        
-        setupTextView(stepsTextView, placeholder: "Steps to do...")
-        setupTextView(benefitsTextView, placeholder: "Benefits...")
+        materialsTextField.tintColor = AppTheme.darkGreen
         
         uploadedImageView.contentMode = .scaleAspectFill
         uploadedImageView.clipsToBounds = true
         uploadedImageView.layer.cornerRadius = 12
     }
     
-    private func setupMenuButton(_ button: UIButton, placeholder: String, options: [String]) {
+    private func setupMenuButton(
+        _ button: UIButton,
+        placeholder: String,
+        options: [String],
+        onSelect: @escaping (String) -> Void
+    ) {
         button.setTitle(placeholder + "  ", for: .normal)
         button.setTitleColor(.secondaryLabel, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 14)
         let config = UIImage.SymbolConfiguration(pointSize: 12, weight: .regular)
         button.setImage(UIImage(systemName: "chevron.up.chevron.down", withConfiguration: config), for: .normal)
         button.semanticContentAttribute = .forceRightToLeft
-        button.tintColor = .secondaryLabel
+        button.tintColor = AppTheme.darkGreen
         
         var actions: [UIAction] = []
         for option in options {
             actions.append(UIAction(title: option) { _ in
+                onSelect(option)
                 button.setTitle(option + "  ", for: .normal)
-                button.setTitleColor(.label, for: .normal)
+                button.setTitleColor(AppTheme.darkGreen, for: .normal)
             })
         }
         button.menu = UIMenu(title: "", children: actions)
@@ -229,51 +239,28 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         button.sizeToFit()
     }
     
-    private func setupTextView(_ textView: UITextView, placeholder: String) {
-        textView.font = .systemFont(ofSize: 14)
-        textView.backgroundColor = .clear
-        
-        let placeholderLabel = UILabel()
-        placeholderLabel.text = placeholder
-        placeholderLabel.textColor = .placeholderText
-        placeholderLabel.font = .systemFont(ofSize: 14)
-        placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
-        textView.addSubview(placeholderLabel)
-        
-        NSLayoutConstraint.activate([
-            placeholderLabel.topAnchor.constraint(equalTo: textView.topAnchor, constant: 8),
-            placeholderLabel.leadingAnchor.constraint(equalTo: textView.leadingAnchor, constant: 5)
-        ])
-        
-        NotificationCenter.default.addObserver(forName: UITextView.textDidChangeNotification, object: textView, queue: .main) { _ in
-            placeholderLabel.isHidden = !textView.text.isEmpty
-        }
-    }
-    
     // MARK: - Actions
     
-    @objc private func closeTapped() {
-        // Collect Data
-        let name = nameTextField.text?.isEmpty == false ? nameTextField.text! : "Custom Activity"
-        let timeStr = timeButton.titleLabel?.text?.trimmingCharacters(in: .whitespaces) ?? "15 min"
-        let ageStr = ageButton.titleLabel?.text?.trimmingCharacters(in: .whitespaces) ?? "4+ yrs"
+    @objc private func cancelTapped() {
+        dismiss(animated: true)
+    }
+
+    @objc private func saveTapped() {
+        guard let name = nameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty,
+              let timeStr = selectedTime,
+              let ageStr = selectedAge,
+              !isMaterialsOn || materialsTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
+            showMissingFieldsAlert()
+            return
+        }
+
         let needsMats = isMaterialsOn
-        let matLabel = isMaterialsOn ? (materialsTextField.text ?? "Materials Required") : "No materials needed"
+        let matLabel = isMaterialsOn
+            ? (materialsTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Materials Required")
+            : "No materials needed"
         
         let duration = Int(timeStr.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()) ?? 15
         let age = Int(ageStr.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()) ?? 4
-        
-        let stepsText = stepsTextView.text ?? ""
-        let benefitsText = benefitsTextView.text ?? ""
-        
-        var steps: [CollaborativeActivitySteps] = []
-        if !stepsText.isEmpty {
-            steps.append(CollaborativeActivitySteps(stepLabel: "Instructions", title: "How to play", detail: stepsText, imageName: "default_custom", isExpanded: false))
-        }
-        
-        if !benefitsText.isEmpty {
-            steps.append(CollaborativeActivitySteps(stepLabel: "Benefits", title: "Why It Helps", detail: benefitsText, imageName: "default_custom", isExpanded: false))
-        }
         
         var imageName = "default_custom"
         if let img = uploadedImage {
@@ -289,20 +276,30 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         let activity = CollaborativeActivityList(
             id: UUID(),
             title: name,
-            description: benefitsText.isEmpty ? "A custom family activity." : benefitsText,
+            description: "A custom family activity made for your child.",
             activityImage: imageName,
             durationMinutes: duration,
             preferredAge: age,
             materialsLabel: matLabel,
             needsMaterials: needsMats,
-            steps: steps,
+            steps: [],
             customBenefits: nil
         )
         
         delegate?.didAddCustomActivity(activity)
         dismiss(animated: true)
     }
-    
+
+    private func showMissingFieldsAlert() {
+        let alert = UIAlertController(
+            title: "Please fill all fields",
+            message: "Add a name, time, age, and material (if required) before saving.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
     @objc private func materialsToggled(_ sender: UISwitch) {
         isMaterialsOn = sender.isOn
         if isMaterialsOn {
@@ -349,14 +346,13 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
     // MARK: - Table View Data Source
     
     func numberOfSections(in tableView: UITableView) -> Int {
-        return 3
+        return 2
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch section {
         case 0: return 3 // Name, Time, Age
         case 1: return isMaterialsOn ? 2 : 1 // Toggle, [Field]
-        case 2: return 2 // Steps, Benefits
         default: return 0
         }
     }
@@ -365,7 +361,6 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         switch section {
         case 0: return "Basic Details"
         case 1: return "Materials"
-        case 2: return "Instructions (Optional)"
         default: return nil
         }
     }
@@ -374,6 +369,8 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
         let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
         cell.selectionStyle = .none
         cell.textLabel?.font = .systemFont(ofSize: 14)
+        cell.textLabel?.textColor = .label
+        cell.backgroundColor = AppTheme.cardBackground
         
         switch indexPath.section {
         case 0:
@@ -410,17 +407,6 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
                 ])
             }
             
-        case 2:
-            let textView = indexPath.row == 0 ? stepsTextView : benefitsTextView
-            textView.translatesAutoresizingMaskIntoConstraints = false
-            cell.contentView.addSubview(textView)
-            NSLayoutConstraint.activate([
-                textView.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor, constant: 12),
-                textView.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -12),
-                textView.topAnchor.constraint(equalTo: cell.contentView.topAnchor, constant: 8),
-                textView.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -8)
-            ])
-            
         default:
             break
         }
@@ -429,10 +415,13 @@ class AddCustomActivityViewController: UIViewController, UITableViewDelegate, UI
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if indexPath.section == 2 {
-            return 120 // TextViews
-        }
         return 50 // Standard rows
+    }
+
+    func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int) {
+        guard let header = view as? UITableViewHeaderFooterView else { return }
+        header.textLabel?.textColor = AppTheme.darkGreen
+        header.textLabel?.font = .systemFont(ofSize: 18, weight: .bold)
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
