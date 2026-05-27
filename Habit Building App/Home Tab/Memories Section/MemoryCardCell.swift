@@ -26,9 +26,9 @@ class MemoryCardCell: UICollectionViewCell {
         let g = CAGradientLayer()
         g.colors = [
             UIColor.clear.cgColor,
-            UIColor.black.withAlphaComponent(0.55).cgColor,
+            UIColor.black.withAlphaComponent(0.85).cgColor,
         ]
-        g.locations = [0.35, 1.0]
+        g.locations = [0.65, 1.0]
         return g
     }()
 

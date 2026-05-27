@@ -142,6 +142,8 @@ struct Habit: Identifiable, Codable {
     var icon: String
     var status: HabitStatus
     var assignedDates: [Date]
+    var startDate: Date?
+    var endDate: Date?
     var templateId: String?
     var createdBy: String
     var dateStatuses: [String: HabitStatus]
@@ -152,6 +154,8 @@ struct Habit: Identifiable, Codable {
         icon: String = "star.fill",
         status: HabitStatus = .notDone,
         assignedDates: [Date] = [],
+        startDate: Date? = nil,
+        endDate: Date? = nil,
         templateId: String? = nil,
         createdBy: String = "parent",
         dateStatuses: [String: HabitStatus] = [:]
@@ -161,6 +165,8 @@ struct Habit: Identifiable, Codable {
         self.icon = icon
         self.status = status
         self.assignedDates = assignedDates
+        self.startDate = startDate
+        self.endDate = endDate
         self.templateId = templateId
         self.createdBy = createdBy
         self.dateStatuses = dateStatuses

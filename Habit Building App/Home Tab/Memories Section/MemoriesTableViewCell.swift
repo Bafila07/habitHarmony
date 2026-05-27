@@ -22,16 +22,7 @@ class MemoriesTableViewCell: UITableViewCell {
         return l
     }()
 
-    private let emptyLabel: UILabel = {
-        let l = UILabel()
-        l.text = "No memories yet"
-        l.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        l.textColor = .secondaryLabel
-        l.textAlignment = .center
-        l.isHidden = true
-        l.translatesAutoresizingMaskIntoConstraints = false
-        return l
-    }()
+
 
     private let collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -50,6 +41,7 @@ class MemoriesTableViewCell: UITableViewCell {
 
     private var months: [MemoryMonthDisplay] = []
     var onMonthSelected: ((MemoryMonthDisplay) -> Void)?
+    var onAddPhotoSelected: (() -> Void)?
 
     // MARK: - Init
 
@@ -72,7 +64,6 @@ class MemoriesTableViewCell: UITableViewCell {
 
         contentView.addSubview(sectionTitleLabel)
         contentView.addSubview(collectionView)
-        contentView.addSubview(emptyLabel)
 
         collectionView.delegate = self
         collectionView.dataSource = self
@@ -80,6 +71,10 @@ class MemoriesTableViewCell: UITableViewCell {
         collectionView.register(
             MemoryCardCell.self,
             forCellWithReuseIdentifier: MemoryCardCell.reuseID
+        )
+        collectionView.register(
+            AddPhotoCardCell.self,
+            forCellWithReuseIdentifier: AddPhotoCardCell.reuseID
         )
 
         NSLayoutConstraint.activate([
@@ -91,11 +86,7 @@ class MemoriesTableViewCell: UITableViewCell {
             collectionView.topAnchor.constraint(equalTo: sectionTitleLabel.bottomAnchor, constant: 12),
             collectionView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            collectionView.heightAnchor.constraint(equalToConstant: 180),
-
-            // Empty Label
-            emptyLabel.centerXAnchor.constraint(equalTo: collectionView.centerXAnchor),
-            emptyLabel.centerYAnchor.constraint(equalTo: collectionView.centerYAnchor),
+            collectionView.heightAnchor.constraint(equalToConstant: 175),
 
             collectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
         ])
@@ -106,8 +97,7 @@ class MemoriesTableViewCell: UITableViewCell {
     func configure(with months: [MemoryMonthDisplay]) {
         self.months = months
 
-        emptyLabel.isHidden = !months.isEmpty
-        collectionView.isHidden = months.isEmpty
+        collectionView.isHidden = false
 
         collectionView.reloadData()
     }
@@ -118,6 +108,7 @@ class MemoriesTableViewCell: UITableViewCell {
         super.prepareForReuse()
         months = []
         onMonthSelected = nil
+        onAddPhotoSelected = nil
         collectionView.reloadData()
     }
 }
@@ -127,32 +118,44 @@ class MemoriesTableViewCell: UITableViewCell {
 extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return months.count
+        return months.count + 1
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+
+        if indexPath.item == 0 {
+            let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: AddPhotoCardCell.reuseID,
+                for: indexPath
+            ) as! AddPhotoCardCell
+            return cell
+        }
 
         let cell = collectionView.dequeueReusableCell(
             withReuseIdentifier: MemoryCardCell.reuseID,
             for: indexPath
         ) as! MemoryCardCell
 
-        let month = months[indexPath.item]
+        let month = months[indexPath.item - 1]
         cell.configure(with: month)
 
         return cell
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        onMonthSelected?(months[indexPath.item])
+        if indexPath.item == 0 {
+            onAddPhotoSelected?()
+            return
+        }
+        onMonthSelected?(months[indexPath.item - 1])
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
 
-        let cardWidth = UIScreen.main.bounds.width * 0.50
-        return CGSize(width: cardWidth, height: 180)
+        let cardWidth = UIScreen.main.bounds.width * 0.30
+        return CGSize(width: cardWidth, height: 175)
     }
 }

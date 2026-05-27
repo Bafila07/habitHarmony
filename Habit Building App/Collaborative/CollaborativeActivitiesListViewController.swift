@@ -4,6 +4,7 @@ final class CollaborativeActivitiesListViewController: UIViewController {
 
     @IBOutlet private weak var collaborativeActivitiesCollectionView: UICollectionView!
 
+    private weak var parentStackView: UIStackView?
     private var allActivities: [CollaborativeActivityList] = []
     private var customActivities: [CollaborativeActivityList] = []
     private var filteredActivities: [CollaborativeActivityList] = []
@@ -22,28 +23,49 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     
     private let toggleContainer: UIView = {
         let v = UIView()
-        v.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.12)
+        v.backgroundColor = AppTheme.cardBackground
         v.layer.cornerRadius = 20
+        v.layer.borderWidth = 1
+        v.layer.borderColor = AppTheme.cardBorder.cgColor
+        v.layer.shadowColor = UIColor.black.cgColor
+        v.layer.shadowOpacity = 0.06
+        v.layer.shadowOffset = CGSize(width: 0, height: 4)
+        v.layer.shadowRadius = 10
         v.translatesAutoresizingMaskIntoConstraints = false
         return v
     }()
     
     private let defaultButton: UIButton = {
         let b = UIButton(type: .system)
-        b.setTitle("Default Activities", for: .normal)
-        b.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
-        b.layer.cornerRadius = 14
+        b.setTitle("Curated", for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
+        b.layer.cornerRadius = 17
         b.translatesAutoresizingMaskIntoConstraints = false
         return b
     }()
     
     private let customButton: UIButton = {
         let b = UIButton(type: .system)
-        b.setTitle("Custom Activities", for: .normal)
-        b.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
-        b.layer.cornerRadius = 14
+        b.setTitle("Custom", for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
+        b.layer.cornerRadius = 17
         b.translatesAutoresizingMaskIntoConstraints = false
         return b
+    }()
+
+    private let filterButton: UIButton = {
+        let button = UIButton(type: .system)
+        let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
+        button.setImage(UIImage(systemName: "line.3.horizontal.decrease.circle", withConfiguration: config), for: .normal)
+        button.tintColor = AppTheme.darkGreen
+        button.backgroundColor = AppTheme.cardBackground
+        button.layer.cornerRadius = 23
+        button.layer.shadowColor = UIColor.black.cgColor
+        button.layer.shadowOpacity = 0.06
+        button.layer.shadowOffset = CGSize(width: 0, height: 4)
+        button.layer.shadowRadius = 12
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
     }()
     
     private let emptyStateView: UIView = {
@@ -58,14 +80,25 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         
         view.backgroundColor = AppTheme.background
         collaborativeActivitiesCollectionView.backgroundColor = .clear
+        collaborativeActivitiesCollectionView.showsVerticalScrollIndicator = false
         
         setupData()
         setupCollectionView()
-        setupToggleAndEmptyState()
+        setupHeaderAndEmptyState()
         setupFilterMenu()
         setupUndoView()
         updateToggleUI()
         NotificationCenter.default.addObserver(self, selector: #selector(handleProgressChange), name: .collaborativeActivityProgressDidChange, object: nil)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.setNavigationBarHidden(false, animated: animated)
     }
 
     @objc private func handleProgressChange() {
@@ -99,20 +132,58 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         )
     }
         
-    private func setupToggleAndEmptyState() {
+    private func setupHeaderAndEmptyState() {
         guard let stackView = collaborativeActivitiesCollectionView.superview as? UIStackView else { return }
-        
-        collaborativeActivitiesCollectionView.contentInset = .zero
+        parentStackView = stackView
+
+        view.constraints.forEach { constraint in
+            if (constraint.firstItem as? UIStackView) === stackView && constraint.firstAttribute == .top {
+                constraint.constant = 26
+            }
+            if (constraint.firstItem as? UIStackView) === stackView && constraint.firstAttribute == .leading {
+                constraint.constant = 16
+            }
+            if (constraint.secondItem as? UIStackView) === stackView && constraint.firstAttribute == .trailing {
+                constraint.constant = 16
+            }
+        }
+        stackView.spacing = 18
+        collaborativeActivitiesCollectionView.contentInset = UIEdgeInsets(top: 2, left: 0, bottom: 28, right: 0)
+
+        for arrangedSubview in stackView.arrangedSubviews where arrangedSubview !== collaborativeActivitiesCollectionView {
+            stackView.removeArrangedSubview(arrangedSubview)
+            arrangedSubview.removeFromSuperview()
+        }
+
+        let topControlsView = UIView()
+        topControlsView.translatesAutoresizingMaskIntoConstraints = false
+
+        let titleWrapper = UIView()
+        titleWrapper.translatesAutoresizingMaskIntoConstraints = false
+
+        let titleLabel = UILabel()
+        titleLabel.text = "Collaborative Activities"
+        titleLabel.font = .systemFont(ofSize: 29, weight: .heavy)
+        titleLabel.textColor = AppTheme.darkGreen
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.82
+        titleLabel.numberOfLines = 1
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleWrapper.addSubview(titleLabel)
 
         toggleContainer.addSubview(defaultButton)
         toggleContainer.addSubview(customButton)
+        topControlsView.addSubview(toggleContainer)
+        topControlsView.addSubview(filterButton)
         
         defaultButton.addTarget(self, action: #selector(toggleTapped(_:)), for: .touchUpInside)
         customButton.addTarget(self, action: #selector(toggleTapped(_:)), for: .touchUpInside)
+        filterButton.addTarget(self, action: #selector(filterButtonTapped), for: .touchUpInside)
         
-        stackView.insertArrangedSubview(toggleContainer, at: 1)
-        stackView.setCustomSpacing(12, after: toggleContainer)
-        
+        stackView.insertArrangedSubview(topControlsView, at: 0)
+        stackView.setCustomSpacing(14, after: topControlsView)
+        stackView.insertArrangedSubview(titleWrapper, at: 1)
+        stackView.setCustomSpacing(12, after: titleWrapper)
         stackView.insertArrangedSubview(emptyStateView, at: 2)
         
         let emptyImageView = UIImageView(image: UIImage(systemName: "list.clipboard.fill"))
@@ -155,7 +226,17 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         emptyStateView.addSubview(emptySubtitle)
         
         NSLayoutConstraint.activate([
-            toggleContainer.heightAnchor.constraint(equalToConstant: 36),
+            topControlsView.heightAnchor.constraint(equalToConstant: 54),
+
+            toggleContainer.centerXAnchor.constraint(equalTo: topControlsView.centerXAnchor),
+            toggleContainer.centerYAnchor.constraint(equalTo: topControlsView.centerYAnchor),
+            toggleContainer.heightAnchor.constraint(equalToConstant: 40),
+            toggleContainer.widthAnchor.constraint(equalToConstant: 220),
+
+            filterButton.centerYAnchor.constraint(equalTo: toggleContainer.centerYAnchor),
+            filterButton.trailingAnchor.constraint(equalTo: topControlsView.trailingAnchor, constant: -8),
+            filterButton.widthAnchor.constraint(equalToConstant: 46),
+            filterButton.heightAnchor.constraint(equalToConstant: 46),
             
             defaultButton.leadingAnchor.constraint(equalTo: toggleContainer.leadingAnchor, constant: 4),
             defaultButton.topAnchor.constraint(equalTo: toggleContainer.topAnchor, constant: 4),
@@ -166,6 +247,12 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             customButton.topAnchor.constraint(equalTo: toggleContainer.topAnchor, constant: 4),
             customButton.bottomAnchor.constraint(equalTo: toggleContainer.bottomAnchor, constant: -4),
             customButton.widthAnchor.constraint(equalTo: toggleContainer.widthAnchor, multiplier: 0.5, constant: -4),
+
+            titleWrapper.heightAnchor.constraint(equalToConstant: 46),
+            titleLabel.leadingAnchor.constraint(equalTo: titleWrapper.leadingAnchor, constant: 2),
+            titleLabel.centerYAnchor.constraint(equalTo: titleWrapper.centerYAnchor),
+            titleLabel.widthAnchor.constraint(lessThanOrEqualTo: titleWrapper.widthAnchor, constant: -20),
+            titleLabel.heightAnchor.constraint(equalToConstant: 42),
             
             emptyImageView.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
             emptyImageView.centerYAnchor.constraint(equalTo: emptyStateView.centerYAnchor, constant: -60),
@@ -281,14 +368,13 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             if customActivities.isEmpty {
                 collaborativeActivitiesCollectionView.isHidden = true
                 emptyStateView.isHidden = false
+                parentStackView?.setCustomSpacing(0, after: emptyStateView)
             } else {
                 collaborativeActivitiesCollectionView.isHidden = false
                 emptyStateView.isHidden = true
             }
             
-            let addBtn = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: self, action: #selector(addCustomActivity))
-            addBtn.tintColor = activeColor
-            navigationItem.rightBarButtonItem = addBtn
+            setupFilterMenu()
             
         } else {
             defaultButton.backgroundColor = activeColor
@@ -306,7 +392,16 @@ final class CollaborativeActivitiesListViewController: UIViewController {
         }
         applyAdvancedFilter()
     }
-    
+
+    @objc private func filterButtonTapped() {
+        guard !isShowingCustom else {
+            addCustomActivity()
+            return
+        }
+        filterButton.showsMenuAsPrimaryAction = true
+        filterButton.menu = filterMenu()
+    }
+
     @objc private func addCustomActivity() {
         let vc = AddCustomActivityViewController()
         vc.delegate = self
@@ -319,6 +414,32 @@ final class CollaborativeActivitiesListViewController: UIViewController {
     }
 
     private func setupFilterMenu() {
+        filterButton.menu = isShowingCustom ? nil : filterMenu()
+        filterButton.showsMenuAsPrimaryAction = !isShowingCustom
+        let plusConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
+        filterButton.setImage(
+            UIImage(systemName: isShowingCustom ? "plus" : "line.3.horizontal.decrease.circle", withConfiguration: plusConfig),
+            for: .normal
+        )
+
+        if isShowingCustom {
+            navigationItem.rightBarButtonItem = UIBarButtonItem(
+                image: UIImage(systemName: "plus"),
+                style: .plain,
+                target: self,
+                action: #selector(addCustomActivity)
+            )
+        } else {
+            navigationItem.rightBarButtonItem = UIBarButtonItem(
+                image: UIImage(systemName: "line.3.horizontal.decrease.circle"),
+                primaryAction: nil,
+                menu: filterMenu()
+            )
+        }
+        navigationItem.rightBarButtonItem?.tintColor = AppTheme.darkGreen
+    }
+
+    private func filterMenu() -> UIMenu {
         let timeMenu = UIAction(
             title: "Time",
             state: selectedTime != nil ? .on : .off
@@ -356,19 +477,12 @@ final class CollaborativeActivitiesListViewController: UIViewController {
             self?.clearFilters()
         }
 
-        let menu = UIMenu(title: "", children: [
+        return UIMenu(title: "", children: [
             timeMenu,
             ageMenu,
             materialMenu,
             UIMenu(title: "", options: .displayInline, children: [clear])
         ])
-
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "line.3.horizontal.decrease.circle"),
-            primaryAction: nil,
-            menu: menu
-        )
-        navigationItem.rightBarButtonItem?.tintColor = AppTheme.darkGreen
     }
 
     private func handleFilterTap(
@@ -513,16 +627,16 @@ final class CollaborativeActivitiesListViewController: UIViewController {
 
             let groupSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .absolute(310)
+                heightDimension: .absolute(304)
             )
             let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
 
             let section = NSCollectionLayoutSection(group: group)
             section.contentInsets = NSDirectionalEdgeInsets(
                 top: 16,
-                leading: 12,
+                leading: 8,
                 bottom: 20,
-                trailing: 12
+                trailing: 8
             )
 
             return section
@@ -546,7 +660,7 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDataSource 
         ) as! CollaborativeActivityListCell
 
         let activity = filteredActivities[indexPath.item]
-        cell.configureCell(with: activity)
+        cell.configureCell(with: activity, showsStatus: !isShowingCustom)
         
         cell.isDeletable = isShowingCustom
         cell.onDelete = { [weak self] confirm in
@@ -564,6 +678,11 @@ extension CollaborativeActivitiesListViewController: UICollectionViewDataSource 
 extension CollaborativeActivitiesListViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard !isShowingCustom else {
+            collectionView.deselectItem(at: indexPath, animated: false)
+            return
+        }
+
         let activity = filteredActivities[indexPath.item]
         let vc = CollaborativeActivityStepsViewController()
         vc.activity = activity

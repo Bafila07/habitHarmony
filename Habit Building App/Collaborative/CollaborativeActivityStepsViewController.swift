@@ -206,12 +206,15 @@ class CollaborativeActivityStepsViewController: UIViewController {
             contentStackView.addArrangedSubview(card)
         }
         
-        let spacer = UIView()
-        spacer.heightAnchor.constraint(equalToConstant: 12).isActive = true
-        contentStackView.addArrangedSubview(spacer)
-        
-        let benefitsView = createBenefitsView(benefits: activity.customBenefits ?? [])
-        contentStackView.addArrangedSubview(benefitsView)
+        let benefits = activity.customBenefits ?? []
+        if !benefits.isEmpty {
+            let spacer = UIView()
+            spacer.heightAnchor.constraint(equalToConstant: 12).isActive = true
+            contentStackView.addArrangedSubview(spacer)
+
+            let benefitsView = createBenefitsView(activityName: activity.title, benefits: benefits)
+            contentStackView.addArrangedSubview(benefitsView)
+        }
     }
     
     private func createHeaderView(title: String, description: String) -> UIView {
@@ -256,8 +259,10 @@ class CollaborativeActivityStepsViewController: UIViewController {
         return container
     }
     
-    private func createBenefitsView(benefits: [ActivityBenefit]) -> UIView {
+    private func createBenefitsView(activityName: String, benefits: [ActivityBenefit]) -> UIView {
         let container = UIView()
+        guard !benefits.isEmpty else { return container }
+
         // Changed to a light green tint for the segment background
         container.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.08)
         container.layer.cornerRadius = 24
@@ -289,9 +294,10 @@ class CollaborativeActivityStepsViewController: UIViewController {
         ])
         
         let headerLabel = UILabel()
-        headerLabel.text = "Benefits of Check-In"
+        headerLabel.text = "Benefits of \(activityName)"
         headerLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
         headerLabel.textColor = AppTheme.darkGreen
+        headerLabel.numberOfLines = 0
         
         headerStack.addArrangedSubview(iconContainer)
         headerStack.addArrangedSubview(headerLabel)

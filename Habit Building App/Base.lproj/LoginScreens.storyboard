@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="2rH-Ux-6dm">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24765" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="2rH-Ux-6dm">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24743"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
@@ -62,8 +62,8 @@
                                 <constraints>
                                     <constraint firstAttribute="height" constant="37" id="768-mP-IXf"/>
                                 </constraints>
-                                <color key="pageIndicatorTintColor" red="0.91386932320000003" green="0.86808937819999998" blue="0.9799804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
-                                <color key="currentPageIndicatorTintColor" red="0.59909480770000001" green="0.38339062940000002" blue="0.92609363789999999" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="pageIndicatorTintColor" red="0.94140625" green="0.96875" blue="0.9174804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="currentPageIndicatorTintColor" red="0.2235107422" green="0.4038085938" blue="0.36083987360000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                             </pageControl>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="4Cs-ci-Xr1">
                                 <rect key="frame" x="161" y="699" width="75" height="35"/>
@@ -144,7 +144,7 @@
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="filled" title="Send OTP Code" cornerStyle="capsule">
                                     <fontDescription key="titleFontDescription" type="system" weight="medium" pointSize="0.0"/>
-                                    <color key="baseBackgroundColor" red="0.7758789062" green="0.6083984375" blue="0.9750976562" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                    <color key="baseBackgroundColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="sendOTPButtonTapped:" destination="e7L-Eq-VP4" eventType="touchUpInside" id="akk-2G-FsE"/>
@@ -264,7 +264,7 @@
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="GvP-9i-L1g">
                                 <rect key="frame" x="123" y="408.66666666666669" width="126" height="35"/>
-                                <color key="tintColor" red="0.7758789062" green="0.6083984375" blue="0.9750976562" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="tintColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" title="Resend Code"/>
                                 <connections>
@@ -378,7 +378,7 @@
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="filled" title="Save New Password" cornerStyle="capsule">
                                     <fontDescription key="titleFontDescription" type="system" weight="semibold" pointSize="16"/>
-                                    <color key="baseBackgroundColor" red="0.7758789062" green="0.6083984375" blue="0.9750976562" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                    <color key="baseBackgroundColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="savePasswordTapped:" destination="T2b-Fj-x7E" eventType="touchUpInside" id="6kq-5X-FE3"/>
@@ -494,7 +494,7 @@
                                         <state key="normal" title="Button"/>
                                         <buttonConfiguration key="configuration" style="filled" title="Log In" cornerStyle="capsule">
                                             <fontDescription key="titleFontDescription" type="system" weight="medium" pointSize="16"/>
-                                            <color key="baseBackgroundColor" red="0.77514753390000002" green="0.60795208460000005" blue="0.9799804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                            <color key="baseBackgroundColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                         </buttonConfiguration>
                                         <connections>
                                             <action selector="loginTapped:" destination="8rz-jd-eDQ" eventType="touchUpInside" id="IxO-Zo-EBi"/>
@@ -521,11 +521,11 @@
                                         <constraints>
                                             <constraint firstAttribute="height" constant="50" id="gBP-xh-E9c"/>
                                         </constraints>
-                                        <color key="tintColor" red="0.59909480770000001" green="0.38339062940000002" blue="0.92609363789999999" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                        <color key="tintColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                         <state key="normal" title="Button"/>
                                         <buttonConfiguration key="configuration" style="plain" title="Create new account" cornerStyle="capsule">
                                             <backgroundConfiguration key="background" strokeWidth="1.5">
-                                                <color key="strokeColor" red="0.59909480770000001" green="0.38339062940000002" blue="0.92609363789999999" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                                <color key="strokeColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                             </backgroundConfiguration>
                                             <fontDescription key="titleFontDescription" type="system" weight="medium" pointSize="18"/>
                                         </buttonConfiguration>
@@ -565,7 +565,7 @@
                             </view>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="7QU-Y9-7hW"/>
-                        <color key="backgroundColor" red="0.91386932320000003" green="0.86808937819999998" blue="0.9799804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                        <color key="backgroundColor" red="0.939453125" green="0.9677734375" blue="0.91796875" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                         <constraints>
                             <constraint firstItem="EgL-mh-EFg" firstAttribute="leading" secondItem="7QU-Y9-7hW" secondAttribute="leading" id="7hq-B2-99A"/>
                             <constraint firstItem="EgL-mh-EFg" firstAttribute="trailing" secondItem="7QU-Y9-7hW" secondAttribute="trailing" id="Qt2-Rz-aPS"/>
@@ -615,7 +615,7 @@
                                     <rect key="frame" x="27" y="5" width="339" height="48"/>
                                     <state key="normal" title="Button"/>
                                     <buttonConfiguration key="configuration" style="filled" title="Save" cornerStyle="capsule">
-                                        <color key="baseBackgroundColor" red="0.7758789062" green="0.6083984375" blue="0.9750976562" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                        <color key="baseBackgroundColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                     </buttonConfiguration>
                                     <connections>
                                         <action selector="saveButtonTapped:" destination="aWf-Nw-e3u" eventType="touchUpInside" id="WSw-rq-dsK"/>
@@ -938,8 +938,8 @@
                                 <constraints>
                                     <constraint firstAttribute="height" constant="37" id="ITF-Ru-TVR"/>
                                 </constraints>
-                                <color key="pageIndicatorTintColor" red="0.91386932320000003" green="0.86808937819999998" blue="0.9799804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
-                                <color key="currentPageIndicatorTintColor" red="0.59909480770000001" green="0.38339062940000002" blue="0.92609363789999999" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="pageIndicatorTintColor" red="0.939453125" green="0.9677734375" blue="0.91796875" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="currentPageIndicatorTintColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                             </pageControl>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S61-Cw-Qkh">
                                 <rect key="frame" x="160" y="698" width="75" height="35"/>
@@ -1010,12 +1010,12 @@
                                 <constraints>
                                     <constraint firstAttribute="height" constant="37" id="3c4-YF-3bt"/>
                                 </constraints>
-                                <color key="pageIndicatorTintColor" red="0.91386932320000003" green="0.86808937819999998" blue="0.9799804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
-                                <color key="currentPageIndicatorTintColor" red="0.59909480770000001" green="0.38339062940000002" blue="0.92609363789999999" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="pageIndicatorTintColor" red="0.939453125" green="0.9677734375" blue="0.91796875" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="currentPageIndicatorTintColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                             </pageControl>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="2RF-2m-ocj">
                                 <rect key="frame" x="119" y="691" width="154" height="46"/>
-                                <color key="backgroundColor" red="0.77514753390000002" green="0.60795208460000005" blue="0.9799804688" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                <color key="backgroundColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="46" id="weu-dU-Vlv"/>
                                 </constraints>

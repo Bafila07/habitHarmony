@@ -28,9 +28,7 @@ final class TodayViewController: UIViewController {
     private var expandedHabitIDs = Set<String>()
     private var visibleSections: [Section] {
         var sections: [Section] = []
-        if !memoryMonths.isEmpty {
-            sections.append(.memories)
-        }
+        sections.append(.memories)
         sections.append(.calendar)
         sections.append(.habits)
         return sections
@@ -54,6 +52,7 @@ final class TodayViewController: UIViewController {
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
+        selectedDate = Calendar.current.startOfDay(for: Date())
         loadMemories()
         reloadHabits()
     }
@@ -203,6 +202,12 @@ final class TodayViewController: UIViewController {
     private func showMonth(_ month: MemoryMonthDisplay) {
         let vc = MonthMemoriesViewController(monthStart: month.monthStart)
         navigationController?.pushViewController(vc, animated: true)
+    }
+
+    private func presentCustomCamera() {
+        let cameraVC = CustomCameraViewController(nibName: "CustomCameraViewController", bundle: nil)
+        cameraVC.modalPresentationStyle = .fullScreen
+        present(cameraVC, animated: true)
     }
 
     private func showApprovalPopup(for habit: Habit) {
@@ -362,6 +367,9 @@ extension TodayViewController: UITableViewDataSource {
             cell.onMonthSelected = { [weak self] month in
                 self?.showMonth(month)
             }
+            cell.onAddPhotoSelected = { [weak self] in
+                self?.presentCustomCamera()
+            }
             return cell
 
         case .calendar:
@@ -467,7 +475,7 @@ extension TodayViewController: UITableViewDelegate {
         label.translatesAutoresizingMaskIntoConstraints = false
 
         let templatesButton = UIButton(type: .system)
-        templatesButton.setImage(UIImage(systemName: "photo.artframe"), for: .normal)
+        templatesButton.setImage(UIImage(systemName: "photo.on.rectangle.angled"), for: .normal)
         templatesButton.tintColor = AppTheme.darkGreen
         templatesButton.translatesAutoresizingMaskIntoConstraints = false
         templatesButton.addTarget(self, action: #selector(templatesButtonTapped), for: .touchUpInside)

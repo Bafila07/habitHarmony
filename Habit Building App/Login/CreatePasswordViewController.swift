@@ -18,6 +18,7 @@ class CreatePasswordViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
     }
 
     // MARK: - Toggle Password

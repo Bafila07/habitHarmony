@@ -27,6 +27,7 @@ class OTPViewController: UIViewController, UITextFieldDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
         setupOTPFields()
         startTimer()
     }

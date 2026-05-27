@@ -47,7 +47,6 @@ class StepCardView: UIView {
         imageView.clipsToBounds = true
         imageView.layer.cornerRadius = 12
         imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.heightAnchor.constraint(equalToConstant: 160).isActive = true
         return imageView
     }()
     
@@ -64,7 +63,7 @@ class StepCardView: UIView {
         let stack = UIStackView()
         stack.axis = .horizontal
         stack.spacing = 16
-        stack.alignment = .center
+        stack.alignment = .top
         stack.translatesAutoresizingMaskIntoConstraints = false
         return stack
     }()
@@ -116,7 +115,7 @@ class StepCardView: UIView {
             iconImageView.widthAnchor.constraint(equalToConstant: 28),
             iconImageView.heightAnchor.constraint(equalToConstant: 28),
             
-            detailImageView.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.45),
+            detailImageView.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.42),
             detailImageView.heightAnchor.constraint(equalTo: detailImageView.widthAnchor, multiplier: 0.75),
             
             mainStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
@@ -145,8 +144,42 @@ class StepCardView: UIView {
         
         if let largeImage = UIImage(named: largeImageName) {
             detailImageView.image = largeImage
+        } else if let symbol = UIImage(systemName: largeImageName) {
+            detailImageView.image = makeSymbolDetailImage(symbol: symbol)
         } else {
             detailImageView.image = nil
+        }
+    }
+
+    private func makeSymbolDetailImage(symbol: UIImage) -> UIImage {
+        let size = CGSize(width: 360, height: 270)
+        let renderer = UIGraphicsImageRenderer(size: size)
+
+        return renderer.image { context in
+            let rect = CGRect(origin: .zero, size: size)
+            let colors = [
+                themeColor.withAlphaComponent(0.18).cgColor,
+                UIColor.white.withAlphaComponent(0.95).cgColor
+            ] as CFArray
+
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                context.cgContext.drawLinearGradient(
+                    gradient,
+                    start: CGPoint(x: rect.minX, y: rect.minY),
+                    end: CGPoint(x: rect.maxX, y: rect.maxY),
+                    options: []
+                )
+            }
+
+            let circleRect = CGRect(x: 105, y: 60, width: 150, height: 150)
+            context.cgContext.setFillColor(UIColor.white.withAlphaComponent(0.7).cgColor)
+            context.cgContext.fillEllipse(in: circleRect)
+
+            let symbolConfig = UIImage.SymbolConfiguration(pointSize: 76, weight: .bold)
+            let tintedSymbol = symbol
+                .withConfiguration(symbolConfig)
+                .withTintColor(themeColor, renderingMode: .alwaysOriginal)
+            tintedSymbol.draw(in: CGRect(x: 142, y: 97, width: 76, height: 76))
         }
     }
     
