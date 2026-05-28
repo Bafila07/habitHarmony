@@ -7,16 +7,17 @@
 
 import UIKit
 
+private func frameNumber(from name: String) -> Int {
+    Int(name.replacingOccurrences(of: "frame", with: "")) ?? 0
+}
+
 class TemplatePickerViewController: UIViewController {
     
     @IBOutlet weak var collectionView: UICollectionView!
     
-    let templates: [String] = [
-        "frame1",
-        "frame2",
-        "frame3",
-        "frame4"
-    ]
+    let templates: [String] = ScrapbookCollageRenderer.templateConfigs.keys.sorted {
+        frameNumber(from: $0) < frameNumber(from: $1)
+    }
     
     var selectedIndex: Int = 0
     var sourceImages: [UIImage] = []
@@ -39,6 +40,12 @@ class TemplatePickerViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.backgroundColor = AppTheme.background
         collectionView.showsVerticalScrollIndicator = false
+        if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
+            layout.estimatedItemSize = .zero
+            layout.itemSize = .zero
+            layout.minimumInteritemSpacing = 16
+            layout.minimumLineSpacing = 16
+        }
     }
     
 }
@@ -52,6 +59,8 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "TemplateCell", for: indexPath)
         let imageView = cell.contentView.subviews.first as? UIImageView
+        imageView?.frame = cell.contentView.bounds
+        imageView?.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         imageView?.image = UIImage(named: templates[indexPath.item])
         imageView?.contentMode = .scaleAspectFill
         imageView?.clipsToBounds = true
@@ -71,13 +80,23 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         selectedIndex = indexPath.item
-        if sourceImages.isEmpty {
-            presentCaptureFlow()
+        let templateName = templates[indexPath.item]
+        guard let config = ScrapbookCollageRenderer.templateConfigs[templateName] else {
             return
         }
 
-        let templateName = templates[indexPath.item]
-        guard let collage = ScrapbookCollageRenderer.makeCollage(templateName: templateName, images: sourceImages) else {
+        if sourceImages.isEmpty {
+            showAlert(
+                title: "Select Images",
+                message: "Please select images to proceed for preview."
+            )
+            return
+        }
+
+        let requiredImageCount = config.slots.count
+        let missingImageCount = requiredImageCount - sourceImages.count
+        let imagesForTemplate = Array(sourceImages.prefix(requiredImageCount))
+        guard let collage = ScrapbookCollageRenderer.makeCollage(templateName: templateName, images: imagesForTemplate) else {
             return
         }
 
@@ -87,6 +106,14 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
             descriptionText: "Share the collage or save it to Photos.",
             showsInfoPanel: false,
             shareAction: { preview in
+                guard missingImageCount <= 0 else {
+                    preview.showAlert(
+                        title: "Select Images",
+                        message: "Select \(missingImageCount) more \(missingImageCount == 1 ? "image" : "images") to continue."
+                    )
+                    return
+                }
+
                 let alert = UIAlertController(
                     title: "Collage Options",
                     message: "Share the collage or save it to Photos.",
@@ -120,27 +147,20 @@ extension TemplatePickerViewController: UICollectionViewDelegate, UICollectionVi
         navigationController?.pushViewController(previewVC, animated: true)
     }
 
-    private func presentCaptureFlow() {
-        let storyboard = UIStoryboard(name: "ScrapbookScreens", bundle: nil)
-        guard let scrapbookVC = storyboard.instantiateViewController(
-            withIdentifier: "captureScrapbook"
-        ) as? ScrapbookViewController else {
-            return
-        }
-
-        let nav = UINavigationController(rootViewController: scrapbookVC)
-        nav.modalPresentationStyle = .overFullScreen
-        nav.setNavigationBarHidden(true, animated: false)
-        nav.view.backgroundColor = .clear
-        nav.modalTransitionStyle = .crossDissolve
-        present(nav, animated: true)
+    private func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
     
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let width = (collectionView.bounds.width - 48) / 2
-        return CGSize(width: width, height: width * 1.3)
+        let sideInset: CGFloat = 16
+        let interItemSpacing: CGFloat = 16
+        let availableWidth = collectionView.bounds.width - (sideInset * 2) - interItemSpacing
+        let width = floor(availableWidth / 2)
+        return CGSize(width: width, height: width * 1.28)
     }
     
     func collectionView(_ collectionView: UICollectionView,
