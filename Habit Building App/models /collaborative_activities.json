@@ -818,5 +818,185 @@
         { "title": "Duty", "subtitle": "Regular watering schedule.", "iconName": "drop.triangle.fill" },
         { "title": "Science", "subtitle": "Learn how plants eat.", "iconName": "testtube.2" }
       ]
+    },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000020",
+    "title": "Cup Pyramid Challenge",
+    "description": "Stack paper cups into a pyramid, race the clock, and rebuild together after gentle knockdowns.",
+    "activityImage": "Cup_Pyramid",
+    "durationMinutes": 15,
+    "preferredAge": 4,
+    "materialsLabel": "Paper cups, timer",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Set Up Cups",
+        "detail": "Place 10 to 15 paper cups on a table or floor. Count them together before starting.",
+        "imageName": "Step 1 Cup",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Build the Pyramid",
+        "detail": "Work as a team to make a wide base, then stack smaller rows on top until the pyramid is complete.",
+        "imageName": "Step 2 Cup",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Try a Challenge Round",
+        "detail": "Use a timer, switch roles, or rebuild after a gentle knockdown. Celebrate teamwork more than speed.",
+        "imageName": "Step 3 Cup",
+        "isExpanded": false
+      },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds planning, hand control, patience, and cooperative problem-solving through a playful real-life challenge.",
+          "imageName": "hands.sparkles.fill",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Planning", "subtitle": "Think through base, rows, and balance.", "iconName": "triangle.fill" },
+        { "title": "Coordination", "subtitle": "Practice careful hand movements.", "iconName": "hand.raised.fill" },
+        { "title": "Teamwork", "subtitle": "Take turns and rebuild together.", "iconName": "person.2.fill" }
+      ]
+    },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000021",
+    "title": "Balloon Keep-Up",
+    "description": "Keep a balloon in the air together using taps, teamwork, and quick reactions.",
+    "activityImage": "Balloon Keep Up",
+    "durationMinutes": 10,
+    "preferredAge": 3,
+    "materialsLabel": "Balloon",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Clear a Safe Space",
+        "detail": "Move sharp or breakable things aside. Blow up one balloon and choose a small play area.",
+        "imageName": "Step 1 Balloon",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Tap and Count",
+        "detail": "Take turns tapping the balloon upward. Count how many taps you can do before it touches the ground.",
+        "imageName": "Step 2 Balloon",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Add Fun Rules",
+        "detail": "Try only elbows, only one hand, or parent-child alternating taps. Keep the mood light and silly.",
+        "imageName": "Step 3 Balloon",
+        "isExpanded": false
+      },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds coordination, turn-taking, body awareness, and joyful connection through movement.",
+          "imageName": "figure.play",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Coordination", "subtitle": "Track and tap a moving object.", "iconName": "scope" },
+        { "title": "Turn Taking", "subtitle": "Practice waiting and responding.", "iconName": "arrow.triangle.2.circlepath" },
+        { "title": "Movement", "subtitle": "Get active indoors safely.", "iconName": "figure.walk" }
+      ]
+    },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000022",
+    "title": "Spoon Transfer Race",
+    "description": "Move small objects from one bowl to another using spoons, patience, and steady hands.",
+    "activityImage": "Spoon",
+    "durationMinutes": 15,
+    "preferredAge": 4,
+    "materialsLabel": "2 bowls, spoon, pom-poms",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Make Two Stations",
+        "detail": "Place small soft objects in one bowl and an empty bowl a short distance away.",
+        "imageName": "Step 1 Spoon",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Carry Carefully",
+        "detail": "Use a spoon to carry one object at a time. If it falls, pick it up calmly and try again.",
+        "imageName": "Step 2 Spoon",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Try Team Mode",
+        "detail": "Parent fills the spoon, child carries it, then switch roles. Count how many successful transfers you make.",
+        "imageName": "Step 3 Spoon",
+        "isExpanded": false
+      },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Strengthens fine motor control, concentration, patience, and cooperative play.",
+          "imageName": "hand.point.up.left.fill",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Fine Motor", "subtitle": "Practice controlled wrist movements.", "iconName": "hand.draw.fill" },
+        { "title": "Focus", "subtitle": "Slow down and stay attentive.", "iconName": "eye.fill" },
+        { "title": "Patience", "subtitle": "Try again after small misses.", "iconName": "hourglass" }
+      ]
+    },
+  {
+    "id": "A1B2C3D4-0001-0001-0001-000000000023",
+    "title": "Color Hunt Sort",
+    "description": "Search the house for safe objects by color, then sort and talk about what you found.",
+    "activityImage": "Color",
+    "durationMinutes": 20,
+    "preferredAge": 3,
+    "materialsLabel": "Colored paper or bowls",
+    "needsMaterials": true,
+    "steps": [
+      {
+        "stepLabel": "Step 1",
+        "title": "Choose Colors",
+        "detail": "Pick three colors and place a matching paper or bowl for each color on the floor.",
+        "imageName": "Step 1 Color",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 2",
+        "title": "Find Safe Objects",
+        "detail": "Walk around together and collect soft, safe, child-sized objects that match each color.",
+        "imageName": "Step 2 Color",
+        "isExpanded": false
+      },
+      {
+        "stepLabel": "Step 3",
+        "title": "Sort and Describe",
+        "detail": "Sort each object by color. Ask questions like 'Which pile has more?' and 'Which one feels soft?'",
+        "imageName": "Step 3 Color",
+        "isExpanded": false
+      },
+        {
+          "stepLabel": "Benefits",
+          "title": "Why It Helps",
+          "detail": "Builds observation, vocabulary, early math, and shared attention during an everyday home activity.",
+          "imageName": "text.bubble.fill",
+          "isExpanded": false
+        }
+      ],
+      "customBenefits": [
+        { "title": "Vocabulary", "subtitle": "Name colors, textures, and sizes.", "iconName": "textformat.abc" },
+        { "title": "Sorting", "subtitle": "Group objects by shared traits.", "iconName": "tray.2.fill" },
+        { "title": "Observation", "subtitle": "Notice details around the home.", "iconName": "eye.circle.fill" }
+      ]
     }
 ]

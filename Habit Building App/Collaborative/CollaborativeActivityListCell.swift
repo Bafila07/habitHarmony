@@ -177,9 +177,13 @@ class CollaborativeActivityListCell: UICollectionViewCell {
             let fileURL = docsURL.appendingPathComponent(activity.activityImage)
             if let img = UIImage(contentsOfFile: fileURL.path) {
                 activityImage.image = img
+            } else if let symbol = UIImage(systemName: activity.activityImage) {
+                activityImage.image = makeSymbolPreview(symbol: symbol, title: activity.title)
             } else {
                 activityImage.image = nil
             }
+        } else if let symbol = UIImage(systemName: activity.activityImage) {
+            activityImage.image = makeSymbolPreview(symbol: symbol, title: activity.title)
         }
 
         timeLabel.text = "\(activity.timeLabel)"
@@ -205,6 +209,52 @@ class CollaborativeActivityListCell: UICollectionViewCell {
             statusLabel.text = playCount == 1 ? "Played" : "Played x\(playCount)"
             statusLabel.backgroundColor = AppTheme.darkGreen.withAlphaComponent(0.92)
             statusLabel.textColor = .white
+        }
+    }
+
+    private func makeSymbolPreview(symbol: UIImage, title: String) -> UIImage {
+        let size = CGSize(width: 700, height: 420)
+        let renderer = UIGraphicsImageRenderer(size: size)
+
+        return renderer.image { context in
+            let rect = CGRect(origin: .zero, size: size)
+            let colors = [
+                UIColor(red: 0.92, green: 0.98, blue: 0.94, alpha: 1).cgColor,
+                UIColor(red: 0.78, green: 0.92, blue: 0.84, alpha: 1).cgColor
+            ] as CFArray
+
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                context.cgContext.drawLinearGradient(
+                    gradient,
+                    start: CGPoint(x: rect.minX, y: rect.minY),
+                    end: CGPoint(x: rect.maxX, y: rect.maxY),
+                    options: []
+                )
+            }
+
+            let circleRect = CGRect(x: 250, y: 76, width: 200, height: 200)
+            context.cgContext.setFillColor(UIColor.white.withAlphaComponent(0.55).cgColor)
+            context.cgContext.fillEllipse(in: circleRect)
+
+            let symbolConfig = UIImage.SymbolConfiguration(pointSize: 108, weight: .bold)
+            let tintedSymbol = symbol
+                .withConfiguration(symbolConfig)
+                .withTintColor(AppTheme.darkGreen, renderingMode: .alwaysOriginal)
+            tintedSymbol.draw(in: CGRect(x: 296, y: 122, width: 108, height: 108))
+
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .center
+            paragraph.lineBreakMode = .byTruncatingTail
+
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(ofSize: 34, weight: .bold),
+                .foregroundColor: AppTheme.darkGreen,
+                .paragraphStyle: paragraph
+            ]
+            title.draw(
+                in: CGRect(x: 60, y: 300, width: size.width - 120, height: 48),
+                withAttributes: attributes
+            )
         }
     }
 }
