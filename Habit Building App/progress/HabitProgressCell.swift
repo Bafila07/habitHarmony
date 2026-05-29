@@ -93,6 +93,10 @@ final class HabitProgressCell: UICollectionViewCell {
         iconContainerView.addSubview(iconImageView)
 
         NSLayoutConstraint.activate([
+            containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             iconContainerView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 16),
             iconContainerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 16),
             iconContainerView.widthAnchor.constraint(equalToConstant: 44),

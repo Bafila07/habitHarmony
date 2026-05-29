@@ -656,7 +656,6 @@ final class MonthMemoriesViewController: UIViewController {
         guard !memories.isEmpty else { return }
 
         let selectedMemories = memories.filter { selectedMemoryIDs.contains($0.id) }
-        let collageMemories = selectedMemories.isEmpty ? Array(memories.prefix(4)) : Array(selectedMemories.prefix(4))
 
         let storyboard = UIStoryboard(name: "ScrapbookScreens", bundle: nil)
         guard let navVC = storyboard.instantiateInitialViewController() as? UINavigationController,
@@ -664,7 +663,7 @@ final class MonthMemoriesViewController: UIViewController {
             return
         }
 
-        pickerVC.sourceImages = collageMemories.map(\.image)
+        pickerVC.sourceImages = selectedMemories.map(\.image)
         pickerVC.collageTitle = "\(MemoriesManager.shared.monthTitle(for: monthStart)) Collage"
         navigationController?.pushViewController(pickerVC, animated: true)
     }

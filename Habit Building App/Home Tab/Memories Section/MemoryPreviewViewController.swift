@@ -189,13 +189,15 @@ final class MemoryPreviewViewController: UIViewController {
             ])
         } else {
             let aspectRatio = previewImage.size.height / max(previewImage.size.width, 1)
+            let safeArea = view.safeAreaLayoutGuide
 
             NSLayoutConstraint.activate([
-                collageContainerView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+                collageContainerView.topAnchor.constraint(greaterThanOrEqualTo: safeArea.topAnchor, constant: 12),
                 collageContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
                 collageContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
                 collageContainerView.heightAnchor.constraint(equalTo: collageContainerView.widthAnchor, multiplier: aspectRatio),
-                collageContainerView.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+                collageContainerView.centerYAnchor.constraint(equalTo: safeArea.centerYAnchor),
+                collageContainerView.bottomAnchor.constraint(lessThanOrEqualTo: safeArea.bottomAnchor, constant: -16),
 
                 imageView.topAnchor.constraint(equalTo: collageContainerView.topAnchor),
                 imageView.leadingAnchor.constraint(equalTo: collageContainerView.leadingAnchor),
@@ -222,5 +224,11 @@ final class MemoryPreviewViewController: UIViewController {
 
     @objc private func shareTapped() {
         shareAction?(self)
+    }
+
+    func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 }

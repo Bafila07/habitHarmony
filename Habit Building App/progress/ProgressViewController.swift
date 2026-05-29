@@ -89,6 +89,11 @@ final class ProgressViewController: UIViewController {
     }
 
     private func setupHeader() {
+        headerView.translatesAutoresizingMaskIntoConstraints = false
+        headerTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        headerMetricLabel.translatesAutoresizingMaskIntoConstraints = false
+        headerChevron.translatesAutoresizingMaskIntoConstraints = false
+
         headerTitleLabel.text = "Habit Insights"
         headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         headerTitleLabel.textColor = AppTheme.darkGreen
@@ -187,6 +192,9 @@ final class ProgressViewController: UIViewController {
             layout.minimumInteritemSpacing = gridSpacing
             layout.sectionInset = gridInsets
         }
+
+        collectionView.contentInset.top = 44
+        collectionView.scrollIndicatorInsets.top = 44
     }
 
     private func observeHabitChanges() {
@@ -268,8 +276,7 @@ final class ProgressViewController: UIViewController {
     }
 }
 
-extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDelegate {
-
+extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         insights.count
     }
@@ -291,15 +298,11 @@ extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDe
         let insight = insights[indexPath.item]
         openHabits(filter: insight.habitFilter, title: insight.title)
     }
-}
-
-extension ProgressViewController: UICollectionViewDelegateFlowLayout {
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right
-
+        let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right - gridSpacing
         if collectionView.bounds.width < 390 {
             return CGSize(width: availableWidth, height: 156)
         }

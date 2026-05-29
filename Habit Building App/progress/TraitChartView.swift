@@ -41,6 +41,7 @@ final class TraitChartView: UIView {
     }
 
     private func setupUI() {
+        backgroundColor = .clear
         centerTitle.font = UIFont.systemFont(ofSize: 34, weight: .heavy)
         centerTitle.textAlignment = .center
         centerTitle.textColor = AppTheme.darkGreen
@@ -88,6 +89,7 @@ final class TraitChartView: UIView {
         percentageLabels.forEach { $0.removeFromSuperview() }
         percentageLabels.removeAll()
         categoryViews.forEach { $0.removeFromSuperview() }
+        percentageLabels.removeAll()
         categoryViews.removeAll()
 
         guard bounds.width > 0, bounds.height > 0, !summaries.isEmpty else { return }
