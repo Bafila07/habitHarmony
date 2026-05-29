@@ -115,6 +115,16 @@ class ProfileViewController: UIViewController {
         return view
     }()
 
+    private let avatarImageView: UIImageView = {
+        let iv = UIImageView()
+        iv.contentMode = .scaleAspectFill
+        iv.clipsToBounds = true
+        iv.layer.cornerRadius = 40
+        iv.translatesAutoresizingMaskIntoConstraints = false
+        iv.isHidden = true
+        return iv
+    }()
+
     private let avatarLabel: UILabel = {
         let label = UILabel()
         label.textColor = .white
@@ -318,6 +328,7 @@ class ProfileViewController: UIViewController {
         contentView.addSubview(leafDecorContainer)
         contentView.addSubview(avatarContainer)
         avatarContainer.addSubview(avatarCircle)
+        avatarCircle.addSubview(avatarImageView)
         avatarCircle.addSubview(avatarLabel)
         avatarContainer.addSubview(editAvatarButton)
 
@@ -334,6 +345,7 @@ class ProfileViewController: UIViewController {
 
         // Setup Header Constraints
         avatarCircle.fillSuperview()
+        avatarImageView.fillSuperview()
 
         NSLayoutConstraint.activate([
             // Leaf Decor on right background
@@ -459,18 +471,6 @@ class ProfileViewController: UIViewController {
         infoStack.addArrangedSubview(emailRow)
         infoStack.addArrangedSubview(createSeparator())
         
-        // Row 2: Date of Birth
-        let dobRow = createInfoRow(
-            icon: "calendar",
-            title: "Date of Birth",
-            valueLabel: dobValueLabel,
-            showChevron: false
-        )
-        let dobTap = UITapGestureRecognizer(target: self, action: #selector(dobRowTapped))
-        dobRow.addGestureRecognizer(dobTap)
-        infoStack.addArrangedSubview(dobRow)
-        infoStack.addArrangedSubview(createSeparator())
-        
         // Row 3: Role
         let roleRow = createInfoRow(
             icon: "person.fill",
@@ -530,16 +530,6 @@ class ProfileViewController: UIViewController {
         let childGenderTap = UITapGestureRecognizer(target: self, action: #selector(childGenderRowTapped))
         childGenderRow.addGestureRecognizer(childGenderTap)
         childStack.addArrangedSubview(childGenderRow)
-        childStack.addArrangedSubview(createSeparator())
-        
-        // Row 4: Child Age
-        let childAgeRow = createInfoRow(
-            icon: "clock.fill",
-            title: "Age",
-            valueLabel: childAgeValueLabel,
-            showChevron: false
-        )
-        childStack.addArrangedSubview(childAgeRow)
         
         mainCardsStack.addArrangedSubview(childGroupCard)
 
@@ -756,9 +746,34 @@ class ProfileViewController: UIViewController {
         editAvatarButton.addTarget(self, action: #selector(editAvatarTapped), for: .touchUpInside)
         
         // Allow tap on name directly to edit
-        let nameTap = UITapGestureRecognizer(target: self, action: #selector(editAvatarTapped))
+        let nameTap = UITapGestureRecognizer(target: self, action: #selector(editNameTapped))
         nameLabel.isUserInteractionEnabled = true
         nameLabel.addGestureRecognizer(nameTap)
+        
+        // Allow tap on avatarCircle directly to trigger photo flow
+        let avatarTap = UITapGestureRecognizer(target: self, action: #selector(editAvatarTapped))
+        avatarCircle.isUserInteractionEnabled = true
+        avatarCircle.addGestureRecognizer(avatarTap)
+    }
+
+    // MARK: - Avatar Image Persistence
+    private func getAvatarImagePath() -> URL {
+        let paths = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
+        return paths[0].appendingPathComponent("profile_avatar.png")
+    }
+    
+    private func saveAvatarImage(_ image: UIImage) {
+        if let data = image.jpegData(compressionQuality: 0.8) {
+            try? data.write(to: getAvatarImagePath())
+        }
+    }
+    
+    private func loadAvatarImage() -> UIImage? {
+        let path = getAvatarImagePath().path
+        if FileManager.default.fileExists(atPath: path) {
+            return UIImage(contentsOfFile: path)
+        }
+        return nil
     }
 
     func refreshUI() {
@@ -767,15 +782,24 @@ class ProfileViewController: UIViewController {
         
         guard let profile = self.profile else { return }
         
-        // 1. Name & Initials
+        // 1. Name & Initials / Avatar Image
         nameLabel.text = profile.name.isEmpty ? "Parent" : profile.name
         
-        let parts = profile.name.split(separator: " ")
-        if parts.isEmpty {
-            avatarLabel.text = "P"
+        if let customAvatar = loadAvatarImage() {
+            avatarImageView.image = customAvatar
+            avatarImageView.isHidden = false
+            avatarLabel.isHidden = true
         } else {
-            let initials = parts.prefix(2).compactMap { $0.first }.map { String($0) }.joined()
-            avatarLabel.text = initials.uppercased()
+            avatarImageView.isHidden = true
+            avatarLabel.isHidden = false
+            
+            let parts = profile.name.split(separator: " ")
+            if parts.isEmpty {
+                avatarLabel.text = "P"
+            } else {
+                let initials = parts.prefix(2).compactMap { $0.first }.map { String($0) }.joined()
+                avatarLabel.text = initials.uppercased()
+            }
         }
         
         // 2. Role Badge
@@ -820,16 +844,8 @@ class ProfileViewController: UIViewController {
             let formatter = DateFormatter()
             formatter.dateFormat = "d MMMM yyyy"
             childDobValueLabel.text = formatter.string(from: childDob)
-            
-            let ageComp = Calendar.current.dateComponents([.year], from: childDob, to: Date())
-            if let years = ageComp.year {
-                childAgeValueLabel.text = "\(years) \(years == 1 ? "year" : "years")"
-            } else {
-                childAgeValueLabel.text = "Not set"
-            }
         } else {
             childDobValueLabel.text = "Not set"
-            childAgeValueLabel.text = "Not set"
         }
         
         childGenderValueLabel.text = profile.childGender.isEmpty ? "Not set" : profile.childGender.capitalized
@@ -890,17 +906,7 @@ class ProfileViewController: UIViewController {
     }
 
     @objc private func personalInfoEditTapped() {
-        let popup = CompactPopupView(
-            title: "Parent Profile",
-            options: ["Date of Birth", "Role", "Cancel"]
-        ) { [weak self] index in
-            switch index {
-            case 0: self?.dobRowTapped()
-            case 1: self?.roleRowTapped()
-            default: break
-            }
-        }
-        popup.show(in: self.view)
+        roleRowTapped()
     }
 
     @objc private func childInfoEditTapped() {
@@ -919,6 +925,13 @@ class ProfileViewController: UIViewController {
     }
 
     @objc private func editAvatarTapped() {
+        let cameraVC = ProfileCameraViewController()
+        cameraVC.delegate = self
+        cameraVC.modalPresentationStyle = .fullScreen
+        present(cameraVC, animated: true)
+    }
+
+    @objc private func editNameTapped() {
         let popup = CompactInputPopupView(
             title: "Edit Name",
             placeholder: "Full Name",
@@ -1479,5 +1492,13 @@ private class CompactDatePickerPopupView: UIView {
         UIView.animate(withDuration: 0.2) {
             self.alpha = 1
         }
+    }
+}
+
+// MARK: - ProfileCameraViewControllerDelegate
+extension ProfileViewController: ProfileCameraViewControllerDelegate {
+    func cameraViewController(_ picker: ProfileCameraViewController, didSelectImage image: UIImage) {
+        self.saveAvatarImage(image)
+        self.refreshUI()
     }
 }

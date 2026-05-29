@@ -154,6 +154,7 @@ extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDel
                 withReuseIdentifier: AddPhotoCardCell.reuseID,
                 for: indexPath
             ) as! AddPhotoCardCell
+            cell.configureCell()
             return cell
         }
 
