@@ -5,6 +5,7 @@ final class TodayViewController: UIViewController {
     @IBOutlet private weak var tableView: UITableView!
     @IBOutlet private weak var parentProfileButton: UIButton!
 
+    private let sectionContentInset: CGFloat = 32
     private let homeHeaderView = UIView()
     private let homeTitleLabel: UILabel = {
         let label = UILabel()
@@ -104,8 +105,8 @@ final class TodayViewController: UIViewController {
         homeHeaderView.addSubview(homeTitleLabel)
 
         NSLayoutConstraint.activate([
-            homeTitleLabel.leadingAnchor.constraint(equalTo: homeHeaderView.leadingAnchor, constant: 16),
-            homeTitleLabel.trailingAnchor.constraint(equalTo: homeHeaderView.trailingAnchor, constant: -16),
+            homeTitleLabel.leadingAnchor.constraint(equalTo: homeHeaderView.leadingAnchor, constant: sectionContentInset),
+            homeTitleLabel.trailingAnchor.constraint(equalTo: homeHeaderView.trailingAnchor, constant: -sectionContentInset),
             homeTitleLabel.topAnchor.constraint(equalTo: homeHeaderView.topAnchor, constant: 6),
             homeTitleLabel.bottomAnchor.constraint(equalTo: homeHeaderView.bottomAnchor, constant: -8)
         ])
@@ -484,10 +485,10 @@ extension TodayViewController: UITableViewDelegate {
         header.addSubview(templatesButton)
 
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
+            label.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: sectionContentInset),
             label.centerYAnchor.constraint(equalTo: header.centerYAnchor),
 
-            templatesButton.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
+            templatesButton.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -sectionContentInset),
             templatesButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
             templatesButton.widthAnchor.constraint(equalToConstant: 30),
             templatesButton.heightAnchor.constraint(equalToConstant: 30)
@@ -655,7 +656,6 @@ final class MonthMemoriesViewController: UIViewController {
         guard !memories.isEmpty else { return }
 
         let selectedMemories = memories.filter { selectedMemoryIDs.contains($0.id) }
-        let collageMemories = selectedMemories.isEmpty ? Array(memories.prefix(4)) : Array(selectedMemories.prefix(4))
 
         let storyboard = UIStoryboard(name: "ScrapbookScreens", bundle: nil)
         guard let navVC = storyboard.instantiateInitialViewController() as? UINavigationController,
@@ -663,7 +663,7 @@ final class MonthMemoriesViewController: UIViewController {
             return
         }
 
-        pickerVC.sourceImages = collageMemories.map(\.image)
+        pickerVC.sourceImages = selectedMemories.map(\.image)
         pickerVC.collageTitle = "\(MemoriesManager.shared.monthTitle(for: monthStart)) Collage"
         navigationController?.pushViewController(pickerVC, animated: true)
     }

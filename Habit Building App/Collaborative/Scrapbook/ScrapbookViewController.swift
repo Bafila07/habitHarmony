@@ -13,41 +13,103 @@ enum ScrapbookCollageRenderer {
         "frame1": TemplateConfig(
             backgroundImage: "frame1",
             slots: [
-                // Top-left polaroid (tilted slightly left)
-                (0.03, 0.04, 0.44, 0.28, -0.06),
-                // Top-right polaroid (tilted slightly right)
-                (0.46, 0.08, 0.46, 0.28, 0.05),
-                // Bottom-left large polaroid
-                (0.02, 0.43, 0.52, 0.38, -0.03),
-                // Bottom-right smaller polaroid
-                (0.50, 0.50, 0.44, 0.28, 0.04)
+                (0.14, 0.13, 0.47, 0.18, -0.08),
+                (0.45, 0.24, 0.40, 0.15, 0.08),
+                (0.19, 0.53, 0.44, 0.24, 0.06),
+                (0.51, 0.45, 0.25, 0.14, 0.03)
             ]
         ),
         "frame2": TemplateConfig(
             backgroundImage: "frame2",
             slots: [
-                (0.11, 0.14, 0.30, 0.23, 0.02),
-                (0.56, 0.12, 0.30, 0.23, -0.02),
-                (0.13, 0.60, 0.28, 0.22, -0.03),
-                (0.55, 0.58, 0.28, 0.22, 0.04)
+                (0.14, 0.17, 0.28, 0.22, 0.03),
+                (0.59, 0.12, 0.28, 0.21, -0.04),
+                (0.14, 0.66, 0.28, 0.22, -0.04),
+                (0.57, 0.62, 0.28, 0.22, 0.06)
             ]
         ),
         "frame3": TemplateConfig(
             backgroundImage: "frame3",
             slots: [
-                (0.36, 0.16, 0.26, 0.18, 0.02),
-                (0.64, 0.37, 0.25, 0.18, -0.03),
-                (0.33, 0.57, 0.25, 0.18, -0.03),
-                (0.08, 0.77, 0.26, 0.16, 0.05)
+                (0.39, 0.186, 0.30, 0.17, 0.03),
+                (0.65, 0.395, 0.31, 0.17, -0.05),
+                (0.33, 0.58, 0.31, 0.17, -0.03),
+                (0.07, 0.79, 0.30, 0.17, 0.05)
             ]
         ),
         "frame4": TemplateConfig(
             backgroundImage: "frame4",
             slots: [
-                (0.14, 0.12, 0.32, 0.23, -0.05),
-                (0.53, 0.29, 0.32, 0.23, 0.05),
-                (0.13, 0.50, 0.32, 0.23, -0.04),
-                (0.53, 0.67, 0.32, 0.22, 0.04)
+                (0.15, 0.11, 0.37, 0.25, -0.08),
+                (0.51, 0.29, 0.36, 0.24, 0.04),
+                (0.14, 0.47, 0.37, 0.24, -0.08),
+                (0.50, 0.65, 0.36, 0.24, 0.03)
+            ]
+        ),
+        "frame5": TemplateConfig(
+            backgroundImage: "frame5",
+            slots: [
+                (0.21, 0.18, 0.53, 0.31, 0.04),
+                (0.16, 0.53, 0.30, 0.30, -0.06),
+                (0.53, 0.46, 0.30, 0.30, 0.00)
+            ]
+        ),
+        "frame6": TemplateConfig(
+            backgroundImage: "frame6",
+            slots: [
+                (0.11, 0.14, 0.34, 0.35, -0.03),
+                (0.55, 0.21, 0.32, 0.35, 0.06),
+                (0.29, 0.58, 0.39, 0.31, -0.05)
+            ]
+        ),
+        "frame7": TemplateConfig(
+            backgroundImage: "frame7",
+            slots: [
+                (0.14, 0.13, 0.44, 0.30, 0.00),
+                (0.52, 0.29, 0.36, 0.21, 0.00),
+                (0.13, 0.52, 0.38, 0.21, 0.03),
+                (0.52, 0.56, 0.35, 0.31, 0.00)
+            ]
+        ),
+        "frame8": TemplateConfig(
+            backgroundImage: "frame8",
+            slots: [
+                (0.48, 0.08, 0.39, 0.31, -0.01),
+                (0.12, 0.27, 0.39, 0.32, -0.01),
+                (0.49, 0.44, 0.38, 0.32, 0.03),
+                (0.14, 0.67, 0.38, 0.23, 0.04)
+            ]
+        ),
+        "frame9": TemplateConfig(
+            backgroundImage: "frame9",
+            slots: [
+                (0.41, 0.11, 0.46, 0.21, 0.04),
+                (0.15, 0.24, 0.32, 0.26, -0.11),
+                (0.38, 0.45, 0.24, 0.11, 0.04),
+                (0.57, 0.51, 0.30, 0.23, 0.13),
+                (0.14, 0.69, 0.47, 0.22, -0.06)
+            ]
+        ),
+        "frame10": TemplateConfig(
+            backgroundImage: "frame10",
+            slots: [
+                (0.10, 0.10, 0.41, 0.32, 0.00),
+                (0.49, 0.36, 0.36, 0.24, 0.00),
+                (0.26, 0.68, 0.47, 0.25, 0.00)
+            ]
+        ),
+        "frame11": TemplateConfig(
+            backgroundImage: "frame11",
+            slots: [
+                (0.17, 0.14, 0.63, 0.28, 0.08),
+                (0.18, 0.47, 0.63, 0.28, -0.09)
+            ]
+        ),
+        "frame12": TemplateConfig(
+            backgroundImage: "frame12",
+            slots: [
+                (0.17, 0.13, 0.45, 0.40, 0.00),
+                (0.41, 0.63, 0.47, 0.29, 0.00)
             ]
         )
     ]
@@ -92,28 +154,13 @@ enum ScrapbookCollageRenderer {
     }
 
     private static func drawScrapbookPrint(image: UIImage, in rect: CGRect) {
-        let frameInsetX = max(8, rect.width * 0.04)
-        let frameInsetY = max(8, rect.height * 0.04)
-        let matRect = rect.insetBy(dx: frameInsetX * 0.15, dy: frameInsetY * 0.15)
-        let photoRect = matRect.insetBy(dx: frameInsetX, dy: frameInsetY)
-
         let context = UIGraphicsGetCurrentContext()
         context?.saveGState()
         context?.setShadow(offset: CGSize(width: 0, height: 8), blur: 14, color: UIColor.black.withAlphaComponent(0.20).cgColor)
-
-        let matPath = UIBezierPath(roundedRect: matRect, cornerRadius: 8)
-        UIColor.white.setFill()
-        matPath.fill()
-
-        context?.restoreGState()
-
-        let photoPath = UIBezierPath(roundedRect: photoRect, cornerRadius: 4)
+        let photoPath = UIBezierPath(roundedRect: rect, cornerRadius: 4)
         photoPath.addClip()
-        drawAspectFill(image: image, in: photoRect)
-
-        UIColor.white.withAlphaComponent(0.35).setStroke()
-        photoPath.lineWidth = 1.5
-        photoPath.stroke()
+        drawAspectFill(image: image, in: rect)
+        context?.restoreGState()
     }
 
     private static func drawAspectFill(image: UIImage, in rect: CGRect) {
