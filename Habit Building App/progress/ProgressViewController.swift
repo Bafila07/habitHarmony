@@ -276,8 +276,6 @@ final class ProgressViewController: UIViewController {
     }
 }
 
-extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDelegate {
-
 extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         insights.count
@@ -300,16 +298,10 @@ extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDe
         let insight = insights[indexPath.item]
         openHabits(filter: insight.habitFilter, title: insight.title)
     }
-}
-
-extension ProgressViewController: UICollectionViewDelegateFlowLayout {
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right
-
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right - gridSpacing
         if collectionView.bounds.width < 390 {
             return CGSize(width: availableWidth, height: 156)

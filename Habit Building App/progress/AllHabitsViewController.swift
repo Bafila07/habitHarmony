@@ -166,26 +166,7 @@ final class AllHabitsViewController: UIViewController {
         collectionView.reloadData()
     }
 
-    private func updateHeader() {
-        title = screenTitleOverride ?? filter.title
-        titleLabel.text = screenTitleOverride ?? filter.title
 
-        let activeHabits = habits.filter(\.isActive).count
-        let elapsedDays = habits.reduce(0) { $0 + $1.elapsedDays }
-        let completedDays = habits.reduce(0) { $0 + $1.completedDays }
-        let bestStreak = habits.map(\.bestStreak).max() ?? 0
-        let completionPercent = elapsedDays == 0 ? 0 : (Double(completedDays) / Double(elapsedDays)) * 100
-        let percent = Int(completionPercent.rounded())
-
-        percentLabel.text = "\(percent)%"
-        percentLabel.textColor = AppTheme.progressColor(for: completionPercent)
-
-        let habitText = activeHabits == 1 ? "1 active habit" : "\(activeHabits) active habits"
-        let completionText = elapsedDays == 0
-            ? "no elapsed days yet"
-            : "\(completedDays)/\(elapsedDays) completed days"
-        subtitleLabel.text = "\(habitText) - \(completionText) - best streak \(bestStreak)"
-    }
 
     private func filteredHabitDetails(_ details: [HabitProgressDetail]) -> [HabitProgressDetail] {
         switch filter {
