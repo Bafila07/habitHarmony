@@ -96,12 +96,12 @@ final class TraitChartView: UIView {
 
         backgroundColor = .clear
 
-        centerTitleLabel.font = UIFont.systemFont(ofSize: 38, weight: .heavy)
+        centerTitleLabel.font = UIFont.systemFont(ofSize: 32, weight: .heavy)
         centerTitleLabel.textAlignment = .center
         centerTitleLabel.textColor = AppTheme.darkGreen
 
         centerSubtitleLabel.text = "Overall Progress"
-        centerSubtitleLabel.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        centerSubtitleLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
         centerSubtitleLabel.textColor = AppTheme.darkGreen
         centerSubtitleLabel.textAlignment = .center
 
@@ -143,8 +143,14 @@ final class TraitChartView: UIView {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
-        titleLabels.forEach { $0.textAlignment = .center }
-        percentLabels.forEach { $0.textAlignment = .center }
+        foundationTitleLabel?.textAlignment = .left
+        foundationPercentLabel?.textAlignment = .left
+        academicsTitleLabel?.textAlignment = .left
+        academicsPercentLabel?.textAlignment = .left
+        growthTitleLabel?.textAlignment = .right
+        growthPercentLabel?.textAlignment = .right
+        responsibilityTitleLabel?.textAlignment = .right
+        responsibilityPercentLabel?.textAlignment = .right
     }
 
     private func installConstraints() {
@@ -169,42 +175,42 @@ final class TraitChartView: UIView {
             trendLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 252),
 
             centerTitleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
-            centerTitleLabel.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 16),
+            centerTitleLabel.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 4),
 
             centerSubtitleLabel.topAnchor.constraint(equalTo: centerTitleLabel.bottomAnchor, constant: 0),
             centerSubtitleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
 
-            foundationPercentLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 26),
-            foundationPercentLabel.topAnchor.constraint(equalTo: topAnchor, constant: 78),
-            foundationPercentLabel.widthAnchor.constraint(equalToConstant: 132),
-            foundationPercentLabel.trailingAnchor.constraint(lessThanOrEqualTo: centerXAnchor, constant: -18),
+            foundationPercentLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 34),
+            foundationPercentLabel.topAnchor.constraint(equalTo: topAnchor, constant: 66),
+            foundationPercentLabel.widthAnchor.constraint(equalToConstant: 118),
+            foundationPercentLabel.trailingAnchor.constraint(lessThanOrEqualTo: centerXAnchor, constant: -34),
 
             foundationTitleLabel.topAnchor.constraint(equalTo: foundationPercentLabel.bottomAnchor, constant: 2),
             foundationTitleLabel.centerXAnchor.constraint(equalTo: foundationPercentLabel.centerXAnchor),
             foundationTitleLabel.widthAnchor.constraint(equalTo: foundationPercentLabel.widthAnchor),
 
-            growthPercentLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -26),
+            growthPercentLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -34),
             growthPercentLabel.topAnchor.constraint(equalTo: foundationPercentLabel.topAnchor),
-            growthPercentLabel.widthAnchor.constraint(equalToConstant: 132),
-            growthPercentLabel.leadingAnchor.constraint(greaterThanOrEqualTo: centerXAnchor, constant: 18),
+            growthPercentLabel.widthAnchor.constraint(equalToConstant: 118),
+            growthPercentLabel.leadingAnchor.constraint(greaterThanOrEqualTo: centerXAnchor, constant: 34),
 
             growthTitleLabel.topAnchor.constraint(equalTo: growthPercentLabel.bottomAnchor, constant: 2),
             growthTitleLabel.centerXAnchor.constraint(equalTo: growthPercentLabel.centerXAnchor),
             growthTitleLabel.widthAnchor.constraint(equalTo: growthPercentLabel.widthAnchor),
 
-            academicsTitleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 26),
-            academicsTitleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -30),
-            academicsTitleLabel.widthAnchor.constraint(equalToConstant: 132),
-            academicsTitleLabel.trailingAnchor.constraint(lessThanOrEqualTo: centerXAnchor, constant: -18),
+            academicsTitleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 34),
+            academicsTitleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -26),
+            academicsTitleLabel.widthAnchor.constraint(equalToConstant: 118),
+            academicsTitleLabel.trailingAnchor.constraint(lessThanOrEqualTo: centerXAnchor, constant: -34),
 
             academicsPercentLabel.bottomAnchor.constraint(equalTo: academicsTitleLabel.topAnchor, constant: -2),
             academicsPercentLabel.centerXAnchor.constraint(equalTo: academicsTitleLabel.centerXAnchor),
             academicsPercentLabel.widthAnchor.constraint(equalTo: academicsTitleLabel.widthAnchor),
 
-            responsibilityTitleLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -26),
+            responsibilityTitleLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -34),
             responsibilityTitleLabel.bottomAnchor.constraint(equalTo: academicsTitleLabel.bottomAnchor),
-            responsibilityTitleLabel.widthAnchor.constraint(equalToConstant: 132),
-            responsibilityTitleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: centerXAnchor, constant: 18),
+            responsibilityTitleLabel.widthAnchor.constraint(equalToConstant: 118),
+            responsibilityTitleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: centerXAnchor, constant: 34),
 
             responsibilityPercentLabel.bottomAnchor.constraint(equalTo: responsibilityTitleLabel.topAnchor, constant: -2),
             responsibilityPercentLabel.centerXAnchor.constraint(equalTo: responsibilityTitleLabel.centerXAnchor),
@@ -239,7 +245,7 @@ final class TraitChartView: UIView {
 
         guard bounds.width > 0, bounds.height > 0, !summaries.isEmpty else { return }
 
-        let outerRadius = min((bounds.width - 112) / 2, (bounds.height - 176) / 2)
+        let outerRadius = min((bounds.width - 136) / 2, (bounds.height - 190) / 2)
         let radius = max(72, outerRadius - lineWidth / 2)
         guard radius > lineWidth else { return }
 
