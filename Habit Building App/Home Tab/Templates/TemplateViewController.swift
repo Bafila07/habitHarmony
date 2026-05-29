@@ -45,6 +45,8 @@ final class TemplateViewController: UIViewController {
 
     private var filteredTemplates: [TemplateModel] = []
     private var currentAgeFilter: String? = nil
+    private let weeklyHabitCapacity = 6
+    private let monthlyHabitCapacity = 3
 
     // MARK: - LIFECYCLE
     override func viewDidLoad() {
@@ -217,51 +219,85 @@ extension TemplateViewController: UICollectionViewDelegate {
         let templateModel = filteredTemplates[indexPath.item]
 
         guard let templateImage = UIImage(named: templateModel.id) else { return }
-
-       // let allHabits = HabitDataModel.shared.getUserAddedHabits()
-        let today = Calendar.current.startOfDay(for: Date())
-
-        let allHabits = HabitDataModel.shared.getUserAddedHabits().filter { habit in
-            guard let endDate = habit.endDate else {
-                return true
-            }
-
-            let normalizedEndDate = Calendar.current.startOfDay(for: endDate)
-
-            return today <= normalizedEndDate
-        }
-        
-        var offset = UserDefaults.standard.integer(forKey: "templateHabitOffset")
-        if offset >= allHabits.count {
-            offset = 0
-            UserDefaults.standard.set(0, forKey: "templateHabitOffset")
-        }
         
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "PreviewViewController") as? PreviewViewController {
-            vc.imageGenerator = { [weak self] isWeekly in
-                let maxHabits = isWeekly ? 6 : 3
-                let habitsToDraw = Array(allHabits.dropFirst(offset).prefix(maxHabits))
-                return self?.generateImage(template: templateImage, habits: habitsToDraw, isWeekly: isWeekly) ?? UIImage()
+            vc.pageCountProvider = { [weak self] isWeekly in
+                guard let self else { return 1 }
+                return self.pageCount(for: self.assignedHabitsForTemplate(), isWeekly: isWeekly)
             }
-            vc.previewImage = vc.imageGenerator?(true)
-            vc.onSave = { isWeekly in
-                let increment = isWeekly ? 6 : 3
-                let newOffset = offset + increment
-                UserDefaults.standard.set(newOffset, forKey: "templateHabitOffset")
+
+            vc.imageGenerator = { [weak self] isWeekly, pageIndex in
+                guard let self else { return UIImage() }
+
+                let assignedHabits = self.assignedHabitsForTemplate()
+                let safePageIndex = self.safePageIndex(pageIndex, habitCount: assignedHabits.count, isWeekly: isWeekly)
+                let habitsToDraw = self.templateHabits(from: assignedHabits, pageIndex: safePageIndex, isWeekly: isWeekly)
+
+                return self.generateImage(
+                    template: templateImage,
+                    habits: habitsToDraw,
+                    isWeekly: isWeekly,
+                    pageIndex: safePageIndex
+                )
             }
+            vc.previewImage = vc.imageGenerator?(true, 0)
             navigationController?.pushViewController(vc, animated: true)
         }
     }
 
-    private func generateImage(template: UIImage, habits: [Habit], isWeekly: Bool) -> UIImage {
+    private func assignedHabitsForTemplate() -> [Habit] {
+        let calendar = Calendar.current
+
+        return HabitDataModel.shared.getUserAddedHabits()
+            .filter { !$0.assignedDates.isEmpty }
+            .sorted { lhs, rhs in
+                let lhsStart = lhs.assignedDates.map { calendar.startOfDay(for: $0) }.min() ?? .distantFuture
+                let rhsStart = rhs.assignedDates.map { calendar.startOfDay(for: $0) }.min() ?? .distantFuture
+
+                if lhsStart != rhsStart {
+                    return lhsStart < rhsStart
+                }
+
+                return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+            }
+    }
+
+    private func habitCapacity(isWeekly: Bool) -> Int {
+        isWeekly ? weeklyHabitCapacity : monthlyHabitCapacity
+    }
+
+    private func pageCount(for habits: [Habit], isWeekly: Bool) -> Int {
+        let capacity = habitCapacity(isWeekly: isWeekly)
+        guard !habits.isEmpty, capacity > 0 else { return 1 }
+        return Int(ceil(Double(habits.count) / Double(capacity)))
+    }
+
+    private func safePageIndex(_ pageIndex: Int, habitCount: Int, isWeekly: Bool) -> Int {
+        let maxPage = max(Int(ceil(Double(habitCount) / Double(habitCapacity(isWeekly: isWeekly)))) - 1, 0)
+        return min(max(pageIndex, 0), maxPage)
+    }
+
+    private func templateHabits(from habits: [Habit], pageIndex: Int, isWeekly: Bool) -> [Habit] {
+        let capacity = habitCapacity(isWeekly: isWeekly)
+        let startIndex = pageIndex * capacity
+        guard startIndex < habits.count else { return [] }
+        return Array(habits.dropFirst(startIndex).prefix(capacity))
+    }
+
+    private func generateImage(template: UIImage, habits: [Habit], isWeekly: Bool, pageIndex: Int) -> UIImage {
         let size = CGSize(width: 595, height: 842)
         let renderer = UIGraphicsImageRenderer(size: size)
 
         return renderer.image { _ in
             template.draw(in: CGRect(origin: .zero, size: size))
             drawTitle(in: size)
-            drawHabits(habits, in: size, isWeekly: isWeekly)
+            if habits.isEmpty {
+                drawNoHabitsMessage(in: size)
+            } else {
+                let startNumber = pageIndex * habitCapacity(isWeekly: isWeekly) + 1
+                drawHabits(habits, in: size, isWeekly: isWeekly, startNumber: startNumber)
+            }
         }
     }
 
@@ -308,21 +344,27 @@ extension TemplateViewController: UICollectionViewDelegate {
         )
     }
 
-    private func drawHabits(_ habits: [Habit], in size: CGSize, isWeekly: Bool) {
+    private func drawHabits(_ habits: [Habit], in size: CGSize, isWeekly: Bool, startNumber: Int) {
         let textAttributes: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 22, weight: .semibold),
             .foregroundColor: UIColor.black
         ]
 
         let margin: CGFloat = 110
+        let titleWidth = size.width - (margin * 2)
         var y: CGFloat = 160
 
         for (index, habit) in habits.enumerated() {
             let textX = margin
-            let text = "\(index + 1). \(habit.title)"
+            let text = "\(startNumber + index). \(habit.title)"
 
-            text.draw(at: CGPoint(x: textX, y: y), withAttributes: textAttributes)
-            y += 34
+            (text as NSString).draw(
+                with: CGRect(x: textX, y: y, width: titleWidth, height: 56),
+                options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
+                attributes: textAttributes,
+                context: nil
+            )
+            y += 38
 
             if isWeekly {
                 let boxSize: CGFloat = 28
@@ -353,6 +395,33 @@ extension TemplateViewController: UICollectionViewDelegate {
                 break
             }
         }
+    }
+
+    private func drawNoHabitsMessage(in size: CGSize) {
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .center
+
+        let titleAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 30, weight: .bold),
+            .foregroundColor: UIColor.black,
+            .paragraphStyle: paragraphStyle
+        ]
+
+        let subtitleAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 16, weight: .medium),
+            .foregroundColor: UIColor.darkGray,
+            .paragraphStyle: paragraphStyle
+        ]
+
+        "No habits added".draw(
+            in: CGRect(x: 70, y: 350, width: size.width - 140, height: 42),
+            withAttributes: titleAttributes
+        )
+
+        "Add and schedule habits to fill this chart.".draw(
+            in: CGRect(x: 70, y: 396, width: size.width - 140, height: 48),
+            withAttributes: subtitleAttributes
+        )
     }
     
     private func drawBox(rect: CGRect, text: String, fontSize: CGFloat = 13) {

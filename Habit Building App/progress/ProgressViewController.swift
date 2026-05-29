@@ -1,171 +1,9 @@
 import UIKit
 
-struct ProgressOverview {
-    let activeHabits: Int
-    let completedDays: Int
-    let elapsedDays: Int
-    let bestStreak: Int
-
-    var percent: Double {
-        guard elapsedDays > 0 else { return 0 }
-        return Double(completedDays) / Double(elapsedDays) * 100
-    }
-}
-
-struct ProgressInsight {
-    enum Kind {
-        case missedHabits
-        case improvement
-        case bestTrait
-        case consistency
-    }
-
-    let kind: Kind
-    let title: String
-    let value: String
-    let message: String
-    let tintColor: UIColor
-}
-
-struct CategoryProgressSummary {
-    let displayTitle: String
-    let percent: Double
-    let color: UIColor
-}
-
-struct HabitProgressDetail {
-    let habit: UserHabit
-    let completedDays: Int
-    let elapsedDays: Int
-    let missedDays: Int
-    let pendingDays: Int
-    let currentStreak: Int
-    let bestStreak: Int
-    let scheduledDays: Int
-
-    var completionPercent: Double {
-        guard elapsedDays > 0 else { return 0 }
-        return Double(completedDays) / Double(elapsedDays) * 100
-    }
-}
-
-final class ProgressManager {
-    static let shared = ProgressManager()
-
-    private let model = HabitDataModel.shared
-    private let calendar = Calendar.current
-
-    private init() {}
-
-    func overview() -> ProgressOverview {
-        let details = habitDetails()
-        return ProgressOverview(
-            activeHabits: details.count,
-            completedDays: details.reduce(0) { $0 + $1.completedDays },
-            elapsedDays: details.reduce(0) { $0 + $1.elapsedDays },
-            bestStreak: details.map(\.bestStreak).max() ?? 0
-        )
-    }
-
-    func habitDetails() -> [HabitProgressDetail] {
-        model.getUserHabits().map { habit in
-            let dates = model.assignedDates(for: habit.id)
-            let today = calendar.startOfDay(for: Date())
-            let elapsedDates = dates.filter { calendar.startOfDay(for: $0) <= today }
-            let completed = elapsedDates.filter { model.status(for: habit.id, date: $0) == .approved }.count
-            let pending = elapsedDates.filter { model.status(for: habit.id, date: $0) == .pendingApproval }.count
-            let missed = max(0, elapsedDates.count - completed - pending)
-
-            return HabitProgressDetail(
-                habit: habit,
-                completedDays: completed,
-                elapsedDays: elapsedDates.count,
-                missedDays: missed,
-                pendingDays: pending,
-                currentStreak: streak(in: elapsedDates, habitId: habit.id, fromEndOnly: true),
-                bestStreak: streak(in: elapsedDates, habitId: habit.id, fromEndOnly: false),
-                scheduledDays: dates.count
-            )
-        }
-    }
-
-    func topCategorySummaries() -> [CategoryProgressSummary] {
-        let details = habitDetails()
-        let parentHabits = details.filter { $0.habit.createdBy.lowercased() == "parent" }
-        let childHabits = details.filter { $0.habit.createdBy.lowercased() == "child" }
-
-        return [
-            CategoryProgressSummary(displayTitle: "Overall", percent: overview().percent, color: AppTheme.darkGreen),
-            CategoryProgressSummary(displayTitle: "Parent", percent: percent(for: parentHabits), color: AppTheme.primaryGreen),
-            CategoryProgressSummary(displayTitle: "Child", percent: percent(for: childHabits), color: AppTheme.warning)
-        ]
-    }
-
-    func insights() -> [ProgressInsight] {
-        let overview = overview()
-        let details = habitDetails()
-        let best = details.max { $0.completionPercent < $1.completionPercent }
-
-        return [
-            ProgressInsight(
-                kind: .consistency,
-                title: "Consistency",
-                value: "\(Int(overview.percent.rounded()))%",
-                message: overview.elapsedDays == 0 ? "Start completing habits to see progress." : "\(overview.completedDays) of \(overview.elapsedDays) days completed.",
-                tintColor: AppTheme.progressColor(for: overview.percent)
-            ),
-            ProgressInsight(
-                kind: .bestTrait,
-                title: "Best Habit",
-                value: best.map { "\(Int($0.completionPercent.rounded()))%" } ?? "0%",
-                message: best?.habit.title ?? "No active habits yet.",
-                tintColor: AppTheme.primaryGreen
-            ),
-            ProgressInsight(
-                kind: .missedHabits,
-                title: "Missed",
-                value: "\(details.reduce(0) { $0 + $1.missedDays })",
-                message: "Days that still need attention.",
-                tintColor: AppTheme.warning
-            ),
-            ProgressInsight(
-                kind: .improvement,
-                title: "Best Streak",
-                value: "\(overview.bestStreak)",
-                message: "Longest completed run so far.",
-                tintColor: AppTheme.darkGreen
-            )
-        ]
-    }
-
-    private func percent(for details: [HabitProgressDetail]) -> Double {
-        let elapsed = details.reduce(0) { $0 + $1.elapsedDays }
-        guard elapsed > 0 else { return 0 }
-        let completed = details.reduce(0) { $0 + $1.completedDays }
-        return Double(completed) / Double(elapsed) * 100
-    }
-
-    private func streak(in dates: [Date], habitId: String, fromEndOnly: Bool) -> Int {
-        let sortedDates = dates.sorted()
-        var current = 0
-        var best = 0
-
-        for date in sortedDates {
-            if model.status(for: habitId, date: date) == .approved {
-                current += 1
-                best = max(best, current)
-            } else {
-                if fromEndOnly { current = 0 }
-                current = 0
-            }
-        }
-
-        return fromEndOnly ? current : best
-    }
-}
-
 final class ProgressViewController: UIViewController {
 
+    @IBOutlet private weak var progressScrollView: UIScrollView!
+    @IBOutlet private weak var contentStackView: UIStackView!
     @IBOutlet private weak var chartContainerView: UIView!
     @IBOutlet private weak var collectionView: UICollectionView!
 
@@ -181,11 +19,15 @@ final class ProgressViewController: UIViewController {
     private let progressManager = ProgressManager.shared
     private var insights: [ProgressInsight] = []
     private var overview: ProgressOverview?
+    private var didAttachHeaderToStack = false
+    private var collectionViewHeightConstraint: NSLayoutConstraint?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Insights"
+
+        title = "Progress"
         view.backgroundColor = AppTheme.background
+        setupScrollableContent()
         setupChart()
         setupHeader()
         setupCollectionView()
@@ -205,12 +47,28 @@ final class ProgressViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         collectionView.collectionViewLayout.invalidateLayout()
+        updateCollectionViewHeight()
+    }
+
+    private func setupScrollableContent() {
+        progressScrollView.backgroundColor = .clear
+        progressScrollView.alwaysBounceVertical = true
+        progressScrollView.showsVerticalScrollIndicator = true
+        progressScrollView.showsHorizontalScrollIndicator = false
+        progressScrollView.contentInsetAdjustmentBehavior = .automatic
+        contentStackView.distribution = .fill
+        contentStackView.alignment = .fill
+        contentStackView.spacing = 12
     }
 
     private func setupChart() {
         chartContainerView.backgroundColor = AppTheme.cardBackground
         chartContainerView.layer.cornerRadius = 24
         chartContainerView.layer.cornerCurve = .continuous
+        chartContainerView.layer.shadowColor = UIColor.black.cgColor
+        chartContainerView.layer.shadowOpacity = 0.06
+        chartContainerView.layer.shadowRadius = 12
+        chartContainerView.layer.shadowOffset = CGSize(width: 0, height: 6)
         chartContainerView.layer.borderWidth = 1
         chartContainerView.layer.borderColor = AppTheme.cardBorder.cgColor
 
@@ -224,7 +82,10 @@ final class ProgressViewController: UIViewController {
             traitChartView.trailingAnchor.constraint(equalTo: chartContainerView.trailingAnchor)
         ])
 
-        chartContainerView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openTraitDetails)))
+        chartContainerView.isUserInteractionEnabled = true
+        chartContainerView.addGestureRecognizer(
+            UITapGestureRecognizer(target: self, action: #selector(openTraitDetails))
+        )
     }
 
     private func setupHeader() {
@@ -236,42 +97,94 @@ final class ProgressViewController: UIViewController {
         headerTitleLabel.text = "Habit Insights"
         headerTitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         headerTitleLabel.textColor = AppTheme.darkGreen
+        headerTitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        headerMetricLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        headerMetricLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 14, weight: .semibold)
         headerMetricLabel.textColor = AppTheme.mutedText
         headerMetricLabel.textAlignment = .right
+        headerMetricLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        headerChevron.image = UIImage(systemName: "chevron.right")
+        let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+        headerChevron.image = UIImage(systemName: "chevron.right", withConfiguration: config)
         headerChevron.tintColor = AppTheme.darkGreen.withAlphaComponent(0.5)
+        headerChevron.contentMode = .scaleAspectFit
 
-        view.addSubview(headerView)
-        [headerTitleLabel, headerMetricLabel, headerChevron].forEach(headerView.addSubview)
+        [headerView, headerTitleLabel, headerMetricLabel, headerChevron].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        headerView.addSubview(headerTitleLabel)
+        headerView.addSubview(headerMetricLabel)
+        headerView.addSubview(headerChevron)
+        attachHeaderToStoryboardStackIfNeeded()
 
         NSLayoutConstraint.activate([
-            headerView.topAnchor.constraint(equalTo: chartContainerView.bottomAnchor, constant: 20),
-            headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            headerView.heightAnchor.constraint(equalToConstant: 30),
-            headerTitleLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor),
+            headerTitleLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor, constant: 20),
             headerTitleLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
-            headerChevron.trailingAnchor.constraint(equalTo: headerView.trailingAnchor),
+
+            headerChevron.trailingAnchor.constraint(equalTo: headerView.trailingAnchor, constant: -20),
             headerChevron.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
             headerChevron.widthAnchor.constraint(equalToConstant: 12),
             headerChevron.heightAnchor.constraint(equalToConstant: 12),
+
             headerMetricLabel.trailingAnchor.constraint(equalTo: headerChevron.leadingAnchor, constant: -8),
             headerMetricLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
             headerMetricLabel.leadingAnchor.constraint(greaterThanOrEqualTo: headerTitleLabel.trailingAnchor, constant: 12)
         ])
 
-        headerView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openAllHabits)))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(openAllHabits))
+        headerView.addGestureRecognizer(tap)
+        headerView.isUserInteractionEnabled = true
+        headerView.accessibilityTraits = [.button]
+        headerView.accessibilityLabel = "Open all habits"
+    }
+
+    private func attachHeaderToStoryboardStackIfNeeded() {
+        guard !didAttachHeaderToStack else { return }
+
+        if let stackView = chartContainerView.superview as? UIStackView,
+           collectionView.superview === stackView {
+            stackView.distribution = .fill
+            stackView.alignment = .fill
+            stackView.spacing = 12
+            stackView.insertArrangedSubview(headerView, at: 1)
+
+            let headerHeight = headerView.heightAnchor.constraint(equalToConstant: 34)
+            headerHeight.priority = .required
+            headerHeight.isActive = true
+
+            let chartHeight = chartContainerView.heightAnchor.constraint(equalToConstant: 300)
+            chartHeight.priority = .defaultHigh
+            chartHeight.isActive = true
+        } else {
+            view.addSubview(headerView)
+            NSLayoutConstraint.activate([
+                headerView.topAnchor.constraint(equalTo: chartContainerView.bottomAnchor, constant: 16),
+                headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                headerView.heightAnchor.constraint(equalToConstant: 34),
+                collectionView.topAnchor.constraint(equalTo: headerView.bottomAnchor, constant: 8)
+            ])
+        }
+
+        didAttachHeaderToStack = true
     }
 
     private func setupCollectionView() {
-        collectionView.register(HabitProgressCell.self, forCellWithReuseIdentifier: HabitProgressCell.identifier)
+        collectionView.register(
+            HabitProgressCell.self,
+            forCellWithReuseIdentifier: HabitProgressCell.identifier
+        )
+
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.backgroundColor = .clear
-        collectionView.alwaysBounceVertical = true
+        collectionView.alwaysBounceVertical = false
+        collectionView.isScrollEnabled = false
+        collectionView.contentInsetAdjustmentBehavior = .automatic
+        collectionViewHeightConstraint = collectionView.heightAnchor.constraint(equalToConstant: 360)
+        collectionViewHeightConstraint?.priority = .defaultHigh
+        collectionViewHeightConstraint?.isActive = true
 
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
             layout.estimatedItemSize = .zero
@@ -285,7 +198,12 @@ final class ProgressViewController: UIViewController {
     }
 
     private func observeHabitChanges() {
-        NotificationCenter.default.addObserver(self, selector: #selector(habitDataChanged), name: .habitDataDidChange, object: nil)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(habitDataChanged),
+            name: .habitDataDidChange,
+            object: nil
+        )
     }
 
     private func loadData() {
@@ -294,6 +212,10 @@ final class ProgressViewController: UIViewController {
         insights = progressManager.insights()
         updateOverviewLabel()
         collectionView.reloadData()
+        updateCollectionViewHeight()
+        DispatchQueue.main.async { [weak self] in
+            self?.updateCollectionViewHeight()
+        }
     }
 
     private func updateOverviewLabel() {
@@ -302,46 +224,118 @@ final class ProgressViewController: UIViewController {
             return
         }
 
-        headerMetricLabel.text = "\(overview.activeHabits) active • \(Int(overview.percent.rounded()))%"
+        let percent = Int(overview.percent.rounded())
+        headerMetricLabel.text = "\(overview.activeHabits) active - \(percent)%"
+        headerView.accessibilityValue = "\(overview.activeHabits) active habits, \(percent) percent complete"
     }
 
     @objc private func openAllHabits() {
-        navigationController?.pushViewController(AllHabitsViewController(), animated: true)
+        openHabits(filter: .all, title: "All Habits")
+    }
+
+    private func openHabits(filter: ProgressHabitFilter, title: String) {
+        let habitsViewController = AllHabitsViewController()
+        habitsViewController.configure(filter: filter, title: title)
+        navigationController?.pushViewController(habitsViewController, animated: true)
     }
 
     @objc private func openTraitDetails() {
         navigationController?.pushViewController(TraitDetailsViewController(), animated: true)
     }
 
+    @IBAction private func chatbotTapped(_ sender: UIBarButtonItem) {
+        let chatbot = ParentingAIInsightsViewController()
+        let navigation = UINavigationController(rootViewController: chatbot)
+        navigation.modalPresentationStyle = .pageSheet
+
+        if let sheet = navigation.sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.prefersGrabberVisible = true
+            sheet.selectedDetentIdentifier = .large
+        }
+
+        present(navigation, animated: true)
+    }
+
     @objc private func habitDataChanged() {
         loadData()
     }
+
+    private func updateCollectionViewHeight() {
+        guard let collectionViewHeightConstraint else { return }
+
+        collectionView.layoutIfNeeded()
+        let contentHeight = collectionView.collectionViewLayout.collectionViewContentSize.height
+        let fallbackHeight: CGFloat = insights.isEmpty ? 180 : 360
+        let targetHeight = max(contentHeight, fallbackHeight)
+
+        if abs(collectionViewHeightConstraint.constant - targetHeight) > 1 {
+            collectionViewHeightConstraint.constant = targetHeight
+            view.setNeedsLayout()
+        }
+    }
 }
+
+extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDelegate {
 
 extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         insights.count
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HabitProgressCell.identifier, for: indexPath) as? HabitProgressCell else {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        guard let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: HabitProgressCell.identifier,
+            for: indexPath
+        ) as? HabitProgressCell else {
             return UICollectionViewCell()
         }
 
-        cell.configureInsight(insights[indexPath.row])
+        cell.configureInsight(insights[indexPath.item])
         return cell
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        openAllHabits()
+        let insight = insights[indexPath.item]
+        openHabits(filter: insight.habitFilter, title: insight.title)
     }
+}
+
+extension ProgressViewController: UICollectionViewDelegateFlowLayout {
+
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        sizeForItemAt indexPath: IndexPath) -> CGSize {
+        let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right - gridSpacing
         if collectionView.bounds.width < 390 {
-            return CGSize(width: collectionView.bounds.width - gridInsets.left - gridInsets.right, height: 156)
+            return CGSize(width: availableWidth, height: 156)
         }
 
-        return CGSize(width: floor(availableWidth / 2), height: 166)
+        let rawWidth = (availableWidth - gridSpacing) / 2
+        let scale = max(collectionView.traitCollection.displayScale, 1)
+        let width = floor(rawWidth * scale) / scale
+        return CGSize(width: width, height: 166)
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        insetForSectionAt section: Int) -> UIEdgeInsets {
+        gridInsets
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        minimumLineSpacingForSectionAt section: Int) -> CGFloat {
+        gridSpacing
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
+        gridSpacing
     }
 }
