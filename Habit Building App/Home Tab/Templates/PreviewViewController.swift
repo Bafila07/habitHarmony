@@ -11,10 +11,17 @@ class PreviewViewController: UIViewController {
     @IBOutlet weak var previewImageView: UIImageView!
     @IBOutlet weak var segmentControl: UISegmentedControl!
     @IBOutlet weak var backButton: UIButton!
+    @IBOutlet private weak var pageControl: UIPageControl?
+    @IBOutlet private weak var previousPageButton: UIButton?
+    @IBOutlet private weak var nextPageButton: UIButton?
     
     var previewImage: UIImage?
-    var imageGenerator: ((Bool) -> UIImage)?
+    var imageGenerator: ((Bool, Int) -> UIImage)?
+    var pageCountProvider: ((Bool) -> Int)?
     var onSave: ((Bool) -> Void)?
+
+    private var weeklyPageIndex = 0
+    private var monthlyPageIndex = 0
 
     private lazy var programmaticBackButton: UIButton = {
         let btn = UIButton(type: .system)
@@ -38,10 +45,12 @@ class PreviewViewController: UIViewController {
         super.viewDidLoad()
         
         view.backgroundColor = AppTheme.background
-        previewImageView.image = previewImage
         previewImageView.backgroundColor = AppTheme.background
         styleSegmentControl()
         styleStoryboardButtons()
+        setupPagingControls()
+        setupSwipePaging()
+        renderCurrentPage()
         
         // Ensure back button is present even if not connected in Storyboard
         view.addSubview(programmaticBackButton)
@@ -76,10 +85,106 @@ class PreviewViewController: UIViewController {
         backButton?.isHidden = true
     }
 
-    @IBAction func segmentChanged(_ sender: Any) {
-        let isWeekly = segmentControl.selectedSegmentIndex == 0
-        if let newImage = imageGenerator?(isWeekly) {
+    private func setupPagingControls() {
+        pageControl?.pageIndicatorTintColor = AppTheme.cardBorder
+        pageControl?.currentPageIndicatorTintColor = AppTheme.darkGreen
+
+        stylePagingButton(previousPageButton, imageName: "chevron.left")
+        stylePagingButton(nextPageButton, imageName: "chevron.right")
+    }
+
+    private func stylePagingButton(_ button: UIButton?, imageName: String) {
+        let config = UIImage.SymbolConfiguration(pointSize: 15, weight: .bold)
+        button?.setImage(UIImage(systemName: imageName, withConfiguration: config), for: .normal)
+        button?.tintColor = AppTheme.darkGreen
+        button?.backgroundColor = AppTheme.cardBackground
+        button?.layer.cornerRadius = 18
+        button?.layer.borderWidth = 1
+        button?.layer.borderColor = AppTheme.cardBorder.cgColor
+    }
+
+    private func setupSwipePaging() {
+        previewImageView.isUserInteractionEnabled = true
+
+        let leftSwipe = UISwipeGestureRecognizer(target: self, action: #selector(handleTemplateSwipe(_:)))
+        leftSwipe.direction = .left
+
+        let rightSwipe = UISwipeGestureRecognizer(target: self, action: #selector(handleTemplateSwipe(_:)))
+        rightSwipe.direction = .right
+
+        previewImageView.addGestureRecognizer(leftSwipe)
+        previewImageView.addGestureRecognizer(rightSwipe)
+    }
+
+    private var isWeeklyMode: Bool {
+        segmentControl.selectedSegmentIndex == 0
+    }
+
+    private var currentPageIndex: Int {
+        get { isWeeklyMode ? weeklyPageIndex : monthlyPageIndex }
+        set {
+            if isWeeklyMode {
+                weeklyPageIndex = newValue
+            } else {
+                monthlyPageIndex = newValue
+            }
+        }
+    }
+
+    private func renderCurrentPage() {
+        let pageCount = max(pageCountProvider?(isWeeklyMode) ?? 1, 1)
+        if currentPageIndex >= pageCount {
+            currentPageIndex = max(pageCount - 1, 0)
+        }
+
+        pageControl?.numberOfPages = pageCount
+        pageControl?.currentPage = currentPageIndex
+        pageControl?.isHidden = pageCount <= 1
+
+        previousPageButton?.isHidden = pageCount <= 1
+        nextPageButton?.isHidden = pageCount <= 1
+        previousPageButton?.isEnabled = currentPageIndex > 0
+        nextPageButton?.isEnabled = currentPageIndex < pageCount - 1
+        previousPageButton?.alpha = previousPageButton?.isEnabled == true ? 1 : 0.35
+        nextPageButton?.alpha = nextPageButton?.isEnabled == true ? 1 : 0.35
+
+        if let newImage = imageGenerator?(isWeeklyMode, currentPageIndex) {
             previewImageView.image = newImage
+        } else {
+            previewImageView.image = previewImage
+        }
+    }
+
+    @IBAction func segmentChanged(_ sender: Any) {
+        renderCurrentPage()
+    }
+
+    @IBAction private func pageControlChanged(_ sender: UIPageControl) {
+        currentPageIndex = sender.currentPage
+        renderCurrentPage()
+    }
+
+    @IBAction private func previousPageTapped(_ sender: UIButton) {
+        guard currentPageIndex > 0 else { return }
+        currentPageIndex -= 1
+        renderCurrentPage()
+    }
+
+    @IBAction private func nextPageTapped(_ sender: UIButton) {
+        let pageCount = max(pageCountProvider?(isWeeklyMode) ?? 1, 1)
+        guard currentPageIndex < pageCount - 1 else { return }
+        currentPageIndex += 1
+        renderCurrentPage()
+    }
+
+    @objc private func handleTemplateSwipe(_ gesture: UISwipeGestureRecognizer) {
+        switch gesture.direction {
+        case .left:
+            nextPageTapped(nextPageButton ?? UIButton(type: .system))
+        case .right:
+            previousPageTapped(previousPageButton ?? UIButton(type: .system))
+        default:
+            break
         }
     }
 
@@ -95,9 +200,7 @@ class PreviewViewController: UIViewController {
         guard let image = previewImageView.image else { return }
         UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
         
-        let isWeekly = segmentControl.selectedSegmentIndex == 0
-        // Trigger the pagination callback!
-        onSave?(isWeekly)
+        onSave?(isWeeklyMode)
         
         let alert = UIAlertController(title: "Saved", message: "Image saved to gallery", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
