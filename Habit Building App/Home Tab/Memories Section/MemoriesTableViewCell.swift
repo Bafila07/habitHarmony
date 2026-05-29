@@ -17,7 +17,7 @@ class MemoriesTableViewCell: UITableViewCell {
         let l = UILabel()
         l.text = "Memories"
         l.font = UIFont.systemFont(ofSize: 22, weight: .bold)
-        l.textColor = .label
+        l.textColor = AppTheme.darkGreen
         l.translatesAutoresizingMaskIntoConstraints = false
         return l
     }()

@@ -47,6 +47,11 @@ final class LogInViewController: UIViewController {
         if isValid {
             UserDefaults.standard.set(true, forKey: "isLoggedIn")
             canPerformLoginSegue = true
+
+            let mainStoryboard = UIStoryboard(name: "Main", bundle: nil)
+            let mainViewController = mainStoryboard.instantiateViewController(withIdentifier: "login_to_main")
+            view.window?.rootViewController = mainViewController
+            view.window?.makeKeyAndVisible()
         } else {
             showAlert(message: "Invalid email or password")
         }

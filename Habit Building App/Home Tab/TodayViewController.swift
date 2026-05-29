@@ -165,7 +165,36 @@ final class TodayViewController: UIViewController {
     }
 
     @IBAction private func parentProfileTapped(_ sender: UIButton) {
-        dismiss(animated: true)
+        openProfileScreen()
+    }
+
+    @IBAction private func parentProfileBarButtonTapped(_ sender: UIBarButtonItem) {
+        openProfileScreen()
+    }
+
+    private func openProfileScreen() {
+        guard let profile = DatabaseManager.shared.currentUserProfile() else {
+            let alert = UIAlertController(
+                title: "Profile Unavailable",
+                message: "Sign in again to load your profile details.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            present(alert, animated: true)
+            return
+        }
+
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        if let profileVC = storyboard.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+            profileVC.profile = profile
+            navigationController?.pushViewController(profileVC, animated: true)
+        }
+    }
+
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if let profileVC = segue.destination as? ProfileViewController {
+            profileVC.profile = DatabaseManager.shared.currentUserProfile()
+        }
     }
 
     @objc private func memoryAdded() {

@@ -183,12 +183,23 @@ final class AddAccountTableViewController: UITableViewController {
             return
         }
 
-        guard DOBDateLabel.text != "Date of Birth" else {
+        guard DOBDateLabel.text != "Select your DOB" else {
             showAlert(message: "Please select your date of birth")
             return
         }
 
-        let success = DatabaseManager.shared.insertUser(email: email, password: password)
+        let success = DatabaseManager.shared.insertUser(
+            email: email,
+            password: password,
+            name: name,
+            dateOfBirth: DOBDatePicker.date,
+            gender: gender,
+            childName: childNameTextField.text ?? "",
+            childDateOfBirth: numberOfChildren > 0 ? childDOBDatePicker.date : nil,
+            childGender: childGenderTextField.text ?? "",
+            childrenCount: numberOfChildren,
+            language: "English"
+        )
         print("Insert result:", success)
 
         if success {
