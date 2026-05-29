@@ -96,12 +96,12 @@ final class TraitChartView: UIView {
 
         backgroundColor = .clear
 
-        centerTitleLabel.font = UIFont.systemFont(ofSize: 44, weight: .heavy)
+        centerTitleLabel.font = UIFont.systemFont(ofSize: 38, weight: .heavy)
         centerTitleLabel.textAlignment = .center
         centerTitleLabel.textColor = AppTheme.darkGreen
 
         centerSubtitleLabel.text = "Overall Progress"
-        centerSubtitleLabel.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        centerSubtitleLabel.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
         centerSubtitleLabel.textColor = AppTheme.darkGreen
         centerSubtitleLabel.textAlignment = .center
 
@@ -169,7 +169,7 @@ final class TraitChartView: UIView {
             trendLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 252),
 
             centerTitleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
-            centerTitleLabel.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 26),
+            centerTitleLabel.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 16),
 
             centerSubtitleLabel.topAnchor.constraint(equalTo: centerTitleLabel.bottomAnchor, constant: 0),
             centerSubtitleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
@@ -239,11 +239,11 @@ final class TraitChartView: UIView {
 
         guard bounds.width > 0, bounds.height > 0, !summaries.isEmpty else { return }
 
-        let outerRadius = min((bounds.width - 132) / 2, (bounds.height - 214) / 2)
+        let outerRadius = min((bounds.width - 112) / 2, (bounds.height - 176) / 2)
         let radius = max(72, outerRadius - lineWidth / 2)
         guard radius > lineWidth else { return }
 
-        let center = CGPoint(x: bounds.midX, y: bounds.midY + 18)
+        let center = CGPoint(x: bounds.midX, y: bounds.midY + 12)
         let startAngle = -CGFloat.pi
         let slotAngle = (CGFloat.pi * 2) / CGFloat(summaries.count)
 

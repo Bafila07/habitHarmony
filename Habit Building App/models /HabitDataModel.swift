@@ -178,8 +178,14 @@ final class HabitDataModel {
         let completed = scheduledDates.filter {
             status(for: habit.id, date: $0) == .approved
         }.count
+        let habitWeight = Double(totalTraitWeight(for: habit))
 
-        return HabitListProgress(total: scheduledDates.count, completed: completed)
+        return HabitListProgress(
+            total: scheduledDates.count,
+            completed: completed,
+            weightedTotal: Double(scheduledDates.count) * habitWeight,
+            weightedCompleted: Double(completed) * habitWeight
+        )
     }
 
     func progressSummaries() -> [(habit: Habit, progress: HabitListProgress)] {
@@ -196,23 +202,25 @@ final class HabitDataModel {
     }
 
     func traitCompletionPercentages() -> [String: Double] {
-        var totals: [String: (sum: Double, count: Int)] = [:]
+        var totals: [String: (completedScore: Double, possibleScore: Double)] = [:]
 
         for summary in progressSummaries() {
             guard summary.progress.total > 0 else { continue }
 
-            let percent = (Double(summary.progress.completed) / Double(summary.progress.total)) * 100
-            let template = summary.habit.templateId.flatMap { habitTemplate(withId: $0) }
-            let traits = template?.traits.map(\.title) ?? []
+            let traits = traitWeights(for: summary.habit)
 
             for trait in traits {
-                let current = totals[trait] ?? (sum: 0, count: 0)
-                totals[trait] = (sum: current.sum + percent, count: current.count + 1)
+                var total = totals[trait.title] ?? (completedScore: 0, possibleScore: 0)
+                total.completedScore += Double(summary.progress.completed) * Double(trait.weight)
+                total.possibleScore += Double(summary.progress.total) * Double(trait.weight)
+                totals[trait.title] = total
             }
         }
 
         return totals.reduce(into: [String: Double]()) { result, item in
-            result[item.key] = item.value.sum / Double(item.value.count)
+            result[item.key] = item.value.possibleScore == 0
+                ? 0
+                : (item.value.completedScore / item.value.possibleScore) * 100
         }
     }
 
@@ -231,12 +239,15 @@ final class HabitDataModel {
         var missedDays = 0
         var activeHabits = 0
         var completedHabits = 0
+        var weightedElapsedScore: Double = 0
+        var weightedCompletedScore: Double = 0
 
         for habit in phaseHabits {
             let dates = assignedDates(for: habit)
                 .map { calendar.startOfDay(for: $0) }
                 .sorted()
             let elapsedDates = dates.filter { $0 <= today }
+            let habitWeight = Double(totalTraitWeight(for: habit))
 
             scheduledDays += dates.count
             elapsedDays += elapsedDates.count
@@ -259,6 +270,8 @@ final class HabitDataModel {
             completedDays += approvedCount
             pendingDays += pendingCount
             missedDays += missedCount
+            weightedElapsedScore += Double(elapsedDates.count) * habitWeight
+            weightedCompletedScore += Double(approvedCount) * habitWeight
 
             if !dates.isEmpty,
                dates.last.map({ $0 <= today }) == true,
@@ -276,7 +289,9 @@ final class HabitDataModel {
             completedDays: completedDays,
             pendingDays: pendingDays,
             missedDays: missedDays,
-            completedHabits: completedHabits
+            completedHabits: completedHabits,
+            weightedElapsedScore: weightedElapsedScore,
+            weightedCompletedScore: weightedCompletedScore
         )
     }
 
@@ -301,6 +316,28 @@ final class HabitDataModel {
 
     func habitTemplate(withId id: String) -> HabitList? {
         return habits.first { $0.id == id }
+    }
+
+    func traitWeights(for habit: Habit) -> [HabitTraitWeight] {
+        guard let templateId = habit.templateId,
+              let template = habitTemplate(withId: templateId) else {
+            return [HabitTraitWeight(title: "Custom Habits", subtitle: "Parent-created habit", icon: "star.fill", weight: 100)]
+        }
+
+        return traitWeights(for: template)
+    }
+
+    func traitWeights(for habit: UserHabit) -> [HabitTraitWeight] {
+        guard let templateId = habit.templateId,
+              let template = habitTemplate(withId: templateId) else {
+            return [HabitTraitWeight(title: "Custom Habits", subtitle: "Parent-created habit", icon: "star.fill", weight: 100)]
+        }
+
+        return traitWeights(for: template)
+    }
+
+    func traitWeights(for template: HabitList) -> [HabitTraitWeight] {
+        normalizedTraitWeights(for: template.traits)
     }
 
     // MARK: - Phases
@@ -464,6 +501,59 @@ final class HabitDataModel {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             .lowercased()
+    }
+
+    private func totalTraitWeight(for habit: UserHabit) -> Int {
+        traitWeights(for: habit).reduce(0) { $0 + $1.weight }
+    }
+
+    private func normalizedTraitWeights(for traits: [HabitTrait]) -> [HabitTraitWeight] {
+        guard !traits.isEmpty else {
+            return [HabitTraitWeight(title: "Custom Habits", subtitle: "Parent-created habit", icon: "star.fill", weight: 100)]
+        }
+
+        let clampedWeights = traits.map { min(max($0.weight, 0), 100) }
+        let total = clampedWeights.reduce(0, +)
+
+        if total == 100 {
+            return zip(traits, clampedWeights).map { trait, weight in
+                HabitTraitWeight(title: trait.title, subtitle: trait.subtitle, icon: trait.icon, weight: weight)
+            }
+        }
+
+        if total == 0 {
+            let base = 100 / traits.count
+            let remainder = 100 % traits.count
+
+            return traits.enumerated().map { index, trait in
+                HabitTraitWeight(
+                    title: trait.title,
+                    subtitle: trait.subtitle,
+                    icon: trait.icon,
+                    weight: base + (index < remainder ? 1 : 0)
+                )
+            }
+        }
+
+        let exactWeights = clampedWeights.map { Double($0) * 100 / Double(total) }
+        var roundedWeights = exactWeights.map { Int(floor($0)) }
+        var remaining = 100 - roundedWeights.reduce(0, +)
+        let priority = exactWeights
+            .enumerated()
+            .sorted { lhs, rhs in
+                let lhsFraction = lhs.element - floor(lhs.element)
+                let rhsFraction = rhs.element - floor(rhs.element)
+                return lhsFraction > rhsFraction
+            }
+
+        for item in priority where remaining > 0 {
+            roundedWeights[item.offset] += 1
+            remaining -= 1
+        }
+
+        return zip(traits, roundedWeights).map { trait, weight in
+            HabitTraitWeight(title: trait.title, subtitle: trait.subtitle, icon: trait.icon, weight: weight)
+        }
     }
 
     private func notifyDataChanged() {

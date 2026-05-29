@@ -205,6 +205,10 @@ final class TodayViewController: UIViewController {
         navigationController?.pushViewController(vc, animated: true)
     }
 
+    private func showAllMemories() {
+        navigationController?.pushViewController(AllMemoriesViewController(), animated: true)
+    }
+
     private func presentCustomCamera() {
         let cameraVC = CustomCameraViewController(nibName: "CustomCameraViewController", bundle: nil)
         cameraVC.modalPresentationStyle = .fullScreen
@@ -370,6 +374,9 @@ extension TodayViewController: UITableViewDataSource {
             }
             cell.onAddPhotoSelected = { [weak self] in
                 self?.presentCustomCamera()
+            }
+            cell.onViewAllSelected = { [weak self] in
+                self?.showAllMemories()
             }
             return cell
 
@@ -542,16 +549,280 @@ extension TodayViewController: UITableViewDelegate {
     }
 }
 
+private struct AllMemorySection {
+    let monthStart: Date
+    let title: String
+    let memories: [MemoryCardDisplay]
+}
+
+final class AllMemoriesViewController: UIViewController {
+
+    private var sections: [AllMemorySection] = []
+
+    private lazy var collectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumLineSpacing = 4
+        layout.minimumInteritemSpacing = 4
+        layout.sectionInset = UIEdgeInsets(top: 8, left: 16, bottom: 26, right: 16)
+        layout.headerReferenceSize = CGSize(width: 1, height: 46)
+
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.backgroundColor = AppTheme.background
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.dataSource = self
+        collectionView.delegate = self
+        collectionView.register(AllMemoryPhotoCell.self, forCellWithReuseIdentifier: AllMemoryPhotoCell.reuseID)
+        collectionView.register(
+            AllMemorySectionHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: AllMemorySectionHeaderView.reuseID
+        )
+        return collectionView
+    }()
+
+    private let emptyLabel: UILabel = {
+        let label = UILabel()
+        label.text = "No memories yet"
+        label.font = UIFont.systemFont(ofSize: 18, weight: .semibold)
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.isHidden = true
+        return label
+    }()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "All Memories"
+        view.backgroundColor = AppTheme.background
+        setupUI()
+        reloadMemories()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadMemories()
+    }
+
+    private func setupUI() {
+        view.addSubview(collectionView)
+        view.addSubview(emptyLabel)
+
+        NSLayoutConstraint.activate([
+            collectionView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            emptyLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            emptyLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            emptyLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+    }
+
+    private func reloadMemories() {
+        let memories = MemoriesManager.shared.fetchMemoryCards()
+        let grouped = Dictionary(grouping: memories) { memory in
+            Self.monthStart(for: memory.date)
+        }
+
+        sections = grouped
+            .map { monthStart, memories in
+                AllMemorySection(
+                    monthStart: monthStart,
+                    title: MemoriesManager.shared.monthTitle(for: monthStart),
+                    memories: memories.sorted { $0.date > $1.date }
+                )
+            }
+            .sorted { $0.monthStart > $1.monthStart }
+
+        emptyLabel.isHidden = !sections.isEmpty
+        collectionView.reloadData()
+    }
+
+    private static func monthStart(for date: Date) -> Date {
+        let components = Calendar.current.dateComponents([.year, .month], from: date)
+        return Calendar.current.date(from: components) ?? date
+    }
+}
+
+extension AllMemoriesViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    func numberOfSections(in collectionView: UICollectionView) -> Int {
+        sections.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        sections[section].memories.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: AllMemoryPhotoCell.reuseID,
+            for: indexPath
+        ) as! AllMemoryPhotoCell
+        cell.configure(with: sections[indexPath.section].memories[indexPath.item])
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let memory = sections[indexPath.section].memories[indexPath.item]
+        navigationController?.pushViewController(MemoryPreviewViewController(memory: memory), animated: true)
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        viewForSupplementaryElementOfKind kind: String,
+                        at indexPath: IndexPath) -> UICollectionReusableView {
+        guard kind == UICollectionView.elementKindSectionHeader else {
+            return UICollectionReusableView()
+        }
+
+        let header = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind,
+            withReuseIdentifier: AllMemorySectionHeaderView.reuseID,
+            for: indexPath
+        ) as! AllMemorySectionHeaderView
+        header.configure(title: sections[indexPath.section].title)
+        return header
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        sizeForItemAt indexPath: IndexPath) -> CGSize {
+        let columns: CGFloat = 3
+        let spacing: CGFloat = 4
+        let horizontalInsets: CGFloat = 32
+        let availableWidth = collectionView.bounds.width - horizontalInsets - spacing * (columns - 1)
+        let width = floor(availableWidth / columns)
+        return CGSize(width: width, height: width)
+    }
+}
+
+final class AllMemoryPhotoCell: UICollectionViewCell {
+    static let reuseID = "AllMemoryPhotoCell"
+
+    private let imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.backgroundColor = AppTheme.softGreenBackground
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        imageView.image = nil
+    }
+
+    private func setupUI() {
+        contentView.clipsToBounds = true
+        contentView.layer.cornerRadius = 6
+        contentView.addSubview(imageView)
+
+        NSLayoutConstraint.activate([
+            imageView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            imageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        ])
+    }
+
+    func configure(with memory: MemoryCardDisplay) {
+        imageView.image = memory.image
+        accessibilityLabel = "\(memory.title), \(DateFormatter.localizedString(from: memory.date, dateStyle: .medium, timeStyle: .none))"
+    }
+}
+
+final class AllMemorySectionHeaderView: UICollectionReusableView {
+    static let reuseID = "AllMemorySectionHeaderView"
+
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 22, weight: .bold)
+        label.textColor = AppTheme.darkGreen
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+
+    private func setupUI() {
+        addSubview(titleLabel)
+
+        NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            titleLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
+        ])
+    }
+
+    func configure(title: String) {
+        titleLabel.text = title
+    }
+}
+
 final class MonthMemoriesViewController: UIViewController {
 
     private let monthStart: Date
     private var memories: [MemoryCardDisplay] = []
-    private var selectedMemoryIDs = Set<UUID>() {
+    private var isSelectionModeActive = false {
         didSet {
-            deleteButton.isHidden = selectedMemoryIDs.isEmpty
-            collectionView.reloadData()
+            updateSelectionUI()
         }
     }
+
+    private var selectedMemoryIDs = Set<UUID>() {
+        didSet {
+            updateSelectionUI()
+        }
+    }
+
+    private lazy var collageButtonItem = UIBarButtonItem(
+        image: UIImage(systemName: "rectangle.3.group"),
+        style: .plain,
+        target: self,
+        action: #selector(templateTapped)
+    )
+
+    private lazy var selectButtonItem = UIBarButtonItem(
+        title: "Select",
+        style: .plain,
+        target: self,
+        action: #selector(selectTapped)
+    )
+
+    private lazy var selectAllButtonItem = UIBarButtonItem(
+        title: "Select All",
+        style: .plain,
+        target: self,
+        action: #selector(selectAllTapped)
+    )
+
+    private lazy var cancelSelectionButtonItem = UIBarButtonItem(
+        title: "Cancel",
+        style: .plain,
+        target: self,
+        action: #selector(cancelSelectionTapped)
+    )
 
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -566,16 +837,6 @@ final class MonthMemoriesViewController: UIViewController {
         collectionView.delegate = self
         collectionView.register(MonthMemoryCell.self, forCellWithReuseIdentifier: MonthMemoryCell.reuseID)
         return collectionView
-    }()
-
-    private let helperLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Tap a photo to open it. Long press a photo to select it for collage or delete."
-        label.numberOfLines = 0
-        label.font = UIFont.systemFont(ofSize: 14, weight: .medium)
-        label.textColor = .secondaryLabel
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
     }()
 
     private let deleteButton: UIButton = {
@@ -601,12 +862,7 @@ final class MonthMemoriesViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = AppTheme.background
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "rectangle.3.group"),
-            style: .plain,
-            target: self,
-            action: #selector(templateTapped)
-        )
+        navigationItem.rightBarButtonItem = selectButtonItem
         setupUI()
         reloadMemories()
     }
@@ -617,18 +873,13 @@ final class MonthMemoriesViewController: UIViewController {
     }
 
     private func setupUI() {
-        view.addSubview(helperLabel)
         view.addSubview(collectionView)
         view.addSubview(deleteButton)
 
         deleteButton.addTarget(self, action: #selector(deleteSelectedTapped), for: .touchUpInside)
 
         NSLayoutConstraint.activate([
-            helperLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
-            helperLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            helperLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-
-            collectionView.topAnchor.constraint(equalTo: helperLabel.bottomAnchor, constant: 8),
+            collectionView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 14),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -643,7 +894,7 @@ final class MonthMemoriesViewController: UIViewController {
     private func reloadMemories() {
         memories = MemoriesManager.shared.fetchMemories(inMonth: monthStart)
         title = MemoriesManager.shared.monthTitle(for: monthStart)
-        helperLabel.isHidden = memories.isEmpty
+        isSelectionModeActive = false
         selectedMemoryIDs.removeAll()
         collectionView.reloadData()
 
@@ -656,6 +907,10 @@ final class MonthMemoriesViewController: UIViewController {
         guard !memories.isEmpty else { return }
 
         let selectedMemories = memories.filter { selectedMemoryIDs.contains($0.id) }
+        guard !selectedMemories.isEmpty else {
+            showSelectionAlert()
+            return
+        }
 
         let storyboard = UIStoryboard(name: "ScrapbookScreens", bundle: nil)
         guard let navVC = storyboard.instantiateInitialViewController() as? UINavigationController,
@@ -666,6 +921,20 @@ final class MonthMemoriesViewController: UIViewController {
         pickerVC.sourceImages = selectedMemories.map(\.image)
         pickerVC.collageTitle = "\(MemoriesManager.shared.monthTitle(for: monthStart)) Collage"
         navigationController?.pushViewController(pickerVC, animated: true)
+    }
+
+    @objc private func selectTapped() {
+        isSelectionModeActive = true
+    }
+
+    @objc private func selectAllTapped() {
+        isSelectionModeActive = true
+        selectedMemoryIDs = Set(memories.map(\.id))
+    }
+
+    @objc private func cancelSelectionTapped() {
+        isSelectionModeActive = false
+        selectedMemoryIDs.removeAll()
     }
 
     @objc private func deleteSelectedTapped() {
@@ -687,11 +956,49 @@ final class MonthMemoriesViewController: UIViewController {
     }
 
     private func toggleSelection(for memory: MemoryCardDisplay) {
+        isSelectionModeActive = true
+
         if selectedMemoryIDs.contains(memory.id) {
             selectedMemoryIDs.remove(memory.id)
         } else {
             selectedMemoryIDs.insert(memory.id)
         }
+    }
+
+    private func updateSelectionUI() {
+        let selectedCount = selectedMemoryIDs.count
+        let isSelecting = isSelectionModeActive
+
+        deleteButton.isHidden = selectedCount == 0
+        deleteButton.isEnabled = selectedCount > 0
+        deleteButton.alpha = selectedCount > 0 ? 1 : 0.45
+        collageButtonItem.isEnabled = selectedCount > 0
+        navigationItem.leftBarButtonItem = isSelecting ? cancelSelectionButtonItem : nil
+        navigationItem.rightBarButtonItems = isSelecting
+            ? rightItemsForActiveSelection()
+            : [selectButtonItem]
+
+        title = isSelecting
+            ? "\(selectedCount) Selected"
+            : MemoriesManager.shared.monthTitle(for: monthStart)
+
+        collectionView.reloadData()
+    }
+
+    private func rightItemsForActiveSelection() -> [UIBarButtonItem] {
+        selectedMemoryIDs.count == memories.count
+            ? [collageButtonItem]
+            : [collageButtonItem, selectAllButtonItem]
+    }
+
+    private func showSelectionAlert() {
+        let alert = UIAlertController(
+            title: "Select Photos",
+            message: "Long press a photo first, then tap more photos or use Select All.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 }
 
@@ -716,7 +1023,13 @@ extension MonthMemoriesViewController: UICollectionViewDataSource, UICollectionV
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        let previewVC = MemoryPreviewViewController(memory: memories[indexPath.item])
+        let memory = memories[indexPath.item]
+        if isSelectionModeActive {
+            toggleSelection(for: memory)
+            return
+        }
+
+        let previewVC = MemoryPreviewViewController(memory: memory)
         navigationController?.pushViewController(previewVC, animated: true)
     }
 

@@ -194,14 +194,15 @@ extension TraitDetailsViewController: UITableViewDataSource, UITableViewDelegate
         }
 
         let habitText = trait.totalHabits == 1 ? "1 habit" : "\(trait.totalHabits) habits"
+        let weightText = "\(Int(trait.averageWeight.rounded()))% avg weight"
 
         switch trait.percent {
         case 80...100:
-            return "Strong pattern across \(habitText)"
+            return "Strong pattern across \(habitText) • \(weightText)"
         case 50..<80:
-            return "Good base. Steadier practice will lift this"
+            return "Good base across \(habitText) • \(weightText)"
         default:
-            return "Needs simpler cues and closer parent support"
+            return "Needs simpler cues across \(habitText) • \(weightText)"
         }
     }
 }

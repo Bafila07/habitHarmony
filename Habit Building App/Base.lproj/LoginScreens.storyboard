@@ -565,7 +565,7 @@
                             </view>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="7QU-Y9-7hW"/>
-                        <color key="backgroundColor" red="0.939453125" green="0.9677734375" blue="0.91796875" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                        <color key="backgroundColor" red="0.2224121094" green="0.40234375" blue="0.36206057670000003" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                         <constraints>
                             <constraint firstItem="EgL-mh-EFg" firstAttribute="leading" secondItem="7QU-Y9-7hW" secondAttribute="leading" id="7hq-B2-99A"/>
                             <constraint firstItem="EgL-mh-EFg" firstAttribute="trailing" secondItem="7QU-Y9-7hW" secondAttribute="trailing" id="Qt2-Rz-aPS"/>

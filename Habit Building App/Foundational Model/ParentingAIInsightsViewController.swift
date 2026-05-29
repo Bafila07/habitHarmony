@@ -337,9 +337,14 @@ final class ParentingAIInsightsViewController: UIViewController {
     private func progressSnapshot() -> String {
         let overview = progressManager.overview()
         let details = progressManager.habitDetails()
-        let habitLines = details.prefix(12).map { detail in
-            "- \(detail.habit.title): \(Int(detail.completionPercent.rounded()))% complete, \(detail.completedDays) completed, \(detail.missedDays) missed, \(detail.pendingDays) pending, best streak \(detail.bestStreak)"
+        let traitLines = progressManager.traitSummaries().prefix(5).map { trait in
+            "- \(trait.trait): \(Int(trait.percent.rounded()))% progress, \(Int(trait.averageWeight.rounded()))% average habit weight"
         }
+        let habitLines = details.prefix(12).map { detail in
+            let traits = detail.traitWeights.map { "\($0.title) \($0.weight)%" }.joined(separator: ", ")
+            return "- \(detail.habit.title): \(Int(detail.completionPercent.rounded()))% complete, \(detail.completedDays) completed, \(detail.missedDays) missed, \(detail.pendingDays) pending, best streak \(detail.bestStreak), trait weights: \(traits)"
+        }
+        let traitsText = traitLines.isEmpty ? "- No weighted trait progress yet" : traitLines.joined(separator: "\n")
         let habitsText = habitLines.isEmpty ? "- No assigned habits yet" : habitLines.joined(separator: "\n")
 
         return """
@@ -348,6 +353,8 @@ final class ParentingAIInsightsViewController: UIViewController {
         Missed days: \(overview.missedDays)
         Pending days: \(overview.pendingDays)
         Best streak: \(overview.bestStreak)
+        Weighted traits:
+        \(traitsText)
         Habits:
         \(habitsText)
         """

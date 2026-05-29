@@ -54,7 +54,7 @@ final class HabitProgressCell: UICollectionViewCell {
         ])
 
         iconContainerView.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.12)
-        iconContainerView.layer.cornerRadius = 22
+        iconContainerView.layer.cornerRadius = 19
 
         iconImageView.contentMode = .scaleAspectFit
         iconImageView.tintColor = AppTheme.primaryGreen
@@ -63,14 +63,14 @@ final class HabitProgressCell: UICollectionViewCell {
         chevronImageView.tintColor = AppTheme.lightGreen
         chevronImageView.contentMode = .scaleAspectFit
 
-        titleLabel.font = UIFont.systemFont(ofSize: 14, weight: .bold)
+        titleLabel.font = UIFont.systemFont(ofSize: 13, weight: .bold)
         titleLabel.textColor = AppTheme.darkGreen
         titleLabel.textAlignment = .left
         titleLabel.numberOfLines = 1
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.78
 
-        percentageLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        percentageLabel.font = UIFont.systemFont(ofSize: 22, weight: .bold)
         percentageLabel.textColor = AppTheme.darkGreen
         percentageLabel.textAlignment = .left
         percentageLabel.numberOfLines = 1
@@ -78,7 +78,7 @@ final class HabitProgressCell: UICollectionViewCell {
         percentageLabel.minimumScaleFactor = 0.62
         percentageLabel.setContentHuggingPriority(.required, for: .vertical)
 
-        insightLabel.font = UIFont.systemFont(ofSize: 13)
+        insightLabel.font = UIFont.systemFont(ofSize: 12)
         insightLabel.textColor = .secondaryLabel
         insightLabel.numberOfLines = 2
         insightLabel.textAlignment = .left
@@ -97,33 +97,33 @@ final class HabitProgressCell: UICollectionViewCell {
             containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            iconContainerView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 16),
-            iconContainerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 16),
-            iconContainerView.widthAnchor.constraint(equalToConstant: 44),
-            iconContainerView.heightAnchor.constraint(equalToConstant: 44),
+            iconContainerView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 12),
+            iconContainerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 14),
+            iconContainerView.widthAnchor.constraint(equalToConstant: 38),
+            iconContainerView.heightAnchor.constraint(equalToConstant: 38),
 
             iconImageView.centerXAnchor.constraint(equalTo: iconContainerView.centerXAnchor),
             iconImageView.centerYAnchor.constraint(equalTo: iconContainerView.centerYAnchor),
-            iconImageView.widthAnchor.constraint(equalToConstant: 22),
-            iconImageView.heightAnchor.constraint(equalToConstant: 22),
+            iconImageView.widthAnchor.constraint(equalToConstant: 20),
+            iconImageView.heightAnchor.constraint(equalToConstant: 20),
 
-            chevronImageView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 18),
-            chevronImageView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -16),
+            chevronImageView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 14),
+            chevronImageView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -14),
             chevronImageView.widthAnchor.constraint(equalToConstant: 14),
             chevronImageView.heightAnchor.constraint(equalToConstant: 18),
 
-            titleLabel.topAnchor.constraint(equalTo: iconContainerView.bottomAnchor, constant: 14),
-            titleLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 16),
-            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -16),
+            titleLabel.topAnchor.constraint(equalTo: iconContainerView.bottomAnchor, constant: 10),
+            titleLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 14),
+            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -14),
 
-            percentageLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 6),
+            percentageLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
             percentageLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             percentageLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
 
-            insightLabel.topAnchor.constraint(equalTo: percentageLabel.bottomAnchor, constant: 6),
+            insightLabel.topAnchor.constraint(equalTo: percentageLabel.bottomAnchor, constant: 3),
             insightLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             insightLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
-            insightLabel.bottomAnchor.constraint(lessThanOrEqualTo: containerView.bottomAnchor, constant: -14)
+            insightLabel.bottomAnchor.constraint(lessThanOrEqualTo: containerView.bottomAnchor, constant: -10)
         ])
     }
 

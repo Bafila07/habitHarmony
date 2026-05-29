@@ -8,8 +8,8 @@ final class ProgressViewController: UIViewController {
     @IBOutlet private weak var traitChartView: TraitChartView!
     @IBOutlet private weak var collectionView: UICollectionView!
 
-    private let gridInsets = UIEdgeInsets(top: 12, left: 16, bottom: 16, right: 16)
-    private let gridSpacing: CGFloat = 12
+    private let gridInsets = UIEdgeInsets(top: 4, left: 16, bottom: 16, right: 16)
+    private let gridSpacing: CGFloat = 10
 
     private let headerView = UIView()
     private let headerTitleLabel = UILabel()
@@ -136,14 +136,14 @@ final class ProgressViewController: UIViewController {
            collectionView.superview === stackView {
             stackView.distribution = .fill
             stackView.alignment = .fill
-            stackView.spacing = 12
+            stackView.spacing = 8
             stackView.insertArrangedSubview(headerView, at: 1)
 
             let headerHeight = headerView.heightAnchor.constraint(equalToConstant: 34)
             headerHeight.priority = .required
             headerHeight.isActive = true
 
-            let chartHeight = chartContainerView.heightAnchor.constraint(equalToConstant: 430)
+            let chartHeight = chartContainerView.heightAnchor.constraint(equalToConstant: 380)
             chartHeight.priority = .defaultHigh
             chartHeight.isActive = true
         } else {
@@ -183,8 +183,8 @@ final class ProgressViewController: UIViewController {
             layout.sectionInset = gridInsets
         }
 
-        collectionView.contentInset.top = 44
-        collectionView.verticalScrollIndicatorInsets = UIEdgeInsets(top: 44, left: 0, bottom: 0, right: 0)
+        collectionView.contentInset.top = 0
+        collectionView.verticalScrollIndicatorInsets = .zero
     }
 
     private func observeHabitChanges() {
@@ -256,7 +256,7 @@ final class ProgressViewController: UIViewController {
 
         collectionView.layoutIfNeeded()
         let contentHeight = collectionView.collectionViewLayout.collectionViewContentSize.height
-        let fallbackHeight: CGFloat = insights.isEmpty ? 180 : 360
+        let fallbackHeight: CGFloat = insights.isEmpty ? 160 : 344
         let targetHeight = max(contentHeight, fallbackHeight)
 
         if abs(collectionViewHeightConstraint.constant - targetHeight) > 1 {
@@ -294,13 +294,13 @@ extension ProgressViewController: UICollectionViewDataSource, UICollectionViewDe
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
         let availableWidth = collectionView.bounds.width - gridInsets.left - gridInsets.right - gridSpacing
         if collectionView.bounds.width < 390 {
-            return CGSize(width: availableWidth, height: 156)
+            return CGSize(width: availableWidth, height: 142)
         }
 
         let rawWidth = (availableWidth - gridSpacing) / 2
         let scale = max(collectionView.traitCollection.displayScale, 1)
         let width = floor(rawWidth * scale) / scale
-        return CGSize(width: width, height: 166)
+        return CGSize(width: width, height: 150)
     }
 
     func collectionView(_ collectionView: UICollectionView,

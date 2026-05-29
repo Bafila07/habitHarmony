@@ -6,12 +6,15 @@ struct ProgressOverview {
     let completedDays: Int
     let pendingDays: Int
     let missedDays: Int
+    let weightedElapsedScore: Double
+    let weightedCompletedScore: Double
     let percent: Double
     let bestStreak: Int
 }
 
 struct HabitProgressDetail {
     let habit: Habit
+    let traitWeights: [HabitTraitWeight]
     let scheduledDays: Int
     let elapsedDays: Int
     let completedDays: Int
@@ -20,6 +23,8 @@ struct HabitProgressDetail {
     let currentStreak: Int
     let bestStreak: Int
     let completionPercent: Double
+    let weightedElapsedScore: Double
+    let weightedCompletedScore: Double
     let isActive: Bool
 }
 
@@ -35,6 +40,8 @@ struct TraitProgressSummary {
     let trait: String
     let percent: Double
     let totalHabits: Int
+    let averageWeight: Double
+    let weightedElapsedScore: Double
 }
 
 enum ProgressInsightKind {
@@ -50,6 +57,7 @@ enum ProgressHabitFilter {
     case needsAttention
     case highConsistency
     case phase(HabitPhaseType, String)
+    case trait(String)
 
     var title: String {
         switch self {
@@ -63,6 +71,8 @@ enum ProgressHabitFilter {
             return "High Consistency"
         case .phase(_, let title):
             return "\(title) Habits"
+        case .trait(let trait):
+            return "\(trait) Habits"
         }
     }
 
@@ -78,6 +88,8 @@ enum ProgressHabitFilter {
             return "Complete more habit days to build a high-consistency list."
         case .phase(_, let title):
             return "No \(title.lowercased()) habits match this insight yet."
+        case .trait(let trait):
+            return "No habits are linked to \(trait.lowercased()) yet."
         }
     }
 }
@@ -113,8 +125,10 @@ final class ProgressManager {
         let completedDays = details.reduce(0) { $0 + $1.completedDays }
         let pendingDays = details.reduce(0) { $0 + $1.pendingDays }
         let missedDays = details.reduce(0) { $0 + $1.missedDays }
+        let weightedElapsedScore = details.reduce(0) { $0 + $1.weightedElapsedScore }
+        let weightedCompletedScore = details.reduce(0) { $0 + $1.weightedCompletedScore }
         let bestStreak = details.map(\.bestStreak).max() ?? 0
-        let percent = elapsedDays == 0 ? 0 : (Double(completedDays) / Double(elapsedDays)) * 100
+        let percent = weightedElapsedScore == 0 ? 0 : (weightedCompletedScore / weightedElapsedScore) * 100
 
         return ProgressOverview(
             activeHabits: activeHabits,
@@ -122,6 +136,8 @@ final class ProgressManager {
             completedDays: completedDays,
             pendingDays: pendingDays,
             missedDays: missedDays,
+            weightedElapsedScore: weightedElapsedScore,
+            weightedCompletedScore: weightedCompletedScore,
             percent: percent,
             bestStreak: bestStreak
         )
@@ -133,6 +149,8 @@ final class ProgressManager {
         return dataModel.getUserAddedHabits()
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
             .map { habit in
+                let traitWeights = dataModel.traitWeights(for: habit)
+                let totalTraitWeight = Double(traitWeights.reduce(0) { $0 + $1.weight })
                 let scheduledDates = normalizedDates(habit.assignedDates)
                 let elapsedDates = scheduledDates.filter { $0 <= today }
                 let completedDays = elapsedDates.filter { habit.status(for: $0) == .approved }.count
@@ -147,6 +165,7 @@ final class ProgressManager {
 
                 return HabitProgressDetail(
                     habit: habit,
+                    traitWeights: traitWeights,
                     scheduledDays: scheduledDates.count,
                     elapsedDays: elapsedDates.count,
                     completedDays: completedDays,
@@ -155,6 +174,8 @@ final class ProgressManager {
                     currentStreak: streaks.current,
                     bestStreak: streaks.best,
                     completionPercent: percent,
+                    weightedElapsedScore: Double(elapsedDates.count) * totalTraitWeight,
+                    weightedCompletedScore: Double(completedDays) * totalTraitWeight,
                     isActive: isActive
                 )
             }
@@ -174,27 +195,29 @@ final class ProgressManager {
     }
 
     func traitSummaries(through date: Date = Date()) -> [TraitProgressSummary] {
-        var totals: [String: (completed: Int, elapsed: Int, habits: Set<String>)] = [:]
+        var totals: [String: (completedScore: Double, elapsedScore: Double, assignedWeight: Double, habits: Set<String>)] = [:]
 
         for detail in habitDetails(through: date) {
-            let traits = traitsForHabit(detail.habit)
-
-            for trait in traits {
-                var total = totals[trait, default: (completed: 0, elapsed: 0, habits: [])]
-                total.completed += detail.completedDays
-                total.elapsed += detail.elapsedDays
+            for trait in detail.traitWeights {
+                let weight = Double(trait.weight)
+                var total = totals[trait.title, default: (completedScore: 0, elapsedScore: 0, assignedWeight: 0, habits: [])]
+                total.completedScore += Double(detail.completedDays) * weight
+                total.elapsedScore += Double(detail.elapsedDays) * weight
+                total.assignedWeight += weight
                 total.habits.insert(detail.habit.habitId)
-                totals[trait] = total
+                totals[trait.title] = total
             }
         }
 
         return totals.map { item in
             let total = item.value
-            let percent = total.elapsed == 0 ? 0 : (Double(total.completed) / Double(total.elapsed)) * 100
+            let percent = total.elapsedScore == 0 ? 0 : (total.completedScore / total.elapsedScore) * 100
             return TraitProgressSummary(
                 trait: item.key,
                 percent: percent,
-                totalHabits: total.habits.count
+                totalHabits: total.habits.count,
+                averageWeight: total.habits.isEmpty ? 0 : total.assignedWeight / Double(total.habits.count),
+                weightedElapsedScore: total.elapsedScore
             )
         }
         .sorted {
@@ -209,6 +232,8 @@ final class ProgressManager {
         let overview = overview(through: date)
         let categories = topCategorySummaries(through: date)
         let trackedCategories = categories.filter { $0.trackedDays > 0 }
+        let traits = traitSummaries(through: date)
+        let trackedTraits = traits.filter { $0.weightedElapsedScore > 0 }
 
         guard overview.elapsedDays > 0 else {
             return [
@@ -233,6 +258,8 @@ final class ProgressManager {
 
         let bestCategory = trackedCategories.max { $0.percent < $1.percent }
         let focusCategory = trackedCategories.min { $0.percent < $1.percent }
+        let bestTrait = trackedTraits.max { $0.percent < $1.percent }
+        let focusTrait = trackedTraits.min { $0.percent < $1.percent }
 
         return [
             ProgressInsight(
@@ -253,33 +280,34 @@ final class ProgressManager {
             ),
             ProgressInsight(
                 kind: .bestTrait,
-                title: "Best phase",
-                value: bestCategory?.category.displayTitle ?? "None",
-                message: bestCategory.map { "\($0.completedDays)/\($0.trackedDays) days done." }
-                    ?? "Complete habits to reveal a leading phase.",
-                tintColor: bestCategory?.category.color ?? AppTheme.darkGreen,
-                habitFilter: bestCategory.map { .phase($0.category.type, $0.category.displayTitle) } ?? .all
+                title: "Best trait",
+                value: bestTrait?.trait ?? bestCategory?.category.displayTitle ?? "None",
+                message: bestTrait.map { "Weighted at \(Int($0.averageWeight.rounded()))% across \($0.totalHabits) habits." }
+                    ?? "Complete habits to reveal a leading trait.",
+                tintColor: bestTrait.map { AppTheme.progressColor(for: $0.percent) }
+                    ?? bestCategory?.category.color
+                    ?? AppTheme.darkGreen,
+                habitFilter: bestTrait.map { .trait($0.trait) }
+                    ?? bestCategory.map { .phase($0.category.type, $0.category.displayTitle) }
+                    ?? .all
             ),
             ProgressInsight(
                 kind: .improvement,
                 title: "Focus next",
-                value: focusCategory.map { "\(Int($0.percent.rounded()))%" } ?? "0%",
-                message: focusCategory.map { "Ease \($0.category.displayTitle.lowercased()) habits this week." }
+                value: focusTrait.map { "\(Int($0.percent.rounded()))%" }
+                    ?? focusCategory.map { "\(Int($0.percent.rounded()))%" }
+                    ?? "0%",
+                message: focusTrait.map { "Give extra support to \($0.trait.lowercased()) habits this week." }
+                    ?? focusCategory.map { "Ease \($0.category.displayTitle.lowercased()) habits this week." }
                     ?? "Add more tracked days for a recommendation.",
-                tintColor: focusCategory?.category.color ?? AppTheme.neutral,
-                habitFilter: focusCategory.map { .phase($0.category.type, $0.category.displayTitle) } ?? .all
+                tintColor: focusTrait.map { AppTheme.progressColor(for: $0.percent) }
+                    ?? focusCategory?.category.color
+                    ?? AppTheme.neutral,
+                habitFilter: focusTrait.map { .trait($0.trait) }
+                    ?? focusCategory.map { .phase($0.category.type, $0.category.displayTitle) }
+                    ?? .all
             )
         ]
-    }
-
-    private func traitsForHabit(_ habit: Habit) -> [String] {
-        if let templateId = habit.templateId,
-           let template = dataModel.habitTemplate(withId: templateId),
-           !template.traits.isEmpty {
-            return template.traits.map(\.title)
-        }
-
-        return ["Custom Habits"]
     }
 
     private func normalizedDates(_ dates: [Date]) -> [Date] {

@@ -42,6 +42,26 @@ class MemoriesTableViewCell: UITableViewCell {
     private var months: [MemoryMonthDisplay] = []
     var onMonthSelected: ((MemoryMonthDisplay) -> Void)?
     var onAddPhotoSelected: (() -> Void)?
+    var onViewAllSelected: (() -> Void)?
+
+    private var featuredMonth: MemoryMonthDisplay? {
+        let currentMonth = Calendar.current.date(
+            from: Calendar.current.dateComponents([.year, .month], from: Date())
+        )
+
+        if let currentMonth,
+           let month = months.first(where: { Calendar.current.isDate($0.monthStart, inSameDayAs: currentMonth) }) {
+            return month
+        }
+
+        return months.first
+    }
+
+    private var allMemories: [MemoryCardDisplay] {
+        months
+            .flatMap(\.memories)
+            .sorted { $0.date > $1.date }
+    }
 
     // MARK: - Init
 
@@ -76,6 +96,10 @@ class MemoriesTableViewCell: UITableViewCell {
             AddPhotoCardCell.self,
             forCellWithReuseIdentifier: AddPhotoCardCell.reuseID
         )
+        collectionView.register(
+            ViewAllMemoriesCardCell.self,
+            forCellWithReuseIdentifier: ViewAllMemoriesCardCell.reuseID
+        )
 
         NSLayoutConstraint.activate([
             // Title
@@ -109,6 +133,7 @@ class MemoriesTableViewCell: UITableViewCell {
         months = []
         onMonthSelected = nil
         onAddPhotoSelected = nil
+        onViewAllSelected = nil
         collectionView.reloadData()
     }
 }
@@ -118,7 +143,7 @@ class MemoriesTableViewCell: UITableViewCell {
 extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return months.count + 1
+        return allMemories.isEmpty ? 1 : 3
     }
 
     func collectionView(_ collectionView: UICollectionView,
@@ -132,14 +157,22 @@ extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDel
             return cell
         }
 
+        if indexPath.item == 2 {
+            let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: ViewAllMemoriesCardCell.reuseID,
+                for: indexPath
+            ) as! ViewAllMemoriesCardCell
+            cell.configure(with: Array(allMemories.shuffled().prefix(6)), count: allMemories.count)
+            return cell
+        }
+
         let cell = collectionView.dequeueReusableCell(
             withReuseIdentifier: MemoryCardCell.reuseID,
             for: indexPath
         ) as! MemoryCardCell
-
-        let month = months[indexPath.item - 1]
-        cell.configure(with: month)
-
+        if let month = featuredMonth {
+            cell.configure(with: month)
+        }
         return cell
     }
 
@@ -148,14 +181,142 @@ extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDel
             onAddPhotoSelected?()
             return
         }
-        onMonthSelected?(months[indexPath.item - 1])
+
+        if indexPath.item == 2 {
+            onViewAllSelected?()
+            return
+        }
+
+        if let month = featuredMonth {
+            onMonthSelected?(month)
+        }
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
 
-        let cardWidth = UIScreen.main.bounds.width * 0.30
+        let cardWidth = (collectionView.bounds.width - 56) / 3
         return CGSize(width: cardWidth, height: 175)
+    }
+}
+
+final class ViewAllMemoriesCardCell: UICollectionViewCell {
+
+    static let reuseID = "ViewAllMemoriesCardCell"
+
+    private let gridContainer = UIView()
+    private let imageViews: [UIImageView] = (0..<4).map { _ in
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.backgroundColor = AppTheme.softGreenBackground
+        return imageView
+    }
+
+    private let gradientLayer: CAGradientLayer = {
+        let gradient = CAGradientLayer()
+        gradient.colors = [
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.82).cgColor
+        ]
+        gradient.locations = [0.38, 1.0]
+        return gradient
+    }()
+
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "View All"
+        label.font = UIFont.systemFont(ofSize: 17, weight: .bold)
+        label.textColor = .white
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let countLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
+        label.textColor = UIColor.white.withAlphaComponent(0.86)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientLayer.frame = contentView.bounds
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        imageViews.forEach { $0.image = nil }
+    }
+
+    private func setupUI() {
+        contentView.clipsToBounds = true
+        contentView.layer.cornerRadius = 20
+        contentView.backgroundColor = AppTheme.softGreenBackground
+
+        gridContainer.translatesAutoresizingMaskIntoConstraints = false
+        gridContainer.clipsToBounds = true
+        contentView.addSubview(gridContainer)
+        contentView.layer.addSublayer(gradientLayer)
+        contentView.addSubview(titleLabel)
+        contentView.addSubview(countLabel)
+
+        imageViews.forEach { gridContainer.addSubview($0) }
+
+        NSLayoutConstraint.activate([
+            gridContainer.topAnchor.constraint(equalTo: contentView.topAnchor),
+            gridContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            gridContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            gridContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+
+            imageViews[0].topAnchor.constraint(equalTo: gridContainer.topAnchor),
+            imageViews[0].leadingAnchor.constraint(equalTo: gridContainer.leadingAnchor),
+            imageViews[0].trailingAnchor.constraint(equalTo: gridContainer.centerXAnchor),
+            imageViews[0].bottomAnchor.constraint(equalTo: gridContainer.centerYAnchor),
+
+            imageViews[1].topAnchor.constraint(equalTo: gridContainer.topAnchor),
+            imageViews[1].leadingAnchor.constraint(equalTo: gridContainer.centerXAnchor),
+            imageViews[1].trailingAnchor.constraint(equalTo: gridContainer.trailingAnchor),
+            imageViews[1].bottomAnchor.constraint(equalTo: gridContainer.centerYAnchor),
+
+            imageViews[2].topAnchor.constraint(equalTo: gridContainer.centerYAnchor),
+            imageViews[2].leadingAnchor.constraint(equalTo: gridContainer.leadingAnchor),
+            imageViews[2].trailingAnchor.constraint(equalTo: gridContainer.centerXAnchor),
+            imageViews[2].bottomAnchor.constraint(equalTo: gridContainer.bottomAnchor),
+
+            imageViews[3].topAnchor.constraint(equalTo: gridContainer.centerYAnchor),
+            imageViews[3].leadingAnchor.constraint(equalTo: gridContainer.centerXAnchor),
+            imageViews[3].trailingAnchor.constraint(equalTo: gridContainer.trailingAnchor),
+            imageViews[3].bottomAnchor.constraint(equalTo: gridContainer.bottomAnchor),
+
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 12),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -12),
+            titleLabel.bottomAnchor.constraint(equalTo: countLabel.topAnchor, constant: -2),
+
+            countLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            countLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            countLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -14)
+        ])
+    }
+
+    func configure(with memories: [MemoryCardDisplay], count: Int) {
+        for (index, imageView) in imageViews.enumerated() {
+            imageView.image = memories.indices.contains(index) ? memories[index].image : nil
+        }
+
+        countLabel.text = "\(count) memor\(count == 1 ? "y" : "ies")"
     }
 }

@@ -191,6 +191,10 @@ final class AllHabitsViewController: UIViewController {
 
                 return template.phase == phase
             }
+        case .trait(let trait):
+            return details.filter { detail in
+                detail.traitWeights.contains { $0.title == trait }
+            }
         }
     }
 

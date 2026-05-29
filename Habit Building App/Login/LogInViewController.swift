@@ -9,14 +9,19 @@ final class LogInViewController: UIViewController {
     @IBOutlet private weak var forgotPasswordButton: UIButton!
     @IBOutlet private weak var createNewAccountButton: UIButton!
 
+    private var canPerformLoginSegue = false
+
+    private var loginButtonColor: UIColor {
+        logInButton.configuration?.baseBackgroundColor ?? AppTheme.darkGreen
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = AppTheme.background
         configureUI()
     }
     
     private func configureUI() {
+        view.backgroundColor = loginButtonColor
         passwordTextField.isSecureTextEntry = true
         updateEyeIcon()
     }
@@ -27,6 +32,7 @@ final class LogInViewController: UIViewController {
     }
 
     @IBAction func loginTapped(_ sender: UIButton) {
+        canPerformLoginSegue = false
 
         let email = emailTextField.text ?? ""
         let password = passwordTextField.text ?? ""
@@ -40,21 +46,23 @@ final class LogInViewController: UIViewController {
 
         if isValid {
             UserDefaults.standard.set(true, forKey: "isLoggedIn")
-
-            // ADD THIS PRINT
-            print("Saved isLoggedIn:",
-                  UserDefaults.standard.bool(forKey: "isLoggedIn"))
+            canPerformLoginSegue = true
         } else {
             showAlert(message: "Invalid email or password")
         }
     }
 
-    @IBAction private func forgotPasswordTapped(_ sender: UIButton) {
-        guard let vc = storyboard?.instantiateViewController(
-            withIdentifier: "ForgotPasswordViewController"
-        ) as? ForgotPasswordViewController else { return }
+    override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
+        guard sender as? UIButton === logInButton else { return true }
+        return canPerformLoginSegue
+    }
 
-        
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        canPerformLoginSegue = false
+    }
+
+    @IBAction private func forgotPasswordTapped(_ sender: UIButton) {
+        // Storyboard segue handles navigation.
     }
     private func updateEyeIcon() {
         let imageName = passwordTextField.isSecureTextEntry ? "eye.slash" : "eye"

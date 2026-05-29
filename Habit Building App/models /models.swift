@@ -94,12 +94,44 @@ struct HabitTrait: Codable, Identifiable {
     var title: String
     var subtitle: String
     var icon: String
+    var weight: Int
+
+    init(title: String, subtitle: String, icon: String, weight: Int) {
+        self.title = title
+        self.subtitle = subtitle
+        self.icon = icon
+        self.weight = min(max(weight, 0), 100)
+    }
     
     private enum CodingKeys: String, CodingKey {
         case title
         case subtitle
         case icon
+        case weight
     }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        title = try container.decode(String.self, forKey: .title)
+        subtitle = try container.decode(String.self, forKey: .subtitle)
+        icon = try container.decode(String.self, forKey: .icon)
+        weight = try container.decodeIfPresent(Int.self, forKey: .weight) ?? 0
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(title, forKey: .title)
+        try container.encode(subtitle, forKey: .subtitle)
+        try container.encode(icon, forKey: .icon)
+        try container.encode(weight, forKey: .weight)
+    }
+}
+
+struct HabitTraitWeight: Equatable {
+    let title: String
+    let subtitle: String
+    let icon: String
+    let weight: Int
 }
 
 struct HabitSection: Codable {
@@ -225,6 +257,20 @@ enum HabitStatus: String, Codable {
 struct HabitListProgress {
     var total: Int
     var completed: Int
+    var weightedTotal: Double
+    var weightedCompleted: Double
+
+    init(total: Int, completed: Int, weightedTotal: Double? = nil, weightedCompleted: Double? = nil) {
+        self.total = total
+        self.completed = completed
+        self.weightedTotal = weightedTotal ?? Double(total * 100)
+        self.weightedCompleted = weightedCompleted ?? Double(completed * 100)
+    }
+
+    var weightedPercent: Double {
+        guard weightedTotal > 0 else { return 0 }
+        return (weightedCompleted / weightedTotal) * 100
+    }
 }
 
 struct HabitPhaseProgressSummary {
@@ -237,10 +283,12 @@ struct HabitPhaseProgressSummary {
     let pendingDays: Int
     let missedDays: Int
     let completedHabits: Int
+    let weightedElapsedScore: Double
+    let weightedCompletedScore: Double
 
     var progress: Float {
-        guard elapsedDays > 0 else { return 0 }
-        return Float(completedDays) / Float(elapsedDays)
+        guard weightedElapsedScore > 0 else { return 0 }
+        return Float(weightedCompletedScore / weightedElapsedScore)
     }
 
     var percent: Int {
