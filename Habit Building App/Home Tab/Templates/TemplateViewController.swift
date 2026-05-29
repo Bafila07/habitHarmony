@@ -45,7 +45,7 @@ final class TemplateViewController: UIViewController {
 
     private var filteredTemplates: [TemplateModel] = []
     private var currentAgeFilter: String? = nil
-    private let weeklyHabitCapacity = 6
+    private let weeklyHabitCapacity = 5
     private let monthlyHabitCapacity = 3
 
     // MARK: - LIFECYCLE
@@ -248,9 +248,12 @@ extension TemplateViewController: UICollectionViewDelegate {
 
     private func assignedHabitsForTemplate() -> [Habit] {
         let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
 
         return HabitDataModel.shared.getUserAddedHabits()
-            .filter { !$0.assignedDates.isEmpty }
+            .filter { habit in
+                habit.assignedDates.contains { calendar.startOfDay(for: $0) >= today }
+            }
             .sorted { lhs, rhs in
                 let lhsStart = lhs.assignedDates.map { calendar.startOfDay(for: $0) }.min() ?? .distantFuture
                 let rhsStart = rhs.assignedDates.map { calendar.startOfDay(for: $0) }.min() ?? .distantFuture
@@ -292,9 +295,7 @@ extension TemplateViewController: UICollectionViewDelegate {
         return renderer.image { _ in
             template.draw(in: CGRect(origin: .zero, size: size))
             drawTitle(in: size)
-            if habits.isEmpty {
-                drawNoHabitsMessage(in: size)
-            } else {
+            if !habits.isEmpty {
                 let startNumber = pageIndex * habitCapacity(isWeekly: isWeekly) + 1
                 drawHabits(habits, in: size, isWeekly: isWeekly, startNumber: startNumber)
             }
@@ -397,33 +398,6 @@ extension TemplateViewController: UICollectionViewDelegate {
         }
     }
 
-    private func drawNoHabitsMessage(in size: CGSize) {
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .center
-
-        let titleAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 30, weight: .bold),
-            .foregroundColor: UIColor.black,
-            .paragraphStyle: paragraphStyle
-        ]
-
-        let subtitleAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 16, weight: .medium),
-            .foregroundColor: UIColor.darkGray,
-            .paragraphStyle: paragraphStyle
-        ]
-
-        "No habits added".draw(
-            in: CGRect(x: 70, y: 350, width: size.width - 140, height: 42),
-            withAttributes: titleAttributes
-        )
-
-        "Add and schedule habits to fill this chart.".draw(
-            in: CGRect(x: 70, y: 396, width: size.width - 140, height: 48),
-            withAttributes: subtitleAttributes
-        )
-    }
-    
     private func drawBox(rect: CGRect, text: String, fontSize: CGFloat = 13) {
         let path = UIBezierPath(roundedRect: rect, cornerRadius: 4)
         UIColor.black.setStroke()

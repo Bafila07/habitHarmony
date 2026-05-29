@@ -5,9 +5,9 @@ final class ProgressViewController: UIViewController {
     @IBOutlet private weak var progressScrollView: UIScrollView!
     @IBOutlet private weak var contentStackView: UIStackView!
     @IBOutlet private weak var chartContainerView: UIView!
+    @IBOutlet private weak var traitChartView: TraitChartView!
     @IBOutlet private weak var collectionView: UICollectionView!
 
-    private let traitChartView = TraitChartView()
     private let gridInsets = UIEdgeInsets(top: 12, left: 16, bottom: 16, right: 16)
     private let gridSpacing: CGFloat = 12
 
@@ -71,16 +71,6 @@ final class ProgressViewController: UIViewController {
         chartContainerView.layer.shadowOffset = CGSize(width: 0, height: 6)
         chartContainerView.layer.borderWidth = 1
         chartContainerView.layer.borderColor = AppTheme.cardBorder.cgColor
-
-        traitChartView.translatesAutoresizingMaskIntoConstraints = false
-        chartContainerView.addSubview(traitChartView)
-
-        NSLayoutConstraint.activate([
-            traitChartView.topAnchor.constraint(equalTo: chartContainerView.topAnchor),
-            traitChartView.bottomAnchor.constraint(equalTo: chartContainerView.bottomAnchor),
-            traitChartView.leadingAnchor.constraint(equalTo: chartContainerView.leadingAnchor),
-            traitChartView.trailingAnchor.constraint(equalTo: chartContainerView.trailingAnchor)
-        ])
 
         chartContainerView.isUserInteractionEnabled = true
         chartContainerView.addGestureRecognizer(
@@ -153,7 +143,7 @@ final class ProgressViewController: UIViewController {
             headerHeight.priority = .required
             headerHeight.isActive = true
 
-            let chartHeight = chartContainerView.heightAnchor.constraint(equalToConstant: 300)
+            let chartHeight = chartContainerView.heightAnchor.constraint(equalToConstant: 430)
             chartHeight.priority = .defaultHigh
             chartHeight.isActive = true
         } else {
@@ -194,7 +184,7 @@ final class ProgressViewController: UIViewController {
         }
 
         collectionView.contentInset.top = 44
-        collectionView.scrollIndicatorInsets.top = 44
+        collectionView.verticalScrollIndicatorInsets = UIEdgeInsets(top: 44, left: 0, bottom: 0, right: 0)
     }
 
     private func observeHabitChanges() {

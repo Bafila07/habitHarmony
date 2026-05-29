@@ -2,25 +2,38 @@ import UIKit
 
 final class TraitChartView: UIView {
 
-    private let centerTitle = UILabel()
-    private let centerSubtitle = UILabel()
-    private let trendLabel = UILabel()
+    @IBOutlet private var centerTitleLabel: UILabel?
+    @IBOutlet private var centerSubtitleLabel: UILabel?
+    @IBOutlet private var trendLabel: UILabel?
 
-    private var percentageLabels: [UILabel] = []
-    private var categoryViews: [UIView] = []
+    @IBOutlet private var foundationTitleLabel: UILabel?
+    @IBOutlet private var foundationPercentLabel: UILabel?
+    @IBOutlet private var growthTitleLabel: UILabel?
+    @IBOutlet private var growthPercentLabel: UILabel?
+    @IBOutlet private var responsibilityTitleLabel: UILabel?
+    @IBOutlet private var responsibilityPercentLabel: UILabel?
+    @IBOutlet private var academicsTitleLabel: UILabel?
+    @IBOutlet private var academicsPercentLabel: UILabel?
+
     private var summaries: [CategoryProgressSummary] = []
+    private var chartLayers: [CAShapeLayer] = []
+    private var didSetupUI = false
 
-    private let lineWidth: CGFloat = 34
-    private let gapAngle: CGFloat = 0.22
+    private let lineWidth: CGFloat = 30
+    private let gapAngle: CGFloat = 0.42
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        setupUI()
+        setupUIIfNeeded()
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupUI()
+    }
+
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        setupUIIfNeeded()
     }
 
     override func layoutSubviews() {
@@ -29,90 +42,220 @@ final class TraitChartView: UIView {
     }
 
     func configure(with summaries: [CategoryProgressSummary]) {
-        self.summaries = summaries
+        setupUIIfNeeded()
+        self.summaries = Array(summaries.prefix(4))
+
         let tracked = summaries.filter { $0.trackedDays > 0 }
         let avg = tracked.isEmpty ? 0 : tracked.map(\.percent).reduce(0, +) / Double(tracked.count)
-        centerTitle.text = "\(Int(avg.rounded()))%"
-        centerTitle.textColor = AppTheme.progressColor(for: avg)
-        trendLabel.text = tracked.isEmpty
+        centerTitleLabel?.text = "\(Int(avg.rounded()))%"
+        centerTitleLabel?.textColor = AppTheme.progressColor(for: avg)
+        trendLabel?.text = tracked.isEmpty
             ? "Add and complete habits to fill this"
             : "Based on completed habit days"
+
+        updateTraitLabels()
         setNeedsLayout()
     }
 
-    private func setupUI() {
-        backgroundColor = .clear
-        centerTitle.font = UIFont.systemFont(ofSize: 34, weight: .heavy)
-        centerTitle.textAlignment = .center
-        centerTitle.textColor = AppTheme.darkGreen
-        centerTitle.translatesAutoresizingMaskIntoConstraints = false
+    private func setupUIIfNeeded() {
+        guard !didSetupUI else { return }
+        didSetupUI = true
 
-        centerSubtitle.text = "Overall Progress"
-        centerSubtitle.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
-        centerSubtitle.textColor = AppTheme.darkGreen
-        centerSubtitle.textAlignment = .center
-        centerSubtitle.translatesAutoresizingMaskIntoConstraints = false
+        ensureLabels()
+        styleLabels()
+        installConstraints()
+    }
+
+    private func ensureLabels() {
+        centerTitleLabel = centerTitleLabel ?? makeLabel()
+        centerSubtitleLabel = centerSubtitleLabel ?? makeLabel()
+        trendLabel = trendLabel ?? makeLabel()
+
+        foundationTitleLabel = foundationTitleLabel ?? makeLabel()
+        foundationPercentLabel = foundationPercentLabel ?? makeLabel()
+        growthTitleLabel = growthTitleLabel ?? makeLabel()
+        growthPercentLabel = growthPercentLabel ?? makeLabel()
+        responsibilityTitleLabel = responsibilityTitleLabel ?? makeLabel()
+        responsibilityPercentLabel = responsibilityPercentLabel ?? makeLabel()
+        academicsTitleLabel = academicsTitleLabel ?? makeLabel()
+        academicsPercentLabel = academicsPercentLabel ?? makeLabel()
+    }
+
+    private func makeLabel() -> UILabel {
+        let label = UILabel()
+        addSubview(label)
+        return label
+    }
+
+    private func styleLabels() {
+        guard
+            let centerTitleLabel,
+            let centerSubtitleLabel,
+            let trendLabel
+        else { return }
+
+        backgroundColor = .clear
+
+        centerTitleLabel.font = UIFont.systemFont(ofSize: 44, weight: .heavy)
+        centerTitleLabel.textAlignment = .center
+        centerTitleLabel.textColor = AppTheme.darkGreen
+
+        centerSubtitleLabel.text = "Overall Progress"
+        centerSubtitleLabel.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        centerSubtitleLabel.textColor = AppTheme.darkGreen
+        centerSubtitleLabel.textAlignment = .center
 
         trendLabel.text = "Based on completed habit days"
-        trendLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+        trendLabel.font = UIFont.systemFont(ofSize: 14, weight: .medium)
         trendLabel.textColor = AppTheme.darkGreen
         trendLabel.textAlignment = .center
         trendLabel.backgroundColor = AppTheme.softGreenBackground
-        trendLabel.layer.cornerRadius = 12
+        trendLabel.layer.cornerRadius = 16
         trendLabel.layer.masksToBounds = true
-        trendLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        addSubview(centerTitle)
-        addSubview(centerSubtitle)
-        addSubview(trendLabel)
+        titleLabels.forEach {
+            $0.font = UIFont.systemFont(ofSize: 15, weight: .heavy)
+            $0.adjustsFontSizeToFitWidth = true
+            $0.minimumScaleFactor = 0.72
+            $0.numberOfLines = 1
+        }
+
+        percentLabels.forEach {
+            $0.font = UIFont.monospacedDigitSystemFont(ofSize: 22, weight: .heavy)
+            $0.textColor = AppTheme.darkGreen
+            $0.adjustsFontSizeToFitWidth = true
+            $0.minimumScaleFactor = 0.72
+        }
+
+        [
+            foundationTitleLabel,
+            foundationPercentLabel,
+            growthTitleLabel,
+            growthPercentLabel,
+            responsibilityTitleLabel,
+            responsibilityPercentLabel,
+            academicsTitleLabel,
+            academicsPercentLabel,
+            centerTitleLabel,
+            centerSubtitleLabel,
+            trendLabel
+        ].compactMap { $0 }.forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        titleLabels.forEach { $0.textAlignment = .center }
+        percentLabels.forEach { $0.textAlignment = .center }
+    }
+
+    private func installConstraints() {
+        guard
+            let centerTitleLabel,
+            let centerSubtitleLabel,
+            let trendLabel,
+            let foundationTitleLabel,
+            let foundationPercentLabel,
+            let growthTitleLabel,
+            let growthPercentLabel,
+            let responsibilityTitleLabel,
+            let responsibilityPercentLabel,
+            let academicsTitleLabel,
+            let academicsPercentLabel
+        else { return }
 
         NSLayoutConstraint.activate([
-            centerTitle.centerXAnchor.constraint(equalTo: centerXAnchor),
-            centerTitle.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 42),
-
-            centerSubtitle.topAnchor.constraint(equalTo: centerTitle.bottomAnchor, constant: 4),
-            centerSubtitle.centerXAnchor.constraint(equalTo: centerXAnchor),
-
-            trendLabel.topAnchor.constraint(equalTo: centerSubtitle.bottomAnchor, constant: 10),
+            trendLabel.topAnchor.constraint(equalTo: topAnchor, constant: 22),
             trendLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
-            trendLabel.heightAnchor.constraint(equalToConstant: 24),
-            trendLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 190)
+            trendLabel.heightAnchor.constraint(equalToConstant: 32),
+            trendLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 252),
+
+            centerTitleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            centerTitleLabel.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 26),
+
+            centerSubtitleLabel.topAnchor.constraint(equalTo: centerTitleLabel.bottomAnchor, constant: 0),
+            centerSubtitleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+
+            foundationPercentLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 26),
+            foundationPercentLabel.topAnchor.constraint(equalTo: topAnchor, constant: 78),
+            foundationPercentLabel.widthAnchor.constraint(equalToConstant: 132),
+            foundationPercentLabel.trailingAnchor.constraint(lessThanOrEqualTo: centerXAnchor, constant: -18),
+
+            foundationTitleLabel.topAnchor.constraint(equalTo: foundationPercentLabel.bottomAnchor, constant: 2),
+            foundationTitleLabel.centerXAnchor.constraint(equalTo: foundationPercentLabel.centerXAnchor),
+            foundationTitleLabel.widthAnchor.constraint(equalTo: foundationPercentLabel.widthAnchor),
+
+            growthPercentLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -26),
+            growthPercentLabel.topAnchor.constraint(equalTo: foundationPercentLabel.topAnchor),
+            growthPercentLabel.widthAnchor.constraint(equalToConstant: 132),
+            growthPercentLabel.leadingAnchor.constraint(greaterThanOrEqualTo: centerXAnchor, constant: 18),
+
+            growthTitleLabel.topAnchor.constraint(equalTo: growthPercentLabel.bottomAnchor, constant: 2),
+            growthTitleLabel.centerXAnchor.constraint(equalTo: growthPercentLabel.centerXAnchor),
+            growthTitleLabel.widthAnchor.constraint(equalTo: growthPercentLabel.widthAnchor),
+
+            academicsTitleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 26),
+            academicsTitleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -30),
+            academicsTitleLabel.widthAnchor.constraint(equalToConstant: 132),
+            academicsTitleLabel.trailingAnchor.constraint(lessThanOrEqualTo: centerXAnchor, constant: -18),
+
+            academicsPercentLabel.bottomAnchor.constraint(equalTo: academicsTitleLabel.topAnchor, constant: -2),
+            academicsPercentLabel.centerXAnchor.constraint(equalTo: academicsTitleLabel.centerXAnchor),
+            academicsPercentLabel.widthAnchor.constraint(equalTo: academicsTitleLabel.widthAnchor),
+
+            responsibilityTitleLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -26),
+            responsibilityTitleLabel.bottomAnchor.constraint(equalTo: academicsTitleLabel.bottomAnchor),
+            responsibilityTitleLabel.widthAnchor.constraint(equalToConstant: 132),
+            responsibilityTitleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: centerXAnchor, constant: 18),
+
+            responsibilityPercentLabel.bottomAnchor.constraint(equalTo: responsibilityTitleLabel.topAnchor, constant: -2),
+            responsibilityPercentLabel.centerXAnchor.constraint(equalTo: responsibilityTitleLabel.centerXAnchor),
+            responsibilityPercentLabel.widthAnchor.constraint(equalTo: responsibilityTitleLabel.widthAnchor)
         ])
     }
 
-    private func drawSegments() {
-        layer.sublayers?.forEach { layer in
-            if layer is CAShapeLayer {
-                layer.removeFromSuperlayer()
+    private func updateTraitLabels() {
+        let pairs = traitLabelPairs
+
+        for index in pairs.indices {
+            let pair = pairs[index]
+            guard summaries.indices.contains(index) else {
+                pair.title.isHidden = true
+                pair.percent.isHidden = true
+                continue
             }
+
+            let summary = summaries[index]
+            pair.title.isHidden = false
+            pair.percent.isHidden = false
+            pair.title.text = summary.category.displayTitle
+            pair.title.textColor = summary.category.color
+            pair.percent.text = "\(Int(summary.percent.rounded()))%"
+            pair.percent.textColor = summary.category.color
         }
-        percentageLabels.forEach { $0.removeFromSuperview() }
-        percentageLabels.removeAll()
-        categoryViews.forEach { $0.removeFromSuperview() }
-        percentageLabels.removeAll()
-        categoryViews.removeAll()
+    }
+
+    private func drawSegments() {
+        chartLayers.forEach { $0.removeFromSuperlayer() }
+        chartLayers.removeAll()
 
         guard bounds.width > 0, bounds.height > 0, !summaries.isEmpty else { return }
 
-        drawCategoryHeaders()
-
-        let center = CGPoint(x: bounds.midX, y: bounds.midY + 82)
-        let radius = min(bounds.width / 2.45, bounds.height * 0.38)
+        let outerRadius = min((bounds.width - 132) / 2, (bounds.height - 214) / 2)
+        let radius = max(72, outerRadius - lineWidth / 2)
         guard radius > lineWidth else { return }
 
-        let startAngle = CGFloat.pi
-        let totalGapAngle = gapAngle * CGFloat(max(summaries.count - 1, 0))
-        let totalAngle = CGFloat.pi - totalGapAngle
-        let segmentAngle = totalAngle / CGFloat(summaries.count)
-        var currentAngle = startAngle
+        let center = CGPoint(x: bounds.midX, y: bounds.midY + 18)
+        let startAngle = -CGFloat.pi
+        let slotAngle = (CGFloat.pi * 2) / CGFloat(summaries.count)
 
-        for summary in summaries {
-            let endAngle = currentAngle + segmentAngle
+        for (index, summary) in summaries.enumerated() {
+            let slotStart = startAngle + CGFloat(index) * slotAngle
+            let visibleStart = slotStart + gapAngle / 2
+            let visibleEnd = slotStart + slotAngle - gapAngle / 2
             let path = UIBezierPath(
                 arcCenter: center,
                 radius: radius,
-                startAngle: currentAngle,
-                endAngle: endAngle,
+                startAngle: visibleStart,
+                endAngle: visibleEnd,
                 clockwise: true
             )
 
@@ -123,6 +266,7 @@ final class TraitChartView: UIView {
             track.lineWidth = lineWidth
             track.lineCap = .round
             layer.insertSublayer(track, at: 0)
+            chartLayers.append(track)
 
             let shape = CAShapeLayer()
             shape.path = path.cgPath
@@ -133,55 +277,37 @@ final class TraitChartView: UIView {
             shape.strokeStart = 0
             shape.strokeEnd = CGFloat(max(0, min(summary.percent, 100)) / 100)
             layer.insertSublayer(shape, above: track)
-
-            let midAngle = currentAngle + (segmentAngle / 2)
-            let labelRadius = radius
-            let label = UILabel()
-            label.text = "\(Int(summary.percent.rounded()))%"
-            label.font = UIFont.systemFont(ofSize: 14, weight: .heavy)
-            label.textColor = AppTheme.darkGreen
-            label.sizeToFit()
-            label.center = CGPoint(
-                x: center.x + labelRadius * cos(midAngle),
-                y: center.y + labelRadius * sin(midAngle)
-            )
-            label.transform = CGAffineTransform(rotationAngle: midAngle + .pi / 2)
-            addSubview(label)
-            percentageLabels.append(label)
-
-            currentAngle = endAngle + gapAngle
+            chartLayers.append(shape)
         }
     }
 
-    private func drawCategoryHeaders() {
-        let count = CGFloat(summaries.count)
-        guard count > 0 else { return }
-
-        let availableWidth = bounds.width - 32
-        let itemWidth = availableWidth / count
-
-        for (index, summary) in summaries.enumerated() {
-            let container = UIView(
-                frame: CGRect(x: 16 + CGFloat(index) * itemWidth, y: 20, width: itemWidth, height: 44)
-            )
-            let title = UILabel()
-            title.text = summary.category.displayTitle
-            title.font = UIFont.systemFont(ofSize: 13, weight: .bold)
-            title.textColor = summary.category.color
-            title.textAlignment = .center
-            title.adjustsFontSizeToFitWidth = true
-            title.minimumScaleFactor = 0.7
-            title.translatesAutoresizingMaskIntoConstraints = false
-
-            container.addSubview(title)
-            NSLayoutConstraint.activate([
-                title.topAnchor.constraint(equalTo: container.topAnchor),
-                title.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 2),
-                title.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -2)
-            ])
-
-            addSubview(container)
-            categoryViews.append(container)
+    private var traitLabelPairs: [(title: UILabel, percent: UILabel)] {
+        [
+            (foundationTitleLabel, foundationPercentLabel),
+            (growthTitleLabel, growthPercentLabel),
+            (responsibilityTitleLabel, responsibilityPercentLabel),
+            (academicsTitleLabel, academicsPercentLabel)
+        ].compactMap { pair in
+            guard let title = pair.0, let percent = pair.1 else { return nil }
+            return (title, percent)
         }
+    }
+
+    private var titleLabels: [UILabel] {
+        [
+            foundationTitleLabel,
+            growthTitleLabel,
+            responsibilityTitleLabel,
+            academicsTitleLabel
+        ].compactMap { $0 }
+    }
+
+    private var percentLabels: [UILabel] {
+        [
+            foundationPercentLabel,
+            growthPercentLabel,
+            responsibilityPercentLabel,
+            academicsPercentLabel
+        ].compactMap { $0 }
     }
 }

@@ -24,9 +24,90 @@
                                     <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="hmH-5b-47d">
                                         <rect key="frame" x="0.0" y="0.0" width="393" height="502.33333333333337"/>
                                         <subviews>
-                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="TNE-jn-AWD">
+                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="TNE-jn-AWD" customClass="TraitChartView" customModule="Habit_Building_App" customModuleProvider="target">
                                                 <rect key="frame" x="0.0" y="0.0" width="393" height="247.33333333333334"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Based on completed habit days" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Tr-Lbl">
+                                                        <rect key="frame" x="88.5" y="14" width="216" height="24"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="13%" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-CT-Pct">
+                                                        <rect key="frame" x="161" y="125" width="71" height="41"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="34"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Overall Progress" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-CT-Sub">
+                                                        <rect key="frame" x="138" y="169" width="117" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="15"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Foundation" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Fn-Ttl">
+                                                        <rect key="frame" x="24" y="58" width="80" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="5%" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Fn-Pct">
+                                                        <rect key="frame" x="112" y="58" width="42" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Growth" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Gr-Ttl">
+                                                        <rect key="frame" x="287" y="58" width="82" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="0%" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Gr-Pct">
+                                                        <rect key="frame" x="237" y="58" width="42" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Academics" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Ac-Ttl">
+                                                        <rect key="frame" x="24" y="274" width="80" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="0%" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Ac-Pct">
+                                                        <rect key="frame" x="112" y="274" width="42" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Responsibility" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Rs-Ttl">
+                                                        <rect key="frame" x="251" y="274" width="118" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="21%" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pcv-Rs-Pct">
+                                                        <rect key="frame" x="201" y="274" width="42" height="18"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                </subviews>
                                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                                <connections>
+                                                    <outlet property="academicsPercentLabel" destination="pcv-Ac-Pct" id="pcv-Oa-Pct"/>
+                                                    <outlet property="academicsTitleLabel" destination="pcv-Ac-Ttl" id="pcv-Oa-Ttl"/>
+                                                    <outlet property="centerSubtitleLabel" destination="pcv-CT-Sub" id="pcv-Oc-Sub"/>
+                                                    <outlet property="centerTitleLabel" destination="pcv-CT-Pct" id="pcv-Oc-Pct"/>
+                                                    <outlet property="foundationPercentLabel" destination="pcv-Fn-Pct" id="pcv-Of-Pct"/>
+                                                    <outlet property="foundationTitleLabel" destination="pcv-Fn-Ttl" id="pcv-Of-Ttl"/>
+                                                    <outlet property="growthPercentLabel" destination="pcv-Gr-Pct" id="pcv-Og-Pct"/>
+                                                    <outlet property="growthTitleLabel" destination="pcv-Gr-Ttl" id="pcv-Og-Ttl"/>
+                                                    <outlet property="responsibilityPercentLabel" destination="pcv-Rs-Pct" id="pcv-Or-Pct"/>
+                                                    <outlet property="responsibilityTitleLabel" destination="pcv-Rs-Ttl" id="pcv-Or-Ttl"/>
+                                                    <outlet property="trendLabel" destination="pcv-Tr-Lbl" id="pcv-Ot-Lbl"/>
+                                                </connections>
                                             </view>
                                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="uNg-Hk-32G">
                                                 <rect key="frame" x="0.0" y="255.33333333333337" width="393" height="247"/>
@@ -86,6 +167,7 @@
                         <outlet property="collectionView" destination="uNg-Hk-32G" id="B9i-kS-MDa"/>
                         <outlet property="contentStackView" destination="hmH-5b-47d" id="pRk-kq-Pez"/>
                         <outlet property="progressScrollView" destination="PRS-uI-rSV" id="svF-FW-7So"/>
+                        <outlet property="traitChartView" destination="TNE-jn-AWD" id="pcv-Ot-ChV"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="2iA-if-dSa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
