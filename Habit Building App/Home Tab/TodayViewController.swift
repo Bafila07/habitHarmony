@@ -11,7 +11,7 @@ final class TodayViewController: UIViewController {
         let label = UILabel()
         label.text = "Home"
         label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
-        label.textColor = AppTheme.darkGreen
+        label.textColor = .white
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -35,12 +35,16 @@ final class TodayViewController: UIViewController {
         return sections
     }
 
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        .lightContent
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
-        view.backgroundColor = AppTheme.background
+        view.backgroundColor = AppTheme.darkGreen
         setupTableView()
         observeMemoryChanges()
         observeHabitChanges()
@@ -53,9 +57,20 @@ final class TodayViewController: UIViewController {
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
+        AppTheme.applyNavigationAppearance(
+            to: navigationController,
+            backgroundColor: AppTheme.darkGreen,
+            foregroundColor: .white
+        )
+        setNeedsStatusBarAppearanceUpdate()
         selectedDate = Calendar.current.startOfDay(for: Date())
         loadMemories()
         reloadHabits()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        AppTheme.applyNavigationAppearance(to: navigationController)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -94,6 +109,7 @@ final class TodayViewController: UIViewController {
         tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 74
+        tableView.contentInsetAdjustmentBehavior = .never
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
         tableView.backgroundColor = AppTheme.background
         tableView.separatorStyle = .none
@@ -101,14 +117,14 @@ final class TodayViewController: UIViewController {
     }
 
     private func configureHomeHeader() {
-        homeHeaderView.backgroundColor = .clear
+        homeHeaderView.backgroundColor = AppTheme.darkGreen
         homeHeaderView.addSubview(homeTitleLabel)
 
         NSLayoutConstraint.activate([
             homeTitleLabel.leadingAnchor.constraint(equalTo: homeHeaderView.leadingAnchor, constant: sectionContentInset),
             homeTitleLabel.trailingAnchor.constraint(equalTo: homeHeaderView.trailingAnchor, constant: -sectionContentInset),
-            homeTitleLabel.topAnchor.constraint(equalTo: homeHeaderView.topAnchor, constant: 6),
-            homeTitleLabel.bottomAnchor.constraint(equalTo: homeHeaderView.bottomAnchor, constant: -8)
+            homeTitleLabel.topAnchor.constraint(equalTo: homeHeaderView.topAnchor, constant: 18),
+            homeTitleLabel.bottomAnchor.constraint(equalTo: homeHeaderView.bottomAnchor, constant: -18)
         ])
 
         tableView.tableHeaderView = homeHeaderView

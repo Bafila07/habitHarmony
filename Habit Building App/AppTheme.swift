@@ -55,13 +55,37 @@ enum AppTheme {
         }
     }
 
+    static func navigationAppearance(
+        backgroundColor: UIColor = background,
+        foregroundColor: UIColor = darkGreen
+    ) -> UINavigationBarAppearance {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = backgroundColor
+        appearance.shadowColor = .clear
+        appearance.titleTextAttributes = [.foregroundColor: foregroundColor]
+        appearance.largeTitleTextAttributes = [.foregroundColor: foregroundColor]
+        return appearance
+    }
+
+    static func applyNavigationAppearance(
+        to navigationController: UINavigationController?,
+        backgroundColor: UIColor = background,
+        foregroundColor: UIColor = darkGreen
+    ) {
+        let appearance = navigationAppearance(
+            backgroundColor: backgroundColor,
+            foregroundColor: foregroundColor
+        )
+        navigationController?.navigationBar.standardAppearance = appearance
+        navigationController?.navigationBar.scrollEdgeAppearance = appearance
+        navigationController?.navigationBar.compactAppearance = appearance
+        navigationController?.navigationBar.tintColor = foregroundColor
+        navigationController?.navigationBar.barStyle = foregroundColor.isEqual(UIColor.white) ? .black : .default
+    }
+
     static func applyGlobalAppearance() {
-        let navAppearance = UINavigationBarAppearance()
-        navAppearance.configureWithOpaqueBackground()
-        navAppearance.backgroundColor = background
-        navAppearance.shadowColor = .clear
-        navAppearance.titleTextAttributes = [.foregroundColor: darkGreen]
-        navAppearance.largeTitleTextAttributes = [.foregroundColor: darkGreen]
+        let navAppearance = navigationAppearance()
 
         UINavigationBar.appearance().standardAppearance = navAppearance
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
