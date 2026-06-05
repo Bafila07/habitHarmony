@@ -15,12 +15,12 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		7D8B765A7EE3D032753D1C47 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = text.plist; lastKnownFileType = text.plist; name = "GoogleService-Info.plist"; path = "Habit Building App/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7D8B765A7EE3D032753D1C47 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = text.plist; name = "GoogleService-Info.plist"; path = "Habit Building App/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		D655C18C2F6928C000038E4D /* Habit Building App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Habit Building App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		D655C19E2F6928C000038E4D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D655C19E2F6928C000038E4D /* Exceptions for "Habit Building App" folder in "Habit Building App" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -33,7 +33,7 @@
 		D655C18E2F6928C000038E4D /* Habit Building App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				D655C19E2F6928C000038E4D /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				D655C19E2F6928C000038E4D /* Exceptions for "Habit Building App" folder in "Habit Building App" target */,
 			);
 			path = "Habit Building App";
 			sourceTree = "<group>";
@@ -171,6 +171,7 @@
 				DEVELOPMENT_TEAM = 54TNTV532R;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Habit Building App/Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -204,6 +205,7 @@
 				DEVELOPMENT_TEAM = 54TNTV532R;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Habit Building App/Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;

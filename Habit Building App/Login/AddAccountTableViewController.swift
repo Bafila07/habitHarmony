@@ -99,6 +99,8 @@ final class AddAccountTableViewController: UITableViewController {
         navigationController?.navigationBar.standardAppearance = appearance
         navigationController?.navigationBar.scrollEdgeAppearance = appearance
         navigationController?.navigationBar.compactAppearance = appearance
+        navigationController?.navigationBar.backgroundColor = backgroundColor
+        navigationController?.navigationBar.barTintColor = backgroundColor
     }
 
     private func configureUI() {
@@ -115,6 +117,20 @@ final class AddAccountTableViewController: UITableViewController {
         childDOBLabel.textAlignment = .right
         genderTextField.textAlignment = .right
         childGenderTextField.textAlignment = .right
+        
+        // Set up password visibility eye button
+        passwordTextField.isSecureTextEntry = true
+        let eyeButton = UIButton(type: .system)
+        eyeButton.setImage(UIImage(systemName: "eye.slash"), for: .normal)
+        eyeButton.tintColor = .systemGray
+        eyeButton.frame = CGRect(x: 0, y: 0, width: 30, height: 30)
+        eyeButton.addTarget(self, action: #selector(togglePasswordVisibility(_:)), for: .touchUpInside)
+        
+        let containerView = UIView(frame: CGRect(x: 0, y: 0, width: 38, height: 30))
+        containerView.addSubview(eyeButton)
+        
+        passwordTextField.rightView = containerView
+        passwordTextField.rightViewMode = .always
     }
 
     private func configureDatePickers() {
@@ -280,6 +296,12 @@ final class AddAccountTableViewController: UITableViewController {
 
     @objc private func dismissKeyboard() {
         view.endEditing(true)
+    }
+
+    @objc private func togglePasswordVisibility(_ sender: UIButton) {
+        passwordTextField.isSecureTextEntry.toggle()
+        let imageName = passwordTextField.isSecureTextEntry ? "eye.slash" : "eye"
+        sender.setImage(UIImage(systemName: imageName), for: .normal)
     }
 
     @objc private func dobTapped() {

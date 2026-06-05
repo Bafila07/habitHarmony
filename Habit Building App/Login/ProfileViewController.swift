@@ -471,6 +471,18 @@ class ProfileViewController: UIViewController {
         infoStack.addArrangedSubview(emailRow)
         infoStack.addArrangedSubview(createSeparator())
         
+        // Row 2: Date of Birth
+        let dobRow = createInfoRow(
+            icon: "calendar",
+            title: "Date of Birth",
+            valueLabel: dobValueLabel,
+            showChevron: false
+        )
+        let dobTap = UITapGestureRecognizer(target: self, action: #selector(dobRowTapped))
+        dobRow.addGestureRecognizer(dobTap)
+        infoStack.addArrangedSubview(dobRow)
+        infoStack.addArrangedSubview(createSeparator())
+        
         // Row 3: Role
         let roleRow = createInfoRow(
             icon: "person.fill",
@@ -743,12 +755,17 @@ class ProfileViewController: UIViewController {
     // MARK: - Actions & Refreshes
     private func setupActions() {
         backButton.addTarget(self, action: #selector(backButtonTapped), for: .touchUpInside)
-        editAvatarButton.addTarget(self, action: #selector(editAvatarTapped), for: .touchUpInside)
+        editAvatarButton.addTarget(self, action: #selector(editProfileButtonTapped), for: .touchUpInside)
         
         // Allow tap on name directly to edit
         let nameTap = UITapGestureRecognizer(target: self, action: #selector(editNameTapped))
         nameLabel.isUserInteractionEnabled = true
         nameLabel.addGestureRecognizer(nameTap)
+        
+        // Allow tap on age directly to edit
+        let ageTap = UITapGestureRecognizer(target: self, action: #selector(dobRowTapped))
+        ageStack.isUserInteractionEnabled = true
+        ageStack.addGestureRecognizer(ageTap)
         
         // Allow tap on avatarCircle directly to trigger photo flow
         let avatarTap = UITapGestureRecognizer(target: self, action: #selector(editAvatarTapped))
@@ -896,17 +913,27 @@ class ProfileViewController: UIViewController {
     }
 
     private func showNotificationSettingsAlert() {
-        let alert = UIAlertController(
+        let popup = CompactPopupView(
             title: "Notifications",
-            message: "You've successfully enabled daily morning and evening reminders.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "Awesome!", style: .default))
-        present(alert, animated: true)
+            options: ["Awesome!"],
+            message: "You've successfully enabled daily morning and evening reminders."
+        ) { _ in }
+        popup.show(in: self.view)
     }
 
     @objc private func personalInfoEditTapped() {
-        roleRowTapped()
+        let popup = CompactPopupView(
+            title: "Personal Profile",
+            options: ["Name", "Date of Birth", "Parenting Role", "Cancel"]
+        ) { [weak self] index in
+            switch index {
+            case 0: self?.editNameTapped()
+            case 1: self?.dobRowTapped()
+            case 2: self?.roleRowTapped()
+            default: break
+            }
+        }
+        popup.show(in: self.view)
     }
 
     @objc private func childInfoEditTapped() {
@@ -918,6 +945,21 @@ class ProfileViewController: UIViewController {
             case 0: self?.childNameRowTapped()
             case 1: self?.childDobRowTapped()
             case 2: self?.childGenderRowTapped()
+            default: break
+            }
+        }
+        popup.show(in: self.view)
+    }
+
+    @objc private func editProfileButtonTapped() {
+        let popup = CompactPopupView(
+            title: "Edit Profile",
+            options: ["Edit Name", "Edit Date of Birth", "Change Profile Picture", "Cancel"]
+        ) { [weak self] index in
+            switch index {
+            case 0: self?.editNameTapped()
+            case 1: self?.dobRowTapped()
+            case 2: self?.editAvatarTapped()
             default: break
             }
         }
@@ -1153,79 +1195,106 @@ private extension UIView {
 // MARK: - Premium Custom Compact Popups
 private class CompactPopupView: UIView {
     private let container = UIView()
+    private let blurEffectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
     private let titleLabel = UILabel()
+    private let descriptionLabel = UILabel()
     private let stackView = UIStackView()
     private var completion: ((Int) -> Void)?
     
-    // The exact gorgeous flat grey from the user's screenshot
-    private let popupButtonColor = UIColor(red: 0.88, green: 0.88, blue: 0.89, alpha: 1.0)
+    private let popupButtonColor = UIColor(white: 0.0, alpha: 0.07)
     
-    init(title: String, options: [String], completion: @escaping (Int) -> Void) {
+    init(title: String, options: [String], message: String? = nil, completion: @escaping (Int) -> Void) {
         super.init(frame: .zero)
         self.completion = completion
-        setup(title: title, options: options)
+        setup(title: title, message: message, options: options)
     }
     
     required init?(coder: NSCoder) { fatalError() }
     
-    private func setup(title: String, options: [String]) {
-        self.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+    private func setup(title: String, message: String?, options: [String]) {
+        self.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         
-        container.backgroundColor = AppTheme.cardBackground
-        container.layer.cornerRadius = 24
+        container.backgroundColor = .clear
+        container.layer.cornerRadius = 30
         container.layer.shadowColor = UIColor.black.cgColor
-        container.layer.shadowOpacity = 0.15
-        container.layer.shadowOffset = CGSize(width: 0, height: 8)
-        container.layer.shadowRadius = 16
+        container.layer.shadowOpacity = 0.12
+        container.layer.shadowOffset = CGSize(width: 0, height: 10)
+        container.layer.shadowRadius = 20
         container.translatesAutoresizingMaskIntoConstraints = false
         addSubview(container)
         
+        blurEffectView.layer.cornerRadius = 30
+        blurEffectView.clipsToBounds = true
+        blurEffectView.layer.borderColor = UIColor.white.withAlphaComponent(0.45).cgColor
+        blurEffectView.layer.borderWidth = 0.5
+        blurEffectView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(blurEffectView)
+        
+        let contentView = blurEffectView.contentView
+        
         titleLabel.text = title
-        titleLabel.font = UIFont.systemFont(ofSize: 14, weight: .bold)
-        titleLabel.textColor = AppTheme.darkGreen
+        titleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        titleLabel.textColor = .black
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(titleLabel)
+        
+        let headerStack = UIStackView(arrangedSubviews: [titleLabel])
+        headerStack.axis = .vertical
+        headerStack.spacing = 8
+        headerStack.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(headerStack)
+        
+        if let message = message, !message.isEmpty {
+            descriptionLabel.text = message
+            descriptionLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+            descriptionLabel.textColor = UIColor.black.withAlphaComponent(0.6)
+            descriptionLabel.textAlignment = .center
+            descriptionLabel.numberOfLines = 0
+            descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
+            headerStack.addArrangedSubview(descriptionLabel)
+        }
         
         stackView.axis = .vertical
         stackView.spacing = 10
         stackView.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(stackView)
+        contentView.addSubview(stackView)
         
         NSLayoutConstraint.activate([
             container.centerXAnchor.constraint(equalTo: centerXAnchor),
             container.centerYAnchor.constraint(equalTo: centerYAnchor),
-            container.widthAnchor.constraint(equalToConstant: 270),
+            container.widthAnchor.constraint(equalToConstant: 290),
             
-            titleLabel.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            titleLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
-            titleLabel.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16),
+            blurEffectView.topAnchor.constraint(equalTo: container.topAnchor),
+            blurEffectView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            blurEffectView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            blurEffectView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             
-            stackView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
-            stackView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            stackView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
-            stackView.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -20)
+            headerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
+            headerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            headerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            
+            stackView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: 20),
+            stackView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            stackView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            stackView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24)
         ])
         
         for (index, option) in options.enumerated() {
-            let button = UIButton(type: .system)
+            let button = UIButton(type: .custom)
             button.setTitle(option, for: .normal)
-            button.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-            
+            button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
             button.backgroundColor = popupButtonColor
             
-            if option == "Cancel" {
-                button.tintColor = .black
-            } else if option == "Log Out" {
-                button.tintColor = .black
+            if option.lowercased().contains("log out") || option.lowercased().contains("delete") || option.lowercased().contains("remove") {
+                button.setTitleColor(.systemRed, for: .normal)
             } else {
-                button.tintColor = .black
+                button.setTitleColor(.black, for: .normal)
             }
             
-            button.layer.cornerRadius = 18
+            button.layer.cornerRadius = 23
             button.tag = index
             button.translatesAutoresizingMaskIntoConstraints = false
-            button.heightAnchor.constraint(equalToConstant: 36).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 46).isActive = true
             button.addTarget(self, action: #selector(buttonTapped(_:)), for: .touchUpInside)
             stackView.addArrangedSubview(button)
         }
@@ -1252,12 +1321,13 @@ private class CompactPopupView: UIView {
 
 private class CompactInputPopupView: UIView {
     private let container = UIView()
+    private let blurEffectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
     private let titleLabel = UILabel()
     private let textField = UITextField()
     private let buttonsStack = UIStackView()
     private var completion: ((String?) -> Void)?
     
-    private let popupButtonColor = UIColor(red: 0.88, green: 0.88, blue: 0.89, alpha: 1.0)
+    private let popupButtonColor = UIColor(white: 0.0, alpha: 0.07)
     
     init(title: String, placeholder: String, initialValue: String?, completion: @escaping (String?) -> Void) {
         super.init(frame: .zero)
@@ -1268,82 +1338,96 @@ private class CompactInputPopupView: UIView {
     required init?(coder: NSCoder) { fatalError() }
     
     private func setup(title: String, placeholder: String, initialValue: String?) {
-        self.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        self.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         
-        container.backgroundColor = AppTheme.cardBackground
-        container.layer.cornerRadius = 24
+        container.backgroundColor = .clear
+        container.layer.cornerRadius = 30
         container.layer.shadowColor = UIColor.black.cgColor
-        container.layer.shadowOpacity = 0.15
-        container.layer.shadowOffset = CGSize(width: 0, height: 8)
-        container.layer.shadowRadius = 16
+        container.layer.shadowOpacity = 0.12
+        container.layer.shadowOffset = CGSize(width: 0, height: 10)
+        container.layer.shadowRadius = 20
         container.translatesAutoresizingMaskIntoConstraints = false
         addSubview(container)
         
+        blurEffectView.layer.cornerRadius = 30
+        blurEffectView.clipsToBounds = true
+        blurEffectView.layer.borderColor = UIColor.white.withAlphaComponent(0.45).cgColor
+        blurEffectView.layer.borderWidth = 0.5
+        blurEffectView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(blurEffectView)
+        
+        let contentView = blurEffectView.contentView
+        
         titleLabel.text = title
-        titleLabel.font = UIFont.systemFont(ofSize: 14, weight: .bold)
-        titleLabel.textColor = AppTheme.darkGreen
+        titleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        titleLabel.textColor = .black
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(titleLabel)
+        contentView.addSubview(titleLabel)
         
         textField.placeholder = placeholder
         textField.text = initialValue
         textField.textColor = .black
-        textField.font = UIFont.systemFont(ofSize: 13)
+        textField.font = UIFont.systemFont(ofSize: 15)
         textField.borderStyle = .none
         textField.backgroundColor = popupButtonColor
-        textField.layer.cornerRadius = 18
+        textField.layer.cornerRadius = 22
         textField.clipsToBounds = true
         
         // Add left padding to textfield
-        let paddingView = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 36))
+        let paddingView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 44))
         textField.leftView = paddingView
         textField.leftViewMode = .always
         textField.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(textField)
+        contentView.addSubview(textField)
         
         buttonsStack.axis = .horizontal
         buttonsStack.spacing = 10
         buttonsStack.distribution = .fillEqually
         buttonsStack.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(buttonsStack)
+        contentView.addSubview(buttonsStack)
         
         NSLayoutConstraint.activate([
             container.centerXAnchor.constraint(equalTo: centerXAnchor),
             container.centerYAnchor.constraint(equalTo: centerYAnchor),
-            container.widthAnchor.constraint(equalToConstant: 270),
+            container.widthAnchor.constraint(equalToConstant: 290),
             
-            titleLabel.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            titleLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
-            titleLabel.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16),
+            blurEffectView.topAnchor.constraint(equalTo: container.topAnchor),
+            blurEffectView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            blurEffectView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            blurEffectView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             
-            textField.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
-            textField.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            textField.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
-            textField.heightAnchor.constraint(equalToConstant: 36),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             
-            buttonsStack.topAnchor.constraint(equalTo: textField.bottomAnchor, constant: 16),
-            buttonsStack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            buttonsStack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
-            buttonsStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -20),
-            buttonsStack.heightAnchor.constraint(equalToConstant: 36)
+            textField.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 18),
+            textField.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            textField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            textField.heightAnchor.constraint(equalToConstant: 44),
+            
+            buttonsStack.topAnchor.constraint(equalTo: textField.bottomAnchor, constant: 20),
+            buttonsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            buttonsStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            buttonsStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
+            buttonsStack.heightAnchor.constraint(equalToConstant: 46)
         ])
         
-        let cancelBtn = UIButton(type: .system)
+        let cancelBtn = UIButton(type: .custom)
         cancelBtn.setTitle("Cancel", for: .normal)
-        cancelBtn.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        cancelBtn.tintColor = .black
+        cancelBtn.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        cancelBtn.setTitleColor(.black, for: .normal)
         cancelBtn.backgroundColor = popupButtonColor
-        cancelBtn.layer.cornerRadius = 18
+        cancelBtn.layer.cornerRadius = 23
         cancelBtn.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         buttonsStack.addArrangedSubview(cancelBtn)
         
-        let saveBtn = UIButton(type: .system)
+        let saveBtn = UIButton(type: .custom)
         saveBtn.setTitle("Save", for: .normal)
-        saveBtn.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        saveBtn.tintColor = .black
+        saveBtn.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        saveBtn.setTitleColor(.black, for: .normal)
         saveBtn.backgroundColor = popupButtonColor
-        saveBtn.layer.cornerRadius = 18
+        saveBtn.layer.cornerRadius = 23
         saveBtn.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
         buttonsStack.addArrangedSubview(saveBtn)
         
@@ -1381,12 +1465,13 @@ private class CompactInputPopupView: UIView {
 
 private class CompactDatePickerPopupView: UIView {
     private let container = UIView()
+    private let blurEffectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
     private let titleLabel = UILabel()
     private let datePicker = UIDatePicker()
     private let buttonsStack = UIStackView()
     private var completion: ((Date?) -> Void)?
     
-    private let popupButtonColor = UIColor(red: 0.88, green: 0.88, blue: 0.89, alpha: 1.0)
+    private let popupButtonColor = UIColor(white: 0.0, alpha: 0.07)
     
     init(title: String, initialDate: Date?, completion: @escaping (Date?) -> Void) {
         super.init(frame: .zero)
@@ -1397,23 +1482,32 @@ private class CompactDatePickerPopupView: UIView {
     required init?(coder: NSCoder) { fatalError() }
     
     private func setup(title: String, initialDate: Date?) {
-        self.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        self.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         
-        container.backgroundColor = AppTheme.cardBackground
-        container.layer.cornerRadius = 24
+        container.backgroundColor = .clear
+        container.layer.cornerRadius = 30
         container.layer.shadowColor = UIColor.black.cgColor
-        container.layer.shadowOpacity = 0.15
-        container.layer.shadowOffset = CGSize(width: 0, height: 8)
-        container.layer.shadowRadius = 16
+        container.layer.shadowOpacity = 0.12
+        container.layer.shadowOffset = CGSize(width: 0, height: 10)
+        container.layer.shadowRadius = 20
         container.translatesAutoresizingMaskIntoConstraints = false
         addSubview(container)
         
+        blurEffectView.layer.cornerRadius = 30
+        blurEffectView.clipsToBounds = true
+        blurEffectView.layer.borderColor = UIColor.white.withAlphaComponent(0.45).cgColor
+        blurEffectView.layer.borderWidth = 0.5
+        blurEffectView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(blurEffectView)
+        
+        let contentView = blurEffectView.contentView
+        
         titleLabel.text = title
-        titleLabel.font = UIFont.systemFont(ofSize: 14, weight: .bold)
-        titleLabel.textColor = AppTheme.darkGreen
+        titleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        titleLabel.textColor = .black
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(titleLabel)
+        contentView.addSubview(titleLabel)
         
         datePicker.datePickerMode = .date
         datePicker.preferredDatePickerStyle = .compact
@@ -1422,48 +1516,53 @@ private class CompactDatePickerPopupView: UIView {
             datePicker.date = initialDate
         }
         datePicker.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(datePicker)
+        contentView.addSubview(datePicker)
         
         buttonsStack.axis = .horizontal
         buttonsStack.spacing = 10
         buttonsStack.distribution = .fillEqually
         buttonsStack.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(buttonsStack)
+        contentView.addSubview(buttonsStack)
         
         NSLayoutConstraint.activate([
             container.centerXAnchor.constraint(equalTo: centerXAnchor),
             container.centerYAnchor.constraint(equalTo: centerYAnchor),
-            container.widthAnchor.constraint(equalToConstant: 270),
+            container.widthAnchor.constraint(equalToConstant: 290),
             
-            titleLabel.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            titleLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
-            titleLabel.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16),
+            blurEffectView.topAnchor.constraint(equalTo: container.topAnchor),
+            blurEffectView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            blurEffectView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            blurEffectView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             
-            datePicker.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            
+            datePicker.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 18),
             datePicker.centerXAnchor.constraint(equalTo: container.centerXAnchor),
             
             buttonsStack.topAnchor.constraint(equalTo: datePicker.bottomAnchor, constant: 20),
-            buttonsStack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            buttonsStack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
-            buttonsStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -20),
-            buttonsStack.heightAnchor.constraint(equalToConstant: 36)
+            buttonsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            buttonsStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            buttonsStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
+            buttonsStack.heightAnchor.constraint(equalToConstant: 46)
         ])
         
-        let cancelBtn = UIButton(type: .system)
+        let cancelBtn = UIButton(type: .custom)
         cancelBtn.setTitle("Cancel", for: .normal)
-        cancelBtn.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        cancelBtn.tintColor = .black
+        cancelBtn.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        cancelBtn.setTitleColor(.black, for: .normal)
         cancelBtn.backgroundColor = popupButtonColor
-        cancelBtn.layer.cornerRadius = 18
+        cancelBtn.layer.cornerRadius = 23
         cancelBtn.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         buttonsStack.addArrangedSubview(cancelBtn)
         
-        let saveBtn = UIButton(type: .system)
+        let saveBtn = UIButton(type: .custom)
         saveBtn.setTitle("Save", for: .normal)
-        saveBtn.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        saveBtn.tintColor = .black
+        saveBtn.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        saveBtn.setTitleColor(.black, for: .normal)
         saveBtn.backgroundColor = popupButtonColor
-        saveBtn.layer.cornerRadius = 18
+        saveBtn.layer.cornerRadius = 23
         saveBtn.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
         buttonsStack.addArrangedSubview(saveBtn)
     }

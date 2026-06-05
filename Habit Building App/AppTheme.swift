@@ -82,6 +82,22 @@ enum AppTheme {
         navigationController?.navigationBar.compactAppearance = appearance
         navigationController?.navigationBar.tintColor = foregroundColor
         navigationController?.navigationBar.barStyle = foregroundColor.isEqual(UIColor.white) ? .black : .default
+        
+        // Direct fallbacks to ensure background color is applied
+        navigationController?.navigationBar.backgroundColor = backgroundColor
+        navigationController?.navigationBar.barTintColor = backgroundColor
+
+        // Set solid background image as the ultimate fallback
+        let rect = CGRect(x: 0, y: 0, width: 1, height: 1)
+        UIGraphicsBeginImageContext(rect.size)
+        if let context = UIGraphicsGetCurrentContext() {
+            context.setFillColor(backgroundColor.cgColor)
+            context.fill(rect)
+            let image = UIGraphicsGetImageFromCurrentImageContext()
+            navigationController?.navigationBar.setBackgroundImage(image, for: .default)
+        }
+        UIGraphicsEndImageContext()
+        navigationController?.navigationBar.shadowImage = UIImage()
     }
 
     static func applyGlobalAppearance() {
