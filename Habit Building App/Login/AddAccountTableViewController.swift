@@ -1,4 +1,5 @@
 import UIKit
+import FirebaseAuth
 
 final class AddAccountTableViewController: UITableViewController {
 
@@ -188,27 +189,78 @@ final class AddAccountTableViewController: UITableViewController {
             return
         }
 
-        let success = DatabaseManager.shared.insertUser(
-            email: email,
-            password: password,
-            name: name,
-            dateOfBirth: DOBDatePicker.date,
-            gender: gender,
-            childName: childNameTextField.text ?? "",
-            childDateOfBirth: numberOfChildren > 0 ? childDOBDatePicker.date : nil,
-            childGender: childGenderTextField.text ?? "",
-            childrenCount: numberOfChildren,
-            language: "English"
-        )
-        print("Insert result:", success)
+        let childName = childNameTextField.text ?? ""
+        let childDob = numberOfChildren > 0 ? childDOBDatePicker.date : nil
+        let childGender = childGenderTextField.text ?? ""
+        let parentDob = DOBDatePicker.date
 
-        if success {
-            UserDefaults.standard.set(name, forKey: "userName")
-            UserDefaults.standard.set(childNameTextField.text ?? "", forKey: "childName")
-            UserDefaults.standard.set(gender, forKey: "parentGender")
-            showAccountCreatedAlert()
-        } else {
-            showAlert(message: "User already exists or error occurred")
+        sender.isEnabled = false
+        
+        AuthManager.shared.signUp(email: email, password: password) { [weak self] result in
+            guard let self = self else { return }
+            sender.isEnabled = true
+            
+            switch result {
+            case .success(let user):
+                // Save locally first
+                _ = DatabaseManager.shared.insertUser(
+                    email: email,
+                    password: password,
+                    name: name,
+                    dateOfBirth: parentDob,
+                    gender: gender,
+                    childName: childName,
+                    childDateOfBirth: childDob,
+                    childGender: childGender,
+                    childrenCount: self.numberOfChildren,
+                    language: "English"
+                )
+                
+                // Save to Firestore
+                FirestoreManager.shared.saveUserProfile(
+                    uid: user.uid,
+                    email: email,
+                    name: name,
+                    dob: parentDob,
+                    gender: gender,
+                    childName: childName,
+                    childDob: childDob,
+                    childGender: childGender,
+                    childrenCount: self.numberOfChildren,
+                    language: "English"
+                ) { _ in }
+                
+                UserDefaults.standard.set(name, forKey: "userName")
+                UserDefaults.standard.set(childName, forKey: "childName")
+                UserDefaults.standard.set(gender, forKey: "parentGender")
+                HabitDataModel.shared.setupFirestoreListeners()
+                MemoriesManager.shared.setupFirestoreMemoriesListener()
+                self.showAccountCreatedAlert()
+                
+            case .failure(let error):
+                // Fallback to local registration if offline or registration failed
+                let localSuccess = DatabaseManager.shared.insertUser(
+                    email: email,
+                    password: password,
+                    name: name,
+                    dateOfBirth: parentDob,
+                    gender: gender,
+                    childName: childName,
+                    childDateOfBirth: childDob,
+                    childGender: childGender,
+                    childrenCount: self.numberOfChildren,
+                    language: "English"
+                )
+                
+                if localSuccess {
+                    UserDefaults.standard.set(name, forKey: "userName")
+                    UserDefaults.standard.set(childName, forKey: "childName")
+                    UserDefaults.standard.set(gender, forKey: "parentGender")
+                    self.showAccountCreatedAlert()
+                } else {
+                    self.showAlert(message: "Failed to create account: \(error.localizedDescription)")
+                }
+            }
         }
     }
 

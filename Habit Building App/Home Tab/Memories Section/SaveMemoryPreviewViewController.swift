@@ -305,7 +305,7 @@ class SaveMemoryPreviewViewController: UIViewController {
         floatingTextView.resignFirstResponder()
         
         let format = UIGraphicsImageRendererFormat()
-        format.scale = UIScreen.main.scale
+        format.scale = traitCollection.displayScale
         let renderer = UIGraphicsImageRenderer(size: view.bounds.size, format: format)
         
         let combinedImage = renderer.image { context in

@@ -144,7 +144,9 @@ final class InlineCalendarTableViewCell: UITableViewCell {
                 UIImage.SymbolConfiguration(pointSize: 12, weight: .bold),
                 forImageIn: .normal
             )
-            button.contentEdgeInsets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
+            var configuration = button.configuration ?? .plain()
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
+            button.configuration = configuration
         }
 
         prevButtonWidthConstraint.constant = 30
@@ -213,7 +215,6 @@ extension InlineCalendarTableViewCell: UICollectionViewDataSource {
         let calendar = Calendar.current
         let date = dates[indexPath.item]
         let normalizedDate = calendar.startOfDay(for: date)
-        let normalizedSelectedDate = calendar.startOfDay(for: selectedDate)
         let today = calendar.startOfDay(for: Date())
         let isScheduled = scheduledDateKeys.contains(Habit.dateKey(for: normalizedDate))
         let isFuture = normalizedDate > today
@@ -243,7 +244,6 @@ extension InlineCalendarTableViewCell: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         let date = Calendar.current.startOfDay(for: dates[indexPath.item])
-        let isScheduled = scheduledDateKeys.contains(Habit.dateKey(for: date))
         let isFuture = date > Calendar.current.startOfDay(for: Date())
         guard !isFuture else { return }
 

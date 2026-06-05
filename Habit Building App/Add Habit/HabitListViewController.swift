@@ -32,7 +32,9 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
         super.viewDidLoad()
         
         guard let phase = selectedPhase else {
-            fatalError("Phase not passed")
+            assertionFailure("Phase was not injected during navigation transition")
+            navigationController?.popViewController(animated: true)
+            return
         }
         
         filteredHabits = dataModel.getHabits(for: phase)
@@ -250,7 +252,7 @@ extension HabitListViewController {
         let calendarImage = UIImage(systemName: "calendar")
         setFrequencyButton.setImage(calendarImage, for: .normal)
         setFrequencyButton.tintColor = .white
-        setFrequencyButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -10, bottom: 0, right: 10)
+        setFrequencyButton.configuration?.imagePadding = 10
         
         let arrowIcon = UIImageView(image: UIImage(systemName: "arrow.right"))
         arrowIcon.tintColor = .white

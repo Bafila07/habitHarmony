@@ -85,25 +85,25 @@ class CollaborativeActivityStepsViewController: UIViewController {
     
     private func updateActionButtonState() {
         if isMarkedAsDone {
-            actionButton.setTitle("Capture Moment", for: .normal)
-            actionButton.setTitleColor(AppTheme.darkGreen, for: .normal)
+            var buttonConfiguration = UIButton.Configuration.plain()
+            buttonConfiguration.title = "Capture Moment"
+            buttonConfiguration.image = UIImage(systemName: "camera.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
+            buttonConfiguration.imagePadding = 6
+            buttonConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
+            buttonConfiguration.baseForegroundColor = AppTheme.darkGreen
+            actionButton.configuration = buttonConfiguration
             actionButton.backgroundColor = AppTheme.darkGreen.withAlphaComponent(0.12)
-            
-            let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
-            actionButton.setImage(UIImage(systemName: "camera.fill", withConfiguration: config), for: .normal)
             actionButton.tintColor = AppTheme.darkGreen
-            actionButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -12, bottom: 0, right: 0)
-            actionButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 0)
         } else {
-            actionButton.setTitle("Mark as Done", for: .normal)
-            actionButton.setTitleColor(AppTheme.primaryGreen, for: .normal)
+            var buttonConfiguration = UIButton.Configuration.plain()
+            buttonConfiguration.title = "Mark as Done"
+            buttonConfiguration.image = UIImage(systemName: "checkmark.circle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
+            buttonConfiguration.imagePadding = 6
+            buttonConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
+            buttonConfiguration.baseForegroundColor = AppTheme.primaryGreen
+            actionButton.configuration = buttonConfiguration
             actionButton.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
-            
-            let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
-            actionButton.setImage(UIImage(systemName: "checkmark.circle.fill", withConfiguration: config), for: .normal)
             actionButton.tintColor = AppTheme.primaryGreen
-            actionButton.imageEdgeInsets = UIEdgeInsets(top: 0, left: -12, bottom: 0, right: 0)
-            actionButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 0)
         }
     }
     

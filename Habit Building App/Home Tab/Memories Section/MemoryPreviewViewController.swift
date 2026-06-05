@@ -158,13 +158,11 @@ final class MemoryPreviewViewController: UIViewController {
             infoContainer.addSubview(tagLabel)
             infoContainer.addSubview(descriptionLabel)
 
-            let imageHeight = UIScreen.main.bounds.height * 0.55
-
             NSLayoutConstraint.activate([
                 imageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
                 imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                imageView.heightAnchor.constraint(equalToConstant: imageHeight),
+                imageView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.55),
 
                 infoContainer.topAnchor.constraint(equalTo: imageView.bottomAnchor),
                 infoContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),

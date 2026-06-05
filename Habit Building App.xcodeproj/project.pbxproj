@@ -7,15 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		120D2BBEDF6488F6110C69BA /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 05073671136D68AA7C55E3B5 /* FirebaseAuth */; };
+		430510BE7E658CDBEC542ED1 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 58B7FD9F96E104895D3BCAAE /* FirebaseCore */; };
+		844922B4B3F954C580A7D8F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = ED41494256F4660B88BE08C1 /* FirebaseFirestore */; };
+		C419EB7848A88B388FC4E72A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7D8B765A7EE3D032753D1C47 /* GoogleService-Info.plist */; };
 		D6EA41C92F99D2A60015613C /* DGCharts in Frameworks */ = {isa = PBXBuildFile; productRef = D6EA41C82F99D2A60015613C /* DGCharts */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		7D8B765A7EE3D032753D1C47 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = text.plist; lastKnownFileType = text.plist; name = "GoogleService-Info.plist"; path = "Habit Building App/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		D655C18C2F6928C000038E4D /* Habit Building App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Habit Building App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		D655C19E2F6928C000038E4D /* Exceptions for "Habit Building App" folder in "Habit Building App" target */ = {
+		D655C19E2F6928C000038E4D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -28,7 +33,7 @@
 		D655C18E2F6928C000038E4D /* Habit Building App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				D655C19E2F6928C000038E4D /* Exceptions for "Habit Building App" folder in "Habit Building App" target */,
+				D655C19E2F6928C000038E4D /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
 			);
 			path = "Habit Building App";
 			sourceTree = "<group>";
@@ -41,6 +46,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				D6EA41C92F99D2A60015613C /* DGCharts in Frameworks */,
+				430510BE7E658CDBEC542ED1 /* FirebaseCore in Frameworks */,
+				120D2BBEDF6488F6110C69BA /* FirebaseAuth in Frameworks */,
+				844922B4B3F954C580A7D8F5 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -52,6 +60,7 @@
 			children = (
 				D655C18E2F6928C000038E4D /* Habit Building App */,
 				D655C18D2F6928C000038E4D /* Products */,
+				7D8B765A7EE3D032753D1C47 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -84,6 +93,9 @@
 			name = "Habit Building App";
 			packageProductDependencies = (
 				D6EA41C82F99D2A60015613C /* DGCharts */,
+				58B7FD9F96E104895D3BCAAE /* FirebaseCore */,
+				05073671136D68AA7C55E3B5 /* FirebaseAuth */,
+				ED41494256F4660B88BE08C1 /* FirebaseFirestore */,
 			);
 			productName = "Habit Building App";
 			productReference = D655C18C2F6928C000038E4D /* Habit Building App.app */;
@@ -115,6 +127,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D6EA41C72F99D2A60015613C /* XCRemoteSwiftPackageReference "Charts" */,
+				D3E37791B3395F4311ACCDDC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D655C18D2F6928C000038E4D /* Products */;
@@ -131,6 +144,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C419EB7848A88B388FC4E72A /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -167,6 +181,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = "aakash.first.Habit-Building-App";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -199,6 +214,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = "aakash.first.Habit-Building-App";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -354,6 +370,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D3E37791B3395F4311ACCDDC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
 		D6EA41C72F99D2A60015613C /* XCRemoteSwiftPackageReference "Charts" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ChartsOrg/Charts.git";
@@ -365,10 +389,25 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		05073671136D68AA7C55E3B5 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D3E37791B3395F4311ACCDDC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		58B7FD9F96E104895D3BCAAE /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D3E37791B3395F4311ACCDDC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
 		D6EA41C82F99D2A60015613C /* DGCharts */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D6EA41C72F99D2A60015613C /* XCRemoteSwiftPackageReference "Charts" */;
 			productName = DGCharts;
+		};
+		ED41494256F4660B88BE08C1 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D3E37791B3395F4311ACCDDC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

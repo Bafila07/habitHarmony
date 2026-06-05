@@ -49,7 +49,7 @@ final class AddHabitTableViewController: UITableViewController {
 
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "checkmark"),
-            style: .done,
+            style: .prominent,
             target: self,
             action: #selector(doneTapped)
         )
