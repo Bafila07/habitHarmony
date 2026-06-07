@@ -615,7 +615,8 @@ final class ParentingAIInsightsViewController: UIViewController {
         )
         let thinkingRow = chatStackView.arrangedSubviews.last
 
-        Task {
+        Task { [weak self] in
+            guard let self = self else { return }
             let reply: String
             do {
                 reply = try await modelService.respond(
@@ -627,7 +628,7 @@ final class ParentingAIInsightsViewController: UIViewController {
                 reply = localFallbackResponse(for: trimmed, variationID: variationID)
             }
 
-            if let thinkingRow {
+            if let thinkingRow = thinkingRow {
                 chatStackView.removeArrangedSubview(thinkingRow)
                 thinkingRow.removeFromSuperview()
             }

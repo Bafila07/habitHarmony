@@ -55,13 +55,53 @@ enum AppTheme {
         }
     }
 
+    static func navigationAppearance(
+        backgroundColor: UIColor = background,
+        foregroundColor: UIColor = darkGreen
+    ) -> UINavigationBarAppearance {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = backgroundColor
+        appearance.shadowColor = .clear
+        appearance.titleTextAttributes = [.foregroundColor: foregroundColor]
+        appearance.largeTitleTextAttributes = [.foregroundColor: foregroundColor]
+        return appearance
+    }
+
+    static func applyNavigationAppearance(
+        to navigationController: UINavigationController?,
+        backgroundColor: UIColor = background,
+        foregroundColor: UIColor = darkGreen
+    ) {
+        let appearance = navigationAppearance(
+            backgroundColor: backgroundColor,
+            foregroundColor: foregroundColor
+        )
+        navigationController?.navigationBar.standardAppearance = appearance
+        navigationController?.navigationBar.scrollEdgeAppearance = appearance
+        navigationController?.navigationBar.compactAppearance = appearance
+        navigationController?.navigationBar.tintColor = foregroundColor
+        navigationController?.navigationBar.barStyle = foregroundColor.isEqual(UIColor.white) ? .black : .default
+        
+        // Direct fallbacks to ensure background color is applied
+        navigationController?.navigationBar.backgroundColor = backgroundColor
+        navigationController?.navigationBar.barTintColor = backgroundColor
+
+        // Set solid background image as the ultimate fallback
+        let rect = CGRect(x: 0, y: 0, width: 1, height: 1)
+        UIGraphicsBeginImageContext(rect.size)
+        if let context = UIGraphicsGetCurrentContext() {
+            context.setFillColor(backgroundColor.cgColor)
+            context.fill(rect)
+            let image = UIGraphicsGetImageFromCurrentImageContext()
+            navigationController?.navigationBar.setBackgroundImage(image, for: .default)
+        }
+        UIGraphicsEndImageContext()
+        navigationController?.navigationBar.shadowImage = UIImage()
+    }
+
     static func applyGlobalAppearance() {
-        let navAppearance = UINavigationBarAppearance()
-        navAppearance.configureWithOpaqueBackground()
-        navAppearance.backgroundColor = background
-        navAppearance.shadowColor = .clear
-        navAppearance.titleTextAttributes = [.foregroundColor: darkGreen]
-        navAppearance.largeTitleTextAttributes = [.foregroundColor: darkGreen]
+        let navAppearance = navigationAppearance()
 
         UINavigationBar.appearance().standardAppearance = navAppearance
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance

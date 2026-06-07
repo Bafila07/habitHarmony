@@ -45,12 +45,15 @@ class DatabaseManager {
 
     // MARK: - Open DB
     func openDatabase() {
-        let fileURL = try! FileManager.default
+        let fileURL = FileManager.default
             .urls(for: .documentDirectory, in: .userDomainMask)
             .first!
             .appendingPathComponent("users.sqlite")
 
-        if sqlite3_open(fileURL.path, &db) != SQLITE_OK {
+        if sqlite3_open(fileURL.path, &db) == SQLITE_OK {
+            sqlite3_busy_timeout(db, 2000)
+            sqlite3_exec(db, "PRAGMA journal_mode=WAL;", nil, nil, nil)
+        } else {
             print("Error opening database")
         }
     }
@@ -91,8 +94,8 @@ class DatabaseManager {
 
             while sqlite3_step(statement) == SQLITE_ROW {
 
-                let id = String(cString: sqlite3_column_text(statement, 0))
-                let title = String(cString: sqlite3_column_text(statement, 1))
+                let id = text(at: 0, in: statement)
+                let title = text(at: 1, in: statement)
 
                 // TEMP (adjust based on your DB structure)
                 let habit = Habit(

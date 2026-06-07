@@ -159,19 +159,6 @@ extension HabitPhaseViewController {
             trailing: 0
         )
 
-        // Header
-
-        let headerSize = NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1.0),
-            heightDimension: .absolute(40)
-        )
-
-        let header = NSCollectionLayoutBoundarySupplementaryItem(
-            layoutSize: headerSize,
-            elementKind: UICollectionView.elementKindSectionHeader,
-            alignment: .top
-        )
-
         section.boundarySupplementaryItems = []
 
         return section

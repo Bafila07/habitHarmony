@@ -365,7 +365,9 @@ class RewardProgrammaticCell: UICollectionViewCell {
         claimButton.layer.cornerRadius = 14
         claimButton.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
         claimButton.translatesAutoresizingMaskIntoConstraints = false
-        claimButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
+        var initialConfiguration = claimButton.configuration ?? .plain()
+        initialConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
+        claimButton.configuration = initialConfiguration
         
         // Prevent button text from getting truncated by long titles
         claimButton.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -414,7 +416,9 @@ class RewardProgrammaticCell: UICollectionViewCell {
             claimButton.tintColor = AppTheme.primaryGreen
             claimButton.semanticContentAttribute = .forceLeftToRight
             claimButton.imageView?.contentMode = .scaleAspectFit
-            claimButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
+            var buttonConfiguration = claimButton.configuration ?? .plain()
+            buttonConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
+            claimButton.configuration = buttonConfiguration
         } else {
             let titleText = count == 1 ? "Claimed" : "Claimed ×\(count)"
             claimButton.setTitle(titleText, for: .normal)
@@ -427,7 +431,9 @@ class RewardProgrammaticCell: UICollectionViewCell {
             claimButton.tintColor = AppTheme.darkGreen
             claimButton.semanticContentAttribute = .forceLeftToRight
             claimButton.imageView?.contentMode = .scaleAspectFit
-            claimButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
+            var buttonConfiguration = claimButton.configuration ?? .plain()
+            buttonConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
+            claimButton.configuration = buttonConfiguration
         }
     }
     

@@ -211,7 +211,7 @@ class InfoCardsCollectionViewCell: UICollectionViewCell {
             line.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
             line.topAnchor.constraint(equalTo: container.topAnchor),
             line.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            container.heightAnchor.constraint(equalToConstant: 1.0 / UIScreen.main.scale)
+            container.heightAnchor.constraint(equalToConstant: 1.0 / traitCollection.displayScale)
         ])
         
         return container

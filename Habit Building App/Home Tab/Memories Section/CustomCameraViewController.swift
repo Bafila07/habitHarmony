@@ -11,9 +11,9 @@ class CustomCameraViewController: UIViewController {
     @IBOutlet weak var galleryButton: UIButton!
     @IBOutlet weak var flipButton: UIButton!
 
-    private var captureSession: AVCaptureSession!
-    private var photoOutput: AVCapturePhotoOutput!
-    private var videoPreviewLayer: AVCaptureVideoPreviewLayer!
+    private var captureSession: AVCaptureSession?
+    private var photoOutput: AVCapturePhotoOutput?
+    private var videoPreviewLayer: AVCaptureVideoPreviewLayer?
 
     private var currentCameraPosition: AVCaptureDevice.Position = .back
     private var isFlashOn = false
@@ -26,26 +26,27 @@ class CustomCameraViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        if let connection = videoPreviewLayer?.connection, connection.isVideoOrientationSupported {
-            connection.videoOrientation = .portrait
+        if let connection = videoPreviewLayer?.connection,
+           connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
         }
         videoPreviewLayer?.frame = previewView.bounds
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        if captureSession?.isRunning == false {
+        if let session = captureSession, !session.isRunning {
             DispatchQueue.global(qos: .background).async {
-                self.captureSession.startRunning()
+                session.startRunning()
             }
         }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        if captureSession?.isRunning == true {
+        if let session = captureSession, session.isRunning {
             DispatchQueue.global(qos: .background).async {
-                self.captureSession.stopRunning()
+                session.stopRunning()
             }
         }
     }
@@ -71,7 +72,7 @@ class CustomCameraViewController: UIViewController {
         updateFlashButtonUI()
 
         // Flip button
-        flipButton.setImage(UIImage(systemName: "camera.rotate.fill", withConfiguration: config), for: .normal)
+        flipButton.setImage(UIImage(systemName: "arrow.trianglehead.2.clockwise.rotate.90.camera.fill", withConfiguration: config), for: .normal)
 
         // Gallery button - fetch latest photo thumbnail if possible
         galleryButton.layer.cornerRadius = 8
@@ -90,16 +91,31 @@ class CustomCameraViewController: UIViewController {
                     DispatchQueue.main.async {
                         self?.setupCamera()
                     }
+                } else {
+                    DispatchQueue.main.async {
+                        self?.disableCameraControls()
+                    }
                 }
             }
         default:
             showPermissionAlert()
+            disableCameraControls()
         }
     }
 
+    private func disableCameraControls() {
+        shutterButton.isEnabled = false
+        flipButton.isEnabled = false
+        flashButton.isEnabled = false
+        shutterButton.alpha = 0.5
+        flipButton.alpha = 0.5
+        flashButton.alpha = 0.5
+    }
+
     private func setupCamera() {
-        captureSession = AVCaptureSession()
-        captureSession.sessionPreset = .photo
+        let session = AVCaptureSession()
+        session.sessionPreset = .photo
+        self.captureSession = session
 
         guard let videoCaptureDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: currentCameraPosition) else { return }
 
@@ -110,26 +126,28 @@ class CustomCameraViewController: UIViewController {
             return
         }
 
-        if captureSession.canAddInput(videoInput) {
-            captureSession.addInput(videoInput)
+        if session.canAddInput(videoInput) {
+            session.addInput(videoInput)
         } else {
             return
         }
 
-        photoOutput = AVCapturePhotoOutput()
-        if captureSession.canAddOutput(photoOutput) {
-            captureSession.addOutput(photoOutput)
+        let output = AVCapturePhotoOutput()
+        if session.canAddOutput(output) {
+            session.addOutput(output)
+            self.photoOutput = output
         } else {
             return
         }
 
-        videoPreviewLayer = AVCaptureVideoPreviewLayer(session: captureSession)
-        videoPreviewLayer.videoGravity = .resizeAspectFill
-        videoPreviewLayer.frame = previewView.bounds
-        previewView.layer.addSublayer(videoPreviewLayer)
+        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
+        previewLayer.videoGravity = .resizeAspectFill
+        previewLayer.frame = previewView.bounds
+        previewView.layer.addSublayer(previewLayer)
+        self.videoPreviewLayer = previewLayer
 
         DispatchQueue.global(qos: .background).async {
-            self.captureSession.startRunning()
+            session.startRunning()
         }
     }
 
@@ -179,39 +197,41 @@ class CustomCameraViewController: UIViewController {
     }
 
     @IBAction func flipTapped(_ sender: UIButton) {
-        guard let currentInput = captureSession.inputs.first as? AVCaptureDeviceInput else { return }
+        guard let session = captureSession,
+              let currentInput = session.inputs.first as? AVCaptureDeviceInput else { return }
         
-        captureSession.beginConfiguration()
-        captureSession.removeInput(currentInput)
+        session.beginConfiguration()
+        session.removeInput(currentInput)
         
         currentCameraPosition = currentCameraPosition == .back ? .front : .back
         
         guard let newDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: currentCameraPosition) else {
-            captureSession.addInput(currentInput)
-            captureSession.commitConfiguration()
+            session.addInput(currentInput)
+            session.commitConfiguration()
             return
         }
         
         do {
             let newInput = try AVCaptureDeviceInput(device: newDevice)
-            if captureSession.canAddInput(newInput) {
-                captureSession.addInput(newInput)
+            if session.canAddInput(newInput) {
+                session.addInput(newInput)
             } else {
-                captureSession.addInput(currentInput)
+                session.addInput(currentInput)
             }
         } catch {
-            captureSession.addInput(currentInput)
+            session.addInput(currentInput)
         }
         
-        captureSession.commitConfiguration()
+        session.commitConfiguration()
     }
 
     @IBAction func shutterTapped(_ sender: UIButton) {
+        guard let output = photoOutput else { return }
         let settings = AVCapturePhotoSettings()
-        if photoOutput.supportedFlashModes.contains(isFlashOn ? .on : .off) {
+        if output.supportedFlashModes.contains(isFlashOn ? .on : .off) {
             settings.flashMode = isFlashOn ? .on : .off
         }
-        photoOutput.capturePhoto(with: settings, delegate: self)
+        output.capturePhoto(with: settings, delegate: self)
         
         // Haptic feedback & animation
         let generator = UIImpactFeedbackGenerator(style: .medium)

@@ -210,9 +210,7 @@ class ProfileCameraViewController: UIViewController {
     private func setupCamera() {
         #if targetEnvironment(simulator)
         showSimulatorFallback(message: "Camera is not available on simulator\nTap Gallery to select a photo")
-        return
-        #endif
-        
+        #else
         let session = AVCaptureSession()
         session.sessionPreset = .photo
         self.captureSession = session
@@ -263,6 +261,7 @@ class ProfileCameraViewController: UIViewController {
         } catch {
             showSimulatorFallback(message: "Failed to initialize camera input:\n\(error.localizedDescription)")
         }
+        #endif
     }
     
     private func showSimulatorFallback(message: String) {
@@ -308,9 +307,7 @@ class ProfileCameraViewController: UIViewController {
         
         delegate?.cameraViewController(self, didSelectImage: mockImage)
         dismiss(animated: true)
-        return
-        #endif
-        
+        #else
         guard let output = photoOutput else { return }
         let settings = AVCapturePhotoSettings()
         
@@ -319,6 +316,7 @@ class ProfileCameraViewController: UIViewController {
         }
         
         output.capturePhoto(with: settings, delegate: self)
+        #endif
     }
     
     @objc private func flipTapped() {
@@ -408,7 +406,8 @@ class ProfileCameraViewController: UIViewController {
         guard let firstAsset = fetchResult.firstObject else { return }
         
         let manager = PHImageManager.default()
-        let targetSize = CGSize(width: 48 * UIScreen.main.scale, height: 48 * UIScreen.main.scale)
+        let scale = traitCollection.displayScale
+        let targetSize = CGSize(width: 48 * scale, height: 48 * scale)
         let options = PHImageRequestOptions()
         options.isSynchronous = false
         options.deliveryMode = .highQualityFormat

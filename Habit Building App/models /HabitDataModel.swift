@@ -1,5 +1,7 @@
 import Foundation
 import UIKit
+import FirebaseAuth
+import FirebaseFirestore
 
 // MARK: - Habit Data Model
 
@@ -16,10 +18,14 @@ final class HabitDataModel {
     private let userHabitsStorageKey = "habitHarmony.userHabits"
     private let habitLogsStorageKey = "habitHarmony.habitLogs"
 
+    private var habitsListener: ListenerRegistration?
+    private var logsListener: ListenerRegistration?
+
     private init() {
         loadPhases()
         loadHabits()
         loadUserData()
+        setupFirestoreListeners()
     }
 
     // MARK: - User Habits
@@ -32,6 +38,9 @@ final class HabitDataModel {
         }
 
         saveUserHabits()
+        if let uid = AuthManager.shared.currentUser?.uid {
+            FirestoreManager.shared.syncUserHabit(userId: uid, habit: habit)
+        }
         notifyDataChanged()
     }
 
@@ -60,6 +69,9 @@ final class HabitDataModel {
         userHabits.removeAll { $0.id == habitId }
         habitLogs.removeAll { $0.habitId == habitId }
         persistence.deleteUserHabit(habitId: habitId)
+        if let uid = AuthManager.shared.currentUser?.uid {
+            FirestoreManager.shared.deleteUserHabit(userId: uid, habitId: habitId)
+        }
         saveUserHabits()
         saveHabitLogs()
         notifyDataChanged()
@@ -139,6 +151,10 @@ final class HabitDataModel {
         }
 
         saveHabitLogs()
+        if let uid = AuthManager.shared.currentUser?.uid,
+           let log = habitLogs.first(where: { $0.habitId == habitId && Calendar.current.isDate($0.date, inSameDayAs: date) }) {
+            FirestoreManager.shared.syncHabitLog(userId: uid, log: log)
+        }
         notifyDataChanged()
     }
 
@@ -558,5 +574,80 @@ final class HabitDataModel {
 
     private func notifyDataChanged() {
         NotificationCenter.default.post(name: .habitDataDidChange, object: self)
+    }
+
+    func setupFirestoreListeners() {
+        habitsListener?.remove()
+        logsListener?.remove()
+        
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        let db = Firestore.firestore()
+        
+        habitsListener = db.collection("users").document(uid).collection("habits")
+            .addSnapshotListener { [weak self] snapshot, error in
+                guard let self = self, let documents = snapshot?.documents else { return }
+                
+                for doc in documents {
+                    let data = doc.data()
+                    guard let id = data["id"] as? String,
+                          let title = data["title"] as? String,
+                          let icon = data["icon"] as? String,
+                          let startDateDouble = data["startDate"] as? Double else {
+                        continue
+                    }
+                    
+                    let templateId = data["templateId"] as? String
+                    let startDate = Date(timeIntervalSince1970: startDateDouble)
+                    let endDateDouble = data["endDate"] as? Double
+                    let endDate = endDateDouble.map { Date(timeIntervalSince1970: $0) }
+                    
+                    let freqString = data["frequency"] as? String ?? ""
+                    let frequency = freqString.split(separator: ",").compactMap { Int($0) }
+                    let createdBy = data["createdBy"] as? String ?? ""
+                    
+                    let habit = UserHabit(
+                        id: id,
+                        templateId: templateId,
+                        title: title,
+                        icon: icon,
+                        startDate: startDate,
+                        endDate: endDate,
+                        frequency: frequency,
+                        createdBy: createdBy
+                    )
+                    self.persistence.upsertUserHabit(habit)
+                }
+                
+                self.userHabits = self.persistence.fetchUserHabits()
+                self.notifyDataChanged()
+            }
+            
+        logsListener = db.collection("users").document(uid).collection("logs")
+            .addSnapshotListener { [weak self] snapshot, error in
+                guard let self = self, let documents = snapshot?.documents else { return }
+                
+                for doc in documents {
+                    let data = doc.data()
+                    guard let idString = data["id"] as? String,
+                          let id = UUID(uuidString: idString),
+                          let habitId = data["habitId"] as? String,
+                          let dateDouble = data["dateValue"] as? Double,
+                          let statusRaw = data["status"] as? String,
+                          let status = HabitStatus(rawValue: statusRaw) else {
+                        continue
+                    }
+                    
+                    let log = HabitLog(
+                        id: id,
+                        habitId: habitId,
+                        date: Date(timeIntervalSince1970: dateDouble),
+                        status: status
+                    )
+                    self.persistence.upsertHabitLog(log)
+                }
+                
+                self.habitLogs = self.persistence.fetchHabitLogs()
+                self.notifyDataChanged()
+            }
     }
 }

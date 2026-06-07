@@ -157,7 +157,10 @@ final class HabitPersistenceManager {
             return
         }
 
-        if sqlite3_open(fileURL.path, &db) != SQLITE_OK {
+        if sqlite3_open(fileURL.path, &db) == SQLITE_OK {
+            sqlite3_busy_timeout(db, 2000)
+            sqlite3_exec(db, "PRAGMA journal_mode=WAL;", nil, nil, nil)
+        } else {
             print("Error opening habit database")
         }
     }

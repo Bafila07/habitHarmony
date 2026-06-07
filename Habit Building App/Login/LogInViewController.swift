@@ -1,4 +1,5 @@
 import UIKit
+import FirebaseAuth
 
 final class LogInViewController: UIViewController {
  
@@ -18,6 +19,20 @@ final class LogInViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         configureUI()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.setNavigationBarHidden(false, animated: animated)
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        return .lightContent
     }
     
     private func configureUI() {
@@ -42,18 +57,64 @@ final class LogInViewController: UIViewController {
             return
         }
 
-        let isValid = DatabaseManager.shared.validateUser(email: email, password: password)
+        logInButton.isEnabled = false
+        
+        AuthManager.shared.logIn(email: email, password: password) { [weak self] result in
+            guard let self = self else { return }
+            
+            switch result {
+            case .success(let user):
+                // Download profile & sync habits from Firestore
+                FirestoreManager.shared.fetchUserProfile(uid: user.uid) { profile in
+                    if let profile = profile {
+                        _ = DatabaseManager.shared.insertUser(
+                            email: profile.email,
+                            password: password,
+                            name: profile.name,
+                            dateOfBirth: profile.dateOfBirth,
+                            gender: profile.gender,
+                            childName: profile.childName,
+                            childDateOfBirth: profile.childDateOfBirth,
+                            childGender: profile.childGender,
+                            childrenCount: profile.childrenCount,
+                            language: profile.language
+                        )
+                        UserDefaults.standard.set(profile.name, forKey: "userName")
+                        UserDefaults.standard.set(profile.childName, forKey: "childName")
+                        UserDefaults.standard.set(profile.gender, forKey: "parentGender")
+                    }
+                    
+                    FirestoreManager.shared.downloadAndMergeHabits(userId: user.uid) {
+                        HabitDataModel.shared.setupFirestoreListeners()
+                        MemoriesManager.shared.setupFirestoreMemoriesListener()
+                        self.logInButton.isEnabled = true
+                        UserDefaults.standard.set(true, forKey: "isLoggedIn")
+                        self.canPerformLoginSegue = true
 
-        if isValid {
-            UserDefaults.standard.set(true, forKey: "isLoggedIn")
-            canPerformLoginSegue = true
+                        let mainStoryboard = UIStoryboard(name: "Main", bundle: nil)
+                        let mainViewController = mainStoryboard.instantiateViewController(withIdentifier: "login_to_main")
+                        self.view.window?.rootViewController = mainViewController
+                        self.view.window?.makeKeyAndVisible()
+                    }
+                }
+                
+            case .failure(let error):
+                // Offline or login error fallback: check local SQLite database
+                let isValidLocal = DatabaseManager.shared.validateUser(email: email, password: password)
+                self.logInButton.isEnabled = true
+                
+                if isValidLocal {
+                    UserDefaults.standard.set(true, forKey: "isLoggedIn")
+                    self.canPerformLoginSegue = true
 
-            let mainStoryboard = UIStoryboard(name: "Main", bundle: nil)
-            let mainViewController = mainStoryboard.instantiateViewController(withIdentifier: "login_to_main")
-            view.window?.rootViewController = mainViewController
-            view.window?.makeKeyAndVisible()
-        } else {
-            showAlert(message: "Invalid email or password")
+                    let mainStoryboard = UIStoryboard(name: "Main", bundle: nil)
+                    let mainViewController = mainStoryboard.instantiateViewController(withIdentifier: "login_to_main")
+                    self.view.window?.rootViewController = mainViewController
+                    self.view.window?.makeKeyAndVisible()
+                } else {
+                    self.showAlert(message: "Login failed: \(error.localizedDescription)")
+                }
+            }
         }
     }
 

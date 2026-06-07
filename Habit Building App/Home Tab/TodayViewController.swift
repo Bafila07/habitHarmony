@@ -5,6 +5,7 @@ final class TodayViewController: UIViewController {
     @IBOutlet private weak var tableView: UITableView!
     @IBOutlet private weak var parentProfileButton: UIButton!
 
+<<<<<<< HEAD
     private let sectionContentInset: CGFloat = 20
     private let homeTitleContentInset: CGFloat = 36
     private let homeHeaderView = UIView()
@@ -17,6 +18,9 @@ final class TodayViewController: UIViewController {
         return label
     }()
 
+=======
+    private let sectionContentInset: CGFloat = 32
+>>>>>>> main
 
     private enum Section: Int, CaseIterable {
         case memories = 0
@@ -36,11 +40,15 @@ final class TodayViewController: UIViewController {
         return sections
     }
 
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        .darkContent
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationItem.title = nil
-        navigationItem.largeTitleDisplayMode = .never
-        navigationController?.navigationBar.prefersLargeTitles = false
+        navigationItem.title = "Home"
+        navigationItem.largeTitleDisplayMode = .always
+        navigationController?.navigationBar.prefersLargeTitles = true
         view.backgroundColor = AppTheme.background
         setupTableView()
         observeMemoryChanges()
@@ -51,11 +59,29 @@ final class TodayViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+<<<<<<< HEAD
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
+=======
+        navigationItem.title = "Home"
+        navigationItem.largeTitleDisplayMode = .always
+        navigationController?.navigationBar.prefersLargeTitles = true
+        AppTheme.applyNavigationAppearance(
+            to: navigationController,
+            backgroundColor: AppTheme.background,
+            foregroundColor: AppTheme.darkGreen
+        )
+        setNeedsStatusBarAppearanceUpdate()
+        selectedDate = Calendar.current.startOfDay(for: Date())
+>>>>>>> main
         loadMemories()
         reloadHabits()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        AppTheme.applyNavigationAppearance(to: navigationController)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -65,7 +91,11 @@ final class TodayViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        updateHomeHeader()
+        AppTheme.applyNavigationAppearance(
+            to: navigationController,
+            backgroundColor: AppTheme.background,
+            foregroundColor: AppTheme.darkGreen
+        )
     }
 
     deinit {
@@ -94,9 +124,11 @@ final class TodayViewController: UIViewController {
         tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 74
+        tableView.contentInsetAdjustmentBehavior = .never
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
         tableView.backgroundColor = AppTheme.background
         tableView.separatorStyle = .none
+<<<<<<< HEAD
         configureHomeHeader()
     }
 
@@ -130,6 +162,8 @@ final class TodayViewController: UIViewController {
             homeHeaderView.frame = CGRect(x: 0, y: 0, width: targetWidth, height: size.height)
             tableView.tableHeaderView = homeHeaderView
         }
+=======
+>>>>>>> main
     }
 
     private func observeMemoryChanges() {
