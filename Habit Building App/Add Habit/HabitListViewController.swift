@@ -13,6 +13,7 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
 
     let dataModel = HabitDataModel.shared
     var selectedPhase: HabitPhaseType?
+    var initialStartDate: Date?
     var filteredHabits: [HabitList] = []
     
     // Multi-selection state
@@ -60,6 +61,10 @@ class HabitListViewController: UIViewController, UICollectionViewDelegate {
         case .responsibility: return "Responsibility Habits"
         case .academics: return "Academic Habits"
         }
+    }
+
+    private var scheduleStartDate: Date {
+        Calendar.current.startOfDay(for: initialStartDate ?? Date())
     }
 }
 
@@ -178,6 +183,7 @@ extension HabitListViewController {
         let vc = FrequencySelectionViewController()
         vc.selectedHabits = [habit]
         vc.isUpdatingExisting = true
+        vc.startDate = scheduleStartDate
         vc.onSuccess = { [weak self] in
             guard let self = self else { return }
             self.habitsCollectionView.reloadData()
@@ -485,6 +491,7 @@ extension HabitListViewController {
     @objc private func showFrequencySheet() {
         let vc = FrequencySelectionViewController()
         vc.selectedHabits = selectedHabits
+        vc.startDate = scheduleStartDate
         vc.onSuccess = { [weak self] in
             guard let self = self else { return }
             self.selectedHabits.removeAll()
@@ -503,10 +510,11 @@ extension HabitListViewController {
         if segue.identifier == "habit_list_to_description",
            let destination = segue.destination as? HabitDescription,
            let dict = sender as? [String: Any],
-           let habit = dict["habit"] as? HabitList,
+            let habit = dict["habit"] as? HabitList,
            let index = dict["index"] as? Int {
             destination.habit = habit
             destination.themeIndex = index
+            destination.initialStartDate = scheduleStartDate
         }
     }
     

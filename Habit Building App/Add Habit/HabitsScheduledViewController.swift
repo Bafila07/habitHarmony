@@ -8,6 +8,7 @@ import UIKit
 class HabitsScheduledViewController: UIViewController {
 
     var scheduledHabits: [HabitList] = []
+    var scheduledDateRangeText: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -59,9 +60,14 @@ class HabitsScheduledViewController: UIViewController {
         titleStack.addArrangedSubview(questionIcon)
         
         let subtitleLabel = UILabel()
-        subtitleLabel.text = "\(scheduledHabits.count) habits scheduled"
+        if let scheduledDateRangeText {
+            subtitleLabel.text = "\(scheduledHabits.count) habits scheduled\n\(scheduledDateRangeText)"
+        } else {
+            subtitleLabel.text = "\(scheduledHabits.count) habits scheduled"
+        }
         subtitleLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         subtitleLabel.textAlignment = .center
+        subtitleLabel.numberOfLines = 2
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(subtitleLabel)
         
@@ -187,7 +193,7 @@ class HabitsScheduledViewController: UIViewController {
         card.addSubview(title)
         
         let activeLabel = UILabel()
-        activeLabel.text = "Active"
+        activeLabel.text = "Scheduled"
         activeLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         activeLabel.textColor = AppTheme.darkGreen
         activeLabel.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
@@ -216,7 +222,7 @@ class HabitsScheduledViewController: UIViewController {
             
             activeLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
             activeLabel.centerYAnchor.constraint(equalTo: card.centerYAnchor),
-            activeLabel.widthAnchor.constraint(equalToConstant: 56),
+            activeLabel.widthAnchor.constraint(equalToConstant: 82),
             activeLabel.heightAnchor.constraint(equalToConstant: 24)
         ])
         

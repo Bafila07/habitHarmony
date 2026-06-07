@@ -7,6 +7,12 @@ struct TemplateModel {
     let age: String
 }
 
+private struct TemplateRenderContext {
+    let startDate: Date
+    let endDate: Date
+    let dates: [Date]
+}
+
 // MARK: - VIEW CONTROLLER
 final class TemplateViewController: UIViewController {
 
@@ -45,6 +51,7 @@ final class TemplateViewController: UIViewController {
 
     private var filteredTemplates: [TemplateModel] = []
     private var currentAgeFilter: String? = nil
+    var renderStartDate = Calendar.current.startOfDay(for: Date())
     private let weeklyHabitCapacity = 5
     private let monthlyHabitCapacity = 3
 
@@ -224,13 +231,18 @@ extension TemplateViewController: UICollectionViewDelegate {
         if let vc = storyboard.instantiateViewController(withIdentifier: "PreviewViewController") as? PreviewViewController {
             vc.pageCountProvider = { [weak self] isWeekly in
                 guard let self else { return 1 }
-                return self.pageCount(for: self.assignedHabitsForTemplate(), isWeekly: isWeekly)
+                return self.pageCount(for: self.assignedHabitsForTemplate(isWeekly: isWeekly), isWeekly: isWeekly)
+            }
+
+            vc.dateRangeProvider = { [weak self] isWeekly, _ in
+                guard let self else { return "" }
+                return self.previewDateRangeText(isWeekly: isWeekly)
             }
 
             vc.imageGenerator = { [weak self] isWeekly, pageIndex in
                 guard let self else { return UIImage() }
 
-                let assignedHabits = self.assignedHabitsForTemplate()
+                let assignedHabits = self.assignedHabitsForTemplate(isWeekly: isWeekly)
                 let safePageIndex = self.safePageIndex(pageIndex, habitCount: assignedHabits.count, isWeekly: isWeekly)
                 let habitsToDraw = self.templateHabits(from: assignedHabits, pageIndex: safePageIndex, isWeekly: isWeekly)
 
@@ -246,17 +258,18 @@ extension TemplateViewController: UICollectionViewDelegate {
         }
     }
 
-    private func assignedHabitsForTemplate() -> [Habit] {
+    private func assignedHabitsForTemplate(isWeekly: Bool) -> [Habit] {
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
+        let context = renderContext(isWeekly: isWeekly)
+        let renderDateKeys = Set(context.dates.map { Habit.dateKey(for: $0) })
 
         return HabitDataModel.shared.getUserAddedHabits()
             .filter { habit in
-                habit.assignedDates.contains { calendar.startOfDay(for: $0) >= today }
+                habit.assignedDates.contains { renderDateKeys.contains(Habit.dateKey(for: $0)) }
             }
             .sorted { lhs, rhs in
-                let lhsStart = lhs.assignedDates.map { calendar.startOfDay(for: $0) }.min() ?? .distantFuture
-                let rhsStart = rhs.assignedDates.map { calendar.startOfDay(for: $0) }.min() ?? .distantFuture
+                let lhsStart = firstAssignedDate(for: lhs, in: context, calendar: calendar) ?? .distantFuture
+                let rhsStart = firstAssignedDate(for: rhs, in: context, calendar: calendar) ?? .distantFuture
 
                 if lhsStart != rhsStart {
                     return lhsStart < rhsStart
@@ -264,6 +277,38 @@ extension TemplateViewController: UICollectionViewDelegate {
 
                 return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
             }
+    }
+
+    private func renderContext(isWeekly: Bool) -> TemplateRenderContext {
+        let calendar = Calendar.current
+        let startDate = calendar.startOfDay(for: renderStartDate)
+        let dayCount = isWeekly ? 7 : 31
+        let dates = (0..<dayCount).compactMap {
+            calendar.date(byAdding: .day, value: $0, to: startDate)
+        }
+        let endDate = dates.last ?? startDate
+
+        return TemplateRenderContext(startDate: startDate, endDate: endDate, dates: dates)
+    }
+
+    private func firstAssignedDate(for habit: Habit, in context: TemplateRenderContext, calendar: Calendar) -> Date? {
+        let renderDateKeys = Set(context.dates.map { Habit.dateKey(for: $0) })
+
+        return habit.assignedDates
+            .map { calendar.startOfDay(for: $0) }
+            .filter { renderDateKeys.contains(Habit.dateKey(for: $0)) }
+            .sorted()
+            .first
+    }
+
+    private func assignedDates(for habit: Habit, in context: TemplateRenderContext) -> [Date] {
+        let calendar = Calendar.current
+        let renderDateKeys = Set(context.dates.map { Habit.dateKey(for: $0) })
+
+        return habit.assignedDates
+            .map { calendar.startOfDay(for: $0) }
+            .filter { renderDateKeys.contains(Habit.dateKey(for: $0)) }
+            .sorted()
     }
 
     private func habitCapacity(isWeekly: Bool) -> Int {
@@ -291,18 +336,19 @@ extension TemplateViewController: UICollectionViewDelegate {
     private func generateImage(template: UIImage, habits: [Habit], isWeekly: Bool, pageIndex: Int) -> UIImage {
         let size = CGSize(width: 595, height: 842)
         let renderer = UIGraphicsImageRenderer(size: size)
+        let context = renderContext(isWeekly: isWeekly)
 
         return renderer.image { _ in
             template.draw(in: CGRect(origin: .zero, size: size))
-            drawTitle(in: size)
+            drawTitle(in: size, context: context)
             if !habits.isEmpty {
                 let startNumber = pageIndex * habitCapacity(isWeekly: isWeekly) + 1
-                drawHabits(habits, in: size, isWeekly: isWeekly, startNumber: startNumber)
+                drawHabits(habits, in: size, isWeekly: isWeekly, startNumber: startNumber, context: context)
             }
         }
     }
 
-    private func drawTitle(in size: CGSize) {
+    private func drawTitle(in size: CGSize, context: TemplateRenderContext) {
         let margin: CGFloat = 78
         let childName = UserDefaults.standard.string(forKey: "childName")?.trimmingCharacters(
             in: .whitespacesAndNewlines
@@ -318,6 +364,7 @@ extension TemplateViewController: UICollectionViewDelegate {
 
         let headline = childName.isEmpty ? "Habits for Kittu" : "Habits for \(childName)" // fallback for preview
         let subtitle = "Created by \(parentTitle)"
+        let dateRange = renderedDateRangeText(for: context)
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
@@ -334,28 +381,42 @@ extension TemplateViewController: UICollectionViewDelegate {
             .paragraphStyle: paragraphStyle
         ]
 
+        let dateAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 16, weight: .bold),
+            .foregroundColor: AppTheme.darkGreen,
+            .paragraphStyle: paragraphStyle
+        ]
+
         headline.draw(
-            in: CGRect(x: margin, y: 80, width: size.width - 2 * margin, height: 42),
+            in: CGRect(x: margin, y: 70, width: size.width - 2 * margin, height: 42),
             withAttributes: titleAttributes
         )
 
         subtitle.draw(
-            in: CGRect(x: margin, y: 125, width: size.width - 2 * margin, height: 22),
+            in: CGRect(x: margin, y: 115, width: size.width - 2 * margin, height: 22),
             withAttributes: subtitleAttributes
+        )
+
+        dateRange.draw(
+            in: CGRect(x: margin, y: 140, width: size.width - 2 * margin, height: 24),
+            withAttributes: dateAttributes
         )
     }
 
-    private func drawHabits(_ habits: [Habit], in size: CGSize, isWeekly: Bool, startNumber: Int) {
+    private func drawHabits(_ habits: [Habit], in size: CGSize, isWeekly: Bool, startNumber: Int, context: TemplateRenderContext) {
         let textAttributes: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 22, weight: .semibold),
             .foregroundColor: UIColor.black
         ]
 
-        let margin: CGFloat = 110
+        let margin: CGFloat = isWeekly ? 105 : 82
         let titleWidth = size.width - (margin * 2)
-        var y: CGFloat = 160
+        var y: CGFloat = 180
 
         for (index, habit) in habits.enumerated() {
+            let scheduledDates = assignedDates(for: habit, in: context)
+            guard !scheduledDates.isEmpty else { continue }
+
             let textX = margin
             let text = "\(startNumber + index). \(habit.title)"
 
@@ -368,28 +429,30 @@ extension TemplateViewController: UICollectionViewDelegate {
             y += 38
 
             if isWeekly {
-                let boxSize: CGFloat = 28
+                let boxWidth: CGFloat = 46
+                let boxHeight: CGFloat = 38
                 let spacing: CGFloat = 8
-                let days = ["S", "M", "T", "W", "T", "F", "S"]
-                for (i, day) in days.enumerated() {
-                    let x = textX + CGFloat(i) * (boxSize + spacing)
-                    let rect = CGRect(x: x, y: y, width: boxSize, height: boxSize)
-                    drawBox(rect: rect, text: day)
+                for (i, date) in scheduledDates.prefix(7).enumerated() {
+                    let x = textX + CGFloat(i) * (boxWidth + spacing)
+                    let rect = CGRect(x: x, y: y, width: boxWidth, height: boxHeight)
+                    drawDateBox(rect: rect, date: date)
                 }
-                y += boxSize + 24
+                y += boxHeight + 24
             } else {
-                let boxSize: CGFloat = 28
+                let boxWidth: CGFloat = 40
+                let boxHeight: CGFloat = 34
                 let spacing: CGFloat = 6
-                let boxesPerRow = 10
-                for i in 0..<31 {
+                let boxesPerRow = 9
+                for (i, date) in scheduledDates.prefix(31).enumerated() {
                     let row = i / boxesPerRow
                     let col = i % boxesPerRow
-                    let x = textX + CGFloat(col) * (boxSize + spacing)
-                    let rowY = y + CGFloat(row) * (boxSize + spacing)
-                    let rect = CGRect(x: x, y: rowY, width: boxSize, height: boxSize)
-                    drawBox(rect: rect, text: "\(i + 1)", fontSize: 13)
+                    let x = textX + CGFloat(col) * (boxWidth + spacing)
+                    let rowY = y + CGFloat(row) * (boxHeight + spacing)
+                    let rect = CGRect(x: x, y: rowY, width: boxWidth, height: boxHeight)
+                    drawDateBox(rect: rect, date: date)
                 }
-                y += (boxSize * 4 + spacing * 3) + 24
+                let rows = CGFloat(max(Int(ceil(Double(min(scheduledDates.count, 31)) / Double(boxesPerRow))), 1))
+                y += (boxHeight * rows + spacing * max(rows - 1, 0)) + 24
             }
 
             if y > size.height - 100 {
@@ -398,7 +461,7 @@ extension TemplateViewController: UICollectionViewDelegate {
         }
     }
 
-    private func drawBox(rect: CGRect, text: String, fontSize: CGFloat = 13) {
+    private func drawDateBox(rect: CGRect, date: Date) {
         let path = UIBezierPath(roundedRect: rect, cornerRadius: 4)
         UIColor.black.setStroke()
         path.lineWidth = 1.0
@@ -407,15 +470,58 @@ extension TemplateViewController: UICollectionViewDelegate {
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
 
-        let dayAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: fontSize, weight: .regular),
+        let weekdayAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 9, weight: .semibold),
             .foregroundColor: UIColor.darkGray,
             .paragraphStyle: paragraphStyle
         ]
 
-        let textSize = text.size(withAttributes: dayAttributes)
-        let textRect = CGRect(x: rect.origin.x, y: rect.origin.y + (rect.height - textSize.height) / 2, width: rect.width, height: textSize.height)
-        text.draw(in: textRect, withAttributes: dayAttributes)
+        let dayAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 13, weight: .bold),
+            .foregroundColor: UIColor.black,
+            .paragraphStyle: paragraphStyle
+        ]
+
+        let weekday = weekdayText(for: date)
+        let day = dayNumberText(for: date)
+        weekday.draw(in: CGRect(x: rect.minX, y: rect.minY + 5, width: rect.width, height: 12), withAttributes: weekdayAttributes)
+        day.draw(in: CGRect(x: rect.minX, y: rect.minY + 17, width: rect.width, height: 14), withAttributes: dayAttributes)
+    }
+
+    private func previewDateRangeText(isWeekly: Bool) -> String {
+        let mode = isWeekly ? "Weekly" : "Monthly"
+        return "\(mode): \(renderedDateRangeText(for: renderContext(isWeekly: isWeekly)))"
+    }
+
+    private func renderedDateRangeText(for context: TemplateRenderContext) -> String {
+        let startFormatter = DateFormatter()
+        let endFormatter = DateFormatter()
+
+        if Calendar.current.component(.year, from: context.startDate) == Calendar.current.component(.year, from: context.endDate) {
+            startFormatter.dateFormat = "MMM d"
+            endFormatter.dateFormat = "MMM d, yyyy"
+        } else {
+            startFormatter.dateFormat = "MMM d, yyyy"
+            endFormatter.dateFormat = "MMM d, yyyy"
+        }
+
+        if Calendar.current.isDate(context.startDate, inSameDayAs: context.endDate) {
+            return endFormatter.string(from: context.startDate)
+        }
+
+        return "\(startFormatter.string(from: context.startDate)) - \(endFormatter.string(from: context.endDate))"
+    }
+
+    private func weekdayText(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE"
+        return formatter.string(from: date)
+    }
+
+    private func dayNumberText(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "d"
+        return formatter.string(from: date)
     }
 }
 

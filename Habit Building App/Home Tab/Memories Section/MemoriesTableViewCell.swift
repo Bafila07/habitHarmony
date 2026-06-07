@@ -11,6 +11,20 @@ class MemoriesTableViewCell: UITableViewCell {
 
     static let reuseID = "MemoriesTableViewCell"
 
+    private enum Metrics {
+        static let sectionInset: CGFloat = 20
+        static let cardSpacing: CGFloat = 10
+        static let collectionHeight: CGFloat = 172
+        static let cardWidth: CGFloat = 96
+    }
+
+    private enum MemoryCardSlot: Int, CaseIterable {
+        case add
+        case today
+        case month
+        case viewAll
+    }
+
     // MARK: - UI
 
     private let sectionTitleLabel: UILabel = {
@@ -27,12 +41,18 @@ class MemoriesTableViewCell: UITableViewCell {
     private let collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
-        layout.minimumLineSpacing = 12
-        layout.sectionInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        layout.minimumLineSpacing = Metrics.cardSpacing
+        layout.sectionInset = UIEdgeInsets(
+            top: 0,
+            left: Metrics.sectionInset,
+            bottom: 0,
+            right: Metrics.sectionInset
+        )
 
         let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
         cv.backgroundColor = .clear
         cv.showsHorizontalScrollIndicator = false
+        cv.contentInsetAdjustmentBehavior = .never
         cv.translatesAutoresizingMaskIntoConstraints = false
         return cv
     }()
@@ -40,27 +60,30 @@ class MemoriesTableViewCell: UITableViewCell {
     // MARK: - Data
 
     private var months: [MemoryMonthDisplay] = []
+    private var selectedDate = Calendar.current.startOfDay(for: Date())
     var onMonthSelected: ((MemoryMonthDisplay) -> Void)?
+    var onMemorySelected: ((MemoryCardDisplay) -> Void)?
+    var onDaySelected: ((Date) -> Void)?
     var onAddPhotoSelected: (() -> Void)?
     var onViewAllSelected: (() -> Void)?
 
-    private var featuredMonth: MemoryMonthDisplay? {
+    private var currentMonth: MemoryMonthDisplay? {
         let currentMonth = Calendar.current.date(
             from: Calendar.current.dateComponents([.year, .month], from: Date())
         )
 
-        if let currentMonth,
-           let month = months.first(where: { Calendar.current.isDate($0.monthStart, inSameDayAs: currentMonth) }) {
-            return month
-        }
-
-        return months.first
+        guard let currentMonth else { return nil }
+        return months.first { Calendar.current.isDate($0.monthStart, inSameDayAs: currentMonth) }
     }
 
     private var allMemories: [MemoryCardDisplay] {
         months
             .flatMap(\.memories)
             .sorted { $0.date > $1.date }
+    }
+
+    private var selectedDayMemories: [MemoryCardDisplay] {
+        allMemories.filter { Calendar.current.isDate($0.date, inSameDayAs: selectedDate) }
     }
 
     // MARK: - Init
@@ -104,13 +127,14 @@ class MemoriesTableViewCell: UITableViewCell {
         NSLayoutConstraint.activate([
             // Title
             sectionTitleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
-            sectionTitleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            sectionTitleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Metrics.sectionInset),
+            sectionTitleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Metrics.sectionInset),
 
             // Collection View
             collectionView.topAnchor.constraint(equalTo: sectionTitleLabel.bottomAnchor, constant: 12),
             collectionView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            collectionView.heightAnchor.constraint(equalToConstant: 175),
+            collectionView.heightAnchor.constraint(equalToConstant: Metrics.collectionHeight),
 
             collectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
         ])
@@ -118,8 +142,9 @@ class MemoriesTableViewCell: UITableViewCell {
 
     // MARK: - Configure
 
-    func configure(with months: [MemoryMonthDisplay]) {
+    func configure(with months: [MemoryMonthDisplay], selectedDate: Date = Date()) {
         self.months = months
+        self.selectedDate = Calendar.current.startOfDay(for: selectedDate)
 
         collectionView.isHidden = false
 
@@ -131,7 +156,10 @@ class MemoriesTableViewCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         months = []
+        selectedDate = Calendar.current.startOfDay(for: Date())
         onMonthSelected = nil
+        onMemorySelected = nil
+        onDaySelected = nil
         onAddPhotoSelected = nil
         onViewAllSelected = nil
         collectionView.reloadData()
@@ -143,53 +171,103 @@ class MemoriesTableViewCell: UITableViewCell {
 extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return allMemories.isEmpty ? 1 : 3
+        return MemoryCardSlot.allCases.count
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
 
-        if indexPath.item == 0 {
+        guard let slot = MemoryCardSlot(rawValue: indexPath.item) else {
+            return UICollectionViewCell()
+        }
+
+        switch slot {
+        case .add:
             let cell = collectionView.dequeueReusableCell(
                 withReuseIdentifier: AddPhotoCardCell.reuseID,
                 for: indexPath
             ) as! AddPhotoCardCell
             cell.configureCell()
             return cell
-        }
 
-        if indexPath.item == 2 {
+        case .today:
+            let memories = selectedDayMemories
+            if memories.count > 1 {
+                let cell = collectionView.dequeueReusableCell(
+                    withReuseIdentifier: ViewAllMemoriesCardCell.reuseID,
+                    for: indexPath
+                ) as! ViewAllMemoriesCardCell
+                cell.configure(
+                    title: selectedDayTitle(memoryCount: memories.count),
+                    with: Array(memories.prefix(4)),
+                    count: memories.count
+                )
+                return cell
+            }
+
+            let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: MemoryCardCell.reuseID,
+                for: indexPath
+            ) as! MemoryCardCell
+            cell.configure(
+                title: selectedDayTitle(memoryCount: memories.count),
+                detail: memoryCountText(memories.count),
+                image: memories.first?.image,
+                placeholderSystemName: "sun.max.fill"
+            )
+            return cell
+
+        case .month:
             let cell = collectionView.dequeueReusableCell(
                 withReuseIdentifier: ViewAllMemoriesCardCell.reuseID,
                 for: indexPath
             ) as! ViewAllMemoriesCardCell
-            cell.configure(with: Array(allMemories.shuffled().prefix(6)), count: allMemories.count)
+            let memories = currentMonth?.memories ?? []
+            cell.configure(
+                title: "This\nMonth",
+                with: Array(memories.prefix(4)),
+                count: currentMonth?.itemCount ?? 0
+            )
+            return cell
+
+        case .viewAll:
+            let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: ViewAllMemoriesCardCell.reuseID,
+                for: indexPath
+            ) as! ViewAllMemoriesCardCell
+            cell.configure(title: "View All", with: Array(allMemories.shuffled().prefix(4)), count: allMemories.count)
             return cell
         }
-
-        let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: MemoryCardCell.reuseID,
-            for: indexPath
-        ) as! MemoryCardCell
-        if let month = featuredMonth {
-            cell.configure(with: month)
-        }
-        return cell
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        if indexPath.item == 0 {
+        guard let slot = MemoryCardSlot(rawValue: indexPath.item) else {
+            return
+        }
+
+        switch slot {
+        case .add:
             onAddPhotoSelected?()
-            return
-        }
 
-        if indexPath.item == 2 {
+        case .today:
+            let memories = selectedDayMemories
+            if memories.count > 1 {
+                onDaySelected?(selectedDate)
+            } else if let memory = memories.first {
+                onMemorySelected?(memory)
+            } else {
+                onAddPhotoSelected?()
+            }
+
+        case .month:
+            if let month = currentMonth {
+                onMonthSelected?(month)
+            } else {
+                onAddPhotoSelected?()
+            }
+
+        case .viewAll:
             onViewAllSelected?()
-            return
-        }
-
-        if let month = featuredMonth {
-            onMonthSelected?(month)
         }
     }
 
@@ -197,8 +275,27 @@ extension MemoriesTableViewCell: UICollectionViewDataSource, UICollectionViewDel
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
 
-        let cardWidth = (collectionView.bounds.width - 56) / 3
-        return CGSize(width: cardWidth, height: 175)
+        return CGSize(width: Metrics.cardWidth, height: Metrics.collectionHeight)
+    }
+
+    private func memoryCountText(_ count: Int) -> String {
+        guard count > 0 else {
+            return "No memories"
+        }
+
+        return "\(count) memor\(count == 1 ? "y" : "ies")"
+    }
+
+    private func selectedDayTitle(memoryCount: Int) -> String {
+        let memoryWord = memoryCount == 1 ? "Memory" : "Memories"
+
+        if Calendar.current.isDateInToday(selectedDate) {
+            return "Today's\n\(memoryWord)"
+        }
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d"
+        return "\(formatter.string(from: selectedDate))\n\(memoryWord)"
     }
 }
 
@@ -229,8 +326,11 @@ final class ViewAllMemoriesCardCell: UICollectionViewCell {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = "View All"
-        label.font = UIFont.systemFont(ofSize: 17, weight: .bold)
+        label.font = UIFont.systemFont(ofSize: 16, weight: .bold)
         label.textColor = .white
+        label.numberOfLines = 2
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.7
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -239,6 +339,9 @@ final class ViewAllMemoriesCardCell: UICollectionViewCell {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
         label.textColor = UIColor.white.withAlphaComponent(0.86)
+        label.numberOfLines = 2
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.75
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -303,17 +406,19 @@ final class ViewAllMemoriesCardCell: UICollectionViewCell {
             imageViews[3].trailingAnchor.constraint(equalTo: gridContainer.trailingAnchor),
             imageViews[3].bottomAnchor.constraint(equalTo: gridContainer.bottomAnchor),
 
-            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 12),
-            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -12),
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 10),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -10),
             titleLabel.bottomAnchor.constraint(equalTo: countLabel.topAnchor, constant: -2),
 
             countLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             countLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
-            countLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -14)
+            countLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
         ])
     }
 
-    func configure(with memories: [MemoryCardDisplay], count: Int) {
+    func configure(title: String, with memories: [MemoryCardDisplay], count: Int) {
+        titleLabel.text = title
+
         for (index, imageView) in imageViews.enumerated() {
             imageView.image = memories.indices.contains(index) ? memories[index].image : nil
         }

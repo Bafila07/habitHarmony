@@ -18,10 +18,25 @@ class PreviewViewController: UIViewController {
     var previewImage: UIImage?
     var imageGenerator: ((Bool, Int) -> UIImage)?
     var pageCountProvider: ((Bool) -> Int)?
+    var dateRangeProvider: ((Bool, Int) -> String)?
     var onSave: ((Bool) -> Void)?
 
     private var weeklyPageIndex = 0
     private var monthlyPageIndex = 0
+
+    private let dateRangeLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        label.textColor = AppTheme.darkGreen
+        label.textAlignment = .center
+        label.backgroundColor = AppTheme.primaryGreen.withAlphaComponent(0.14)
+        label.layer.cornerRadius = 10
+        label.clipsToBounds = true
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.78
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
 
     private lazy var programmaticBackButton: UIButton = {
         let btn = UIButton(type: .system)
@@ -48,6 +63,7 @@ class PreviewViewController: UIViewController {
         previewImageView.backgroundColor = AppTheme.background
         styleSegmentControl()
         styleStoryboardButtons()
+        setupDateRangeLabel()
         setupPagingControls()
         setupSwipePaging()
         renderCurrentPage()
@@ -83,6 +99,18 @@ class PreviewViewController: UIViewController {
             button.setTitleColor(AppTheme.darkGreen, for: .normal)
         }
         backButton?.isHidden = true
+    }
+
+    private func setupDateRangeLabel() {
+        view.addSubview(dateRangeLabel)
+
+        NSLayoutConstraint.activate([
+            dateRangeLabel.topAnchor.constraint(equalTo: segmentControl.bottomAnchor, constant: 8),
+            dateRangeLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            dateRangeLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 28),
+            dateRangeLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -28),
+            dateRangeLabel.heightAnchor.constraint(equalToConstant: 24)
+        ])
     }
 
     private func setupPagingControls() {
@@ -153,6 +181,9 @@ class PreviewViewController: UIViewController {
         } else {
             previewImageView.image = previewImage
         }
+
+        dateRangeLabel.text = dateRangeProvider?(isWeeklyMode, currentPageIndex)
+        dateRangeLabel.isHidden = dateRangeLabel.text?.isEmpty ?? true
     }
 
     @IBAction func segmentChanged(_ sender: Any) {

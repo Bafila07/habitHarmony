@@ -25,6 +25,7 @@ final class ParentingAIInsightsViewController: UIViewController {
 
     private var inputBottomConstraint: NSLayoutConstraint?
     private var messages: [ParentingAIMessage] = []
+    private var responseRequestCounter = 0
     private var isSending = false {
         didSet { updateSendingState() }
     }
@@ -300,6 +301,7 @@ final class ParentingAIInsightsViewController: UIViewController {
         - Do not sound robotic.
         - Do not force every answer back to habits.
         - Use the habit progress snapshot only when it is relevant to the question.
+        - Make each answer feel fresh. If the parent repeats a request, use different wording, examples, structure, story characters, settings, and lesson framing from earlier replies.
         - If details are missing, give a safe first step and ask one gentle follow-up question.
 
         Safety:
@@ -308,7 +310,7 @@ final class ParentingAIInsightsViewController: UIViewController {
         """
     }
 
-    private func buildPrompt(for question: String) -> String {
+    private func buildPrompt(for question: String, variationID: Int) -> String {
         """
         Recent conversation between parent and assistant:
         \(recentConversationTranscript())
@@ -318,6 +320,9 @@ final class ParentingAIInsightsViewController: UIViewController {
 
         Parent's latest message:
         \(question)
+
+        Freshness requirement:
+        This is response request #\(variationID). Give a new response, not a near-repeat of earlier assistant messages. If this is a story request, choose a new title, character, setting, tiny conflict, and closing reflection.
 
         Answer as Harmony, the Habit Harmony parenting assistant.
         Use the progress snapshot only if it helps answer the parent's question.
@@ -370,7 +375,7 @@ final class ParentingAIInsightsViewController: UIViewController {
         return "Hi, I am Harmony. I can help with parenting, stories, routines, habit ideas, and progress. I can see \(overview.activeHabits) active habits at \(percent)% consistency if you want help deciding what to improve next."
     }
 
-    private func localFallbackResponse(for question: String) -> String {
+    private func localFallbackResponse(for question: String, variationID: Int) -> String {
         let overview = progressManager.overview()
         let lowercasedQuestion = question.lowercased()
         let trimmedQuestion = lowercasedQuestion.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -384,7 +389,7 @@ final class ParentingAIInsightsViewController: UIViewController {
         }
 
         if containsAny(lowercasedQuestion, ["story", "moral", "fairy tale"]) {
-            return storyResponse(for: lowercasedQuestion)
+            return storyResponse(for: lowercasedQuestion, variationID: variationID)
         }
 
         if containsAny(lowercasedQuestion, ["progress", "attention", "miss", "streak", "complete", "consistency"]) {
@@ -392,11 +397,11 @@ final class ParentingAIInsightsViewController: UIViewController {
         }
 
         if containsAny(lowercasedQuestion, ["together", "collab", "collaborative", "parent-child", "parent child"]) {
-            return "Try a shared habit that feels warm, not like extra work:\n\n1. Read together for 10 minutes.\n2. Do a two-minute room reset together.\n3. Share one gratitude at bedtime.\n4. Plan tomorrow's school bag together.\n\nA simple line to say: \"Let us do this as a team for five minutes, then we are done.\""
+            return variedCollaborativeResponse(variationID: variationID)
         }
 
         if containsAny(lowercasedQuestion, ["screen", "phone", "ipad", "tablet", "tv", "youtube"]) {
-            return "For screen time, make the boundary predictable instead of sudden:\n\n1. Give a five-minute warning.\n2. Offer the next activity before the screen ends.\n3. Keep the same rule each day.\n4. Praise the handover, even if it is imperfect.\n\nYou can say: \"When this timer ends, the screen rests and we choose blocks or drawing.\""
+            return variedScreenResponse(variationID: variationID)
         }
 
         if containsAny(lowercasedQuestion, ["bed", "sleep", "night"]) {
@@ -449,7 +454,7 @@ final class ParentingAIInsightsViewController: UIViewController {
         return "Your child has \(overview.activeHabits) active habits at \(percent)% consistency. The habits needing attention are: \(needsAttention.joined(separator: ", ")). Try making the next attempt smaller, attaching it to an existing routine, and giving quick praise when it is done."
     }
 
-    private func storyResponse(for lowercasedQuestion: String) -> String {
+    private func storyResponse(for lowercasedQuestion: String, variationID: Int) -> String {
         let theme: String
         if containsAny(lowercasedQuestion, ["clean", "room", "mess"]) {
             theme = "cleaning the room"
@@ -463,15 +468,56 @@ final class ParentingAIInsightsViewController: UIViewController {
             theme = "building a good habit"
         }
 
-        return """
-        Here is a short story about \(theme).
+        let stories = [
+            """
+            The First Step Lantern
 
-        Maya wanted to do everything quickly, but sometimes the small jobs felt too boring. One evening, her parent said, "Let us do only the first tiny step together." Maya tried it. The tiny step was easy, so she did one more. Soon the hard thing did not feel so big.
+            Nia wanted \(theme) to be finished right away, but the task felt too big. Her parent drew a tiny lantern on a sticky note and said, "This lantern only lights the first step." Nia did that one small step. Then the next step looked easier, and soon the whole routine felt lighter.
 
-        At bedtime, Maya smiled because she learned that a brave habit does not start with being perfect. It starts with beginning.
+            Little lesson: a habit becomes easier when you begin small. What is the first step you can light up today?
+            """,
+            """
+            The Ten-Minute Promise
 
-        Little lesson: small steps can make big habits easier. What is one tiny step you can try today?
-        """
+            Arjun did not feel ready for \(theme), so his parent made a simple promise: "We only try for ten calm minutes." Arjun started slowly, then noticed that starting was the hardest part. When the timer rang, he felt proud because he had kept the promise.
+
+            Little lesson: steady effort matters more than perfect effort. What short promise could you try?
+            """,
+            """
+            The Ribbon Routine
+
+            Leela tied a green ribbon around her wrist to remember \(theme). Each time she saw it, she chose one helpful action. By evening, the ribbon did not feel like a rule. It felt like a reminder that she could guide herself.
+
+            Little lesson: reminders help our brave choices grow. What reminder would help you tomorrow?
+            """
+        ]
+
+        return stories[variationIndex(forCount: stories.count, variationID: variationID)]
+    }
+
+    private func variedCollaborativeResponse(variationID: Int) -> String {
+        let responses = [
+            "Try a shared habit that feels warm, not like extra work:\n\n1. Read together for 10 minutes.\n2. Do a two-minute room reset together.\n3. Share one gratitude at bedtime.\n4. Plan tomorrow's school bag together.\n\nA simple line to say: \"Let us do this as a team for five minutes, then we are done.\"",
+            "Pick one tiny job and make it a parent-child moment:\n\n1. Set a five-minute timer.\n2. Work side by side.\n3. Let the child choose the music or order.\n4. End by naming what changed.\n\nTry saying: \"I will do my part while you do yours, and then we will notice our progress.\"",
+            "For a collaborative habit, choose connection before correction:\n\n1. Start with a short invitation.\n2. Keep the task smaller than you think.\n3. Give one clear role to the child.\n4. Celebrate finishing together.\n\nYou can say: \"Your job is the first step, my job is the second step, and we will finish as a team.\""
+        ]
+
+        return responses[variationIndex(forCount: responses.count, variationID: variationID)]
+    }
+
+    private func variedScreenResponse(variationID: Int) -> String {
+        let responses = [
+            "For screen time, make the boundary predictable instead of sudden:\n\n1. Give a five-minute warning.\n2. Offer the next activity before the screen ends.\n3. Keep the same rule each day.\n4. Praise the handover, even if it is imperfect.\n\nYou can say: \"When this timer ends, the screen rests and we choose blocks or drawing.\"",
+            "Try turning screen ending into a routine, not a debate:\n\n1. Name the ending time before the screen starts.\n2. Use a visible timer.\n3. Move straight into one prepared activity.\n4. Thank the child for any cooperation.\n\nA helpful line is: \"The timer decides, and I will help you switch.\"",
+            "If screens are hard to stop, reduce the surprise:\n\n1. Preview the last video or level.\n2. Count down calmly.\n3. Keep your words short at the transition.\n4. Offer a connection activity after.\n\nTry: \"Last one, then we plug it in and choose our next thing together.\""
+        ]
+
+        return responses[variationIndex(forCount: responses.count, variationID: variationID)]
+    }
+
+    private func variationIndex(forCount count: Int, variationID: Int) -> Int {
+        guard count > 0 else { return 0 }
+        return abs(variationID - 1) % count
     }
 
     private func containsAny(_ text: String, _ keywords: [String]) -> Bool {
@@ -560,6 +606,8 @@ final class ParentingAIInsightsViewController: UIViewController {
         messageField.text = nil
         appendMessage(ParentingAIMessage(role: .parent, text: trimmed))
         isSending = true
+        responseRequestCounter += 1
+        let variationID = responseRequestCounter
 
         appendMessage(
             ParentingAIMessage(role: .assistant, text: "Thinking..."),
@@ -571,12 +619,12 @@ final class ParentingAIInsightsViewController: UIViewController {
             let reply: String
             do {
                 reply = try await modelService.respond(
-                    to: buildPrompt(for: trimmed),
+                    to: buildPrompt(for: trimmed, variationID: variationID),
                     instructions: instructions,
                     keepsContext: true
                 )
             } catch {
-                reply = localFallbackResponse(for: trimmed)
+                reply = localFallbackResponse(for: trimmed, variationID: variationID)
             }
 
             if let thinkingRow {

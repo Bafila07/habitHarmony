@@ -5,7 +5,8 @@ final class TodayViewController: UIViewController {
     @IBOutlet private weak var tableView: UITableView!
     @IBOutlet private weak var parentProfileButton: UIButton!
 
-    private let sectionContentInset: CGFloat = 32
+    private let sectionContentInset: CGFloat = 20
+    private let homeTitleContentInset: CGFloat = 36
     private let homeHeaderView = UIView()
     private let homeTitleLabel: UILabel = {
         let label = UILabel()
@@ -24,7 +25,7 @@ final class TodayViewController: UIViewController {
     }
 
     private var habits: [Habit] = []
-    private var selectedDate = Date()
+    private var selectedDate = Calendar.current.startOfDay(for: Date())
     private var memoryMonths: [MemoryMonthDisplay] = []
     private var expandedHabitIDs = Set<String>()
     private var visibleSections: [Section] {
@@ -53,7 +54,6 @@ final class TodayViewController: UIViewController {
         navigationItem.title = nil
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.prefersLargeTitles = false
-        selectedDate = Calendar.current.startOfDay(for: Date())
         loadMemories()
         reloadHabits()
     }
@@ -105,8 +105,8 @@ final class TodayViewController: UIViewController {
         homeHeaderView.addSubview(homeTitleLabel)
 
         NSLayoutConstraint.activate([
-            homeTitleLabel.leadingAnchor.constraint(equalTo: homeHeaderView.leadingAnchor, constant: sectionContentInset),
-            homeTitleLabel.trailingAnchor.constraint(equalTo: homeHeaderView.trailingAnchor, constant: -sectionContentInset),
+            homeTitleLabel.leadingAnchor.constraint(equalTo: homeHeaderView.leadingAnchor, constant: homeTitleContentInset),
+            homeTitleLabel.trailingAnchor.constraint(equalTo: homeHeaderView.trailingAnchor, constant: -homeTitleContentInset),
             homeTitleLabel.topAnchor.constraint(equalTo: homeHeaderView.topAnchor, constant: 6),
             homeTitleLabel.bottomAnchor.constraint(equalTo: homeHeaderView.bottomAnchor, constant: -8)
         ])
@@ -161,6 +161,7 @@ final class TodayViewController: UIViewController {
             return
         }
 
+        habitPhaseVC.initialStartDate = selectedDate
         navigationController?.pushViewController(habitPhaseVC, animated: true)
     }
 
@@ -215,6 +216,10 @@ final class TodayViewController: UIViewController {
             return
         }
 
+        if let templateVC = navVC.viewControllers.first as? TemplateViewController {
+            templateVC.renderStartDate = selectedDate
+        }
+
         navVC.modalPresentationStyle = .pageSheet
         present(navVC, animated: true)
     }
@@ -231,6 +236,20 @@ final class TodayViewController: UIViewController {
 
     private func showMonth(_ month: MemoryMonthDisplay) {
         let vc = MonthMemoriesViewController(monthStart: month.monthStart)
+        navigationController?.pushViewController(vc, animated: true)
+    }
+
+    private func showDayMemories(for date: Date) {
+        let vc = DayMemoriesViewController(date: date)
+        navigationController?.pushViewController(vc, animated: true)
+    }
+
+    private func showJournalCalendar(startingAt date: Date) {
+        let vc = JournalCalendarViewController(initialDate: date)
+        vc.onDateChanged = { [weak self] date in
+            self?.selectedDate = date
+            self?.reloadHabits()
+        }
         navigationController?.pushViewController(vc, animated: true)
     }
 
@@ -397,9 +416,18 @@ extension TodayViewController: UITableViewDataSource {
                 for: indexPath
             ) as! MemoriesTableViewCell
 
-            cell.configure(with: memoryMonths)
+            cell.configure(with: memoryMonths, selectedDate: selectedDate)
             cell.onMonthSelected = { [weak self] month in
                 self?.showMonth(month)
+            }
+            cell.onMemorySelected = { [weak self] memory in
+                self?.navigationController?.pushViewController(
+                    MemoryPreviewViewController(memory: memory),
+                    animated: true
+                )
+            }
+            cell.onDaySelected = { [weak self] date in
+                self?.showDayMemories(for: date)
             }
             cell.onAddPhotoSelected = { [weak self] in
                 self?.presentCustomCamera()
@@ -422,6 +450,7 @@ extension TodayViewController: UITableViewDataSource {
             cell.onDateSelected = { [weak self] date in
                 self?.selectedDate = date
                 self?.reloadHabits()
+                self?.showJournalCalendar(startingAt: date)
             }
             return cell
 
@@ -806,6 +835,121 @@ final class AllMemorySectionHeaderView: UICollectionReusableView {
 
     func configure(title: String) {
         titleLabel.text = title
+    }
+}
+
+final class DayMemoriesViewController: UIViewController {
+
+    private let date: Date
+    private var memories: [MemoryCardDisplay] = []
+
+    private lazy var collectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumLineSpacing = 14
+        layout.minimumInteritemSpacing = 12
+        layout.sectionInset = UIEdgeInsets(top: 16, left: 16, bottom: 32, right: 16)
+
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.backgroundColor = AppTheme.background
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.dataSource = self
+        collectionView.delegate = self
+        collectionView.register(MonthMemoryCell.self, forCellWithReuseIdentifier: MonthMemoryCell.reuseID)
+        return collectionView
+    }()
+
+    private let emptyLabel: UILabel = {
+        let label = UILabel()
+        label.text = "No memories for this day"
+        label.font = UIFont.systemFont(ofSize: 18, weight: .semibold)
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.isHidden = true
+        return label
+    }()
+
+    init(date: Date) {
+        self.date = Calendar.current.startOfDay(for: date)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = AppTheme.background
+        title = titleText()
+        setupUI()
+        reloadMemories()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadMemories()
+    }
+
+    private func setupUI() {
+        view.addSubview(collectionView)
+        view.addSubview(emptyLabel)
+
+        NSLayoutConstraint.activate([
+            collectionView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            emptyLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            emptyLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            emptyLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+    }
+
+    private func reloadMemories() {
+        memories = MemoriesManager.shared.fetchMemories(on: date)
+        emptyLabel.isHidden = !memories.isEmpty
+        collectionView.reloadData()
+    }
+
+    private func titleText() -> String {
+        if Calendar.current.isDateInToday(date) {
+            return "Today's Memories"
+        }
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d, yyyy"
+        return formatter.string(from: date)
+    }
+}
+
+extension DayMemoriesViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        memories.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: MonthMemoryCell.reuseID,
+            for: indexPath
+        ) as! MonthMemoryCell
+        cell.configure(with: memories[indexPath.item], isPicked: false)
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let previewVC = MemoryPreviewViewController(memory: memories[indexPath.item])
+        navigationController?.pushViewController(previewVC, animated: true)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        let width = (collectionView.bounds.width - 44) / 2
+        return CGSize(width: width, height: width * 1.42)
     }
 }
 

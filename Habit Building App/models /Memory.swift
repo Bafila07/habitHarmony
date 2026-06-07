@@ -13,6 +13,7 @@ struct Memory {
     let date: Date
     let imageName: String   // Name of image asset in xcassets
 }
+
 enum MemorySource: String, Codable {
     case collaborativeCapture
     case legacy

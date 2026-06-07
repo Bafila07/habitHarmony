@@ -21,6 +21,14 @@ class MemoryCardCell: UICollectionViewCell {
         iv.backgroundColor = UIColor(white: 0.9, alpha: 1)
         return iv
     }()
+
+    private let placeholderIconView: UIImageView = {
+        let iv = UIImageView()
+        iv.contentMode = .scaleAspectFit
+        iv.tintColor = UIColor.white.withAlphaComponent(0.9)
+        iv.translatesAutoresizingMaskIntoConstraints = false
+        return iv
+    }()
     
     private let gradientLayer: CAGradientLayer = {
         let g = CAGradientLayer()
@@ -34,16 +42,22 @@ class MemoryCardCell: UICollectionViewCell {
 
     private let titleLabel: UILabel = {
         let l = UILabel()
-        l.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        l.font = UIFont.systemFont(ofSize: 16, weight: .bold)
         l.textColor = .white
+        l.numberOfLines = 2
+        l.adjustsFontSizeToFitWidth = true
+        l.minimumScaleFactor = 0.7
         l.translatesAutoresizingMaskIntoConstraints = false
         return l
     }()
     
     private let dateLabel: UILabel = {
         let l = UILabel()
-        l.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+        l.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
         l.textColor = UIColor.white.withAlphaComponent(0.85)
+        l.numberOfLines = 2
+        l.adjustsFontSizeToFitWidth = true
+        l.minimumScaleFactor = 0.75
         l.translatesAutoresizingMaskIntoConstraints = false
         return l
     }()
@@ -85,19 +99,26 @@ class MemoryCardCell: UICollectionViewCell {
         // Gradient (added on top of imageView layer)
         contentView.layer.addSublayer(gradientLayer)
 
+        contentView.addSubview(placeholderIconView)
+
         // Labels
         contentView.addSubview(titleLabel)
         contentView.addSubview(dateLabel)
         
         NSLayoutConstraint.activate([
-            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
+            placeholderIconView.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            placeholderIconView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor, constant: -22),
+            placeholderIconView.widthAnchor.constraint(equalToConstant: 32),
+            placeholderIconView.heightAnchor.constraint(equalToConstant: 32),
+
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 10),
             titleLabel.trailingAnchor.constraint(
-                equalTo: contentView.trailingAnchor, constant: -14),
+                equalTo: contentView.trailingAnchor, constant: -10),
             titleLabel.bottomAnchor.constraint(equalTo: dateLabel.topAnchor, constant: -2),
             
-            dateLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
-            dateLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
-            dateLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -14),
+            dateLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 10),
+            dateLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -10),
+            dateLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12),
         ])
     }
     
@@ -105,9 +126,24 @@ class MemoryCardCell: UICollectionViewCell {
     
     // MARK: - Configure with Memory (OLD SYSTEM)
     func configure(with month: MemoryMonthDisplay) {
-        imageView.image = month.coverImage
-        titleLabel.text = month.title
-        dateLabel.text = "\(month.itemCount) photo\(month.itemCount == 1 ? "" : "s")"
+        configure(
+            title: month.title,
+            detail: "\(month.itemCount) photo\(month.itemCount == 1 ? "" : "s")",
+            image: month.coverImage,
+            placeholderSystemName: "photo.on.rectangle"
+        )
+    }
+
+    func configure(title: String, detail: String, image: UIImage?, placeholderSystemName: String) {
+        imageView.image = image
+        imageView.backgroundColor = image == nil ? AppTheme.darkGreen : UIColor(white: 0.9, alpha: 1)
+        placeholderIconView.image = UIImage(
+            systemName: placeholderSystemName,
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
+        )
+        placeholderIconView.isHidden = image != nil
+        titleLabel.text = title
+        dateLabel.text = detail
 
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true

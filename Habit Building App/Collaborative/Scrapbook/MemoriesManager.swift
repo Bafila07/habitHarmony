@@ -83,6 +83,12 @@ final class MemoriesManager {
             .sorted { $0.date > $1.date }
     }
 
+    func fetchMemories(on date: Date) -> [MemoryCardDisplay] {
+        fetchMemoryCards()
+            .filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
+            .sorted { $0.date > $1.date }
+    }
+
     func monthTitle(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM yyyy"

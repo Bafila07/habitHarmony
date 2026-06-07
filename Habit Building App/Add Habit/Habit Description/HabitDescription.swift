@@ -5,6 +5,7 @@ class HabitDescription: UIViewController {
     // MARK: - DATA
     var habit: HabitList?
     var themeIndex: Int = 0
+    var initialStartDate: Date?
 
     // MARK: - UI
     @IBOutlet weak var collectionView: UICollectionView!
@@ -146,6 +147,7 @@ class HabitDescription: UIViewController {
         {
             addHabitVC.mode = .edit
             addHabitVC.habitTemplate = habit
+            addHabitVC.initialStartDate = initialStartDate
         }
     }
 }

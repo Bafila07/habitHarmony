@@ -14,6 +14,7 @@ class HabitPhaseViewController: UIViewController {
     let dataModel = HabitDataModel.shared
     var phases: [HabitPhase] = []
     var selectedPhase: HabitPhaseType?
+    var initialStartDate: Date?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -201,6 +202,7 @@ extension HabitPhaseViewController: UICollectionViewDelegate {
 
             let vc = segue.destination as! HabitListViewController
             vc.selectedPhase = selectedPhase
+            vc.initialStartDate = initialStartDate
         }
     }
 }

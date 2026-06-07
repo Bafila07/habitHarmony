@@ -5,6 +5,7 @@ class DateCollectionViewCell: UICollectionViewCell {
         case selected
         case active
         case upcoming
+        case future
         case locked
         case past
     }
@@ -24,6 +25,8 @@ class DateCollectionViewCell: UICollectionViewCell {
     private let pastGrayText = UIColor(red: 0.48, green: 0.50, blue: 0.58, alpha: 1.0)
     private let activeGreenBackground = UIColor(red: 0.90, green: 0.97, blue: 0.88, alpha: 1.0)
     private let activeGreenText = UIColor(red: 0.22, green: 0.58, blue: 0.16, alpha: 1.0)
+    private let futureBackground = UIColor.white
+    private let futureText = AppTheme.darkGreen
     private let lockedBackground = UIColor(red: 0.95, green: 0.95, blue: 0.97, alpha: 1.0)
     private let lockedText = UIColor(red: 0.70, green: 0.71, blue: 0.76, alpha: 1.0)
 
@@ -86,6 +89,8 @@ class DateCollectionViewCell: UICollectionViewCell {
 
         contentView.backgroundColor = .clear
         cardView.backgroundColor = .clear
+        cardView.layer.borderWidth = 0
+        cardView.layer.borderColor = nil
         transform = .identity
         selectionIndicatorView.isHidden = true
 
@@ -107,6 +112,13 @@ class DateCollectionViewCell: UICollectionViewCell {
             cardView.backgroundColor = upcomingBackground
             dayLabel.textColor = upcomingText.withAlphaComponent(0.85)
             dateLabel.textColor = upcomingText
+
+        case .future:
+            cardView.backgroundColor = futureBackground
+            cardView.layer.borderWidth = 1
+            cardView.layer.borderColor = AppTheme.lightGreen.withAlphaComponent(0.45).cgColor
+            dayLabel.textColor = futureText.withAlphaComponent(0.72)
+            dateLabel.textColor = futureText
 
         case .locked:
             cardView.backgroundColor = lockedBackground

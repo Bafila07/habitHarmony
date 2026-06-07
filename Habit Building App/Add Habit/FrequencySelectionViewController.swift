@@ -9,6 +9,7 @@ class FrequencySelectionViewController: UIViewController {
 
     var selectedHabits: [HabitList] = []
     var isUpdatingExisting: Bool = false
+    var startDate: Date = Calendar.current.startOfDay(for: Date())
     var onSuccess: (() -> Void)?
     
     private let frequencies = [
@@ -23,9 +24,12 @@ class FrequencySelectionViewController: UIViewController {
     private var customSelectedDates: [DateComponents] = []
     private var optionsStack: UIStackView!
     private var optionButtons: [UIView] = []
+    private var rangeLabel: UILabel!
+    private var applyButton: UIButton!
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        startDate = Calendar.current.startOfDay(for: startDate)
         view.backgroundColor = .systemBackground
         setupUI()
     }
@@ -98,8 +102,6 @@ class FrequencySelectionViewController: UIViewController {
         gridStack.addArrangedSubview(row2)
         gridStack.addArrangedSubview(row3)
         
-        updateSelection()
-        
         // Summary View
         let summaryView = UIView()
         summaryView.backgroundColor = AppTheme.softGreenBackground
@@ -122,8 +124,15 @@ class FrequencySelectionViewController: UIViewController {
         summarySub.textColor = .secondaryLabel
         summarySub.numberOfLines = 2
         summarySub.lineBreakMode = .byTruncatingTail
-        
-        let textStack = UIStackView(arrangedSubviews: [summaryTitle, summarySub])
+
+        rangeLabel = UILabel()
+        rangeLabel.font = .systemFont(ofSize: 13, weight: .bold)
+        rangeLabel.textColor = AppTheme.darkGreen
+        rangeLabel.numberOfLines = 1
+        rangeLabel.adjustsFontSizeToFitWidth = true
+        rangeLabel.minimumScaleFactor = 0.82
+
+        let textStack = UIStackView(arrangedSubviews: [summaryTitle, summarySub, rangeLabel])
         textStack.axis = .vertical
         textStack.spacing = 2
         textStack.translatesAutoresizingMaskIntoConstraints = false
@@ -169,7 +178,7 @@ class FrequencySelectionViewController: UIViewController {
             iconsStack.addArrangedSubview(iconBox)
         }
         
-        let applyButton = UIButton(type: .system)
+        applyButton = UIButton(type: .system)
         applyButton.backgroundColor = primaryColor
         applyButton.setTitle("Start \(selectedHabits.count) Habits", for: .normal)
         applyButton.setTitleColor(.white, for: .normal)
@@ -219,7 +228,7 @@ class FrequencySelectionViewController: UIViewController {
             summaryView.topAnchor.constraint(equalTo: gridStack.bottomAnchor, constant: 32),
             summaryView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
             summaryView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            summaryView.heightAnchor.constraint(equalToConstant: 80),
+            summaryView.heightAnchor.constraint(equalToConstant: 94),
             
             iconsStack.leadingAnchor.constraint(equalTo: summaryView.leadingAnchor, constant: 16),
             iconsStack.centerYAnchor.constraint(equalTo: summaryView.centerYAnchor),
@@ -238,6 +247,8 @@ class FrequencySelectionViewController: UIViewController {
             arrowIcon.widthAnchor.constraint(equalToConstant: 20),
             arrowIcon.heightAnchor.constraint(equalToConstant: 20)
         ])
+
+        updateSelection()
     }
     
     private func createOptionCard(freq: (days: Int, title: String, sub: String, icon: String)) -> UIView {
@@ -325,6 +336,7 @@ class FrequencySelectionViewController: UIViewController {
     private func presentCalendarPicker() {
         let calendarVC = CustomCalendarViewController()
         calendarVC.initialDates = customSelectedDates
+        calendarVC.startDate = startDate
         calendarVC.onDone = { [weak self] dates in
             guard let self = self else { return }
             self.customSelectedDates = dates
@@ -371,6 +383,8 @@ class FrequencySelectionViewController: UIViewController {
                 check.isHidden = !isSelected
             }
         }
+
+        updateRangeSummary()
     }
     
     @objc private func applyTapped() {
@@ -380,7 +394,10 @@ class FrequencySelectionViewController: UIViewController {
         let assignedDates: [Date]
         if selectedDays == -1 {
             // Custom dates
-            assignedDates = customSelectedDates.compactMap { $0.date }
+            assignedDates = customSelectedDates
+                .compactMap { Calendar.current.date(from: $0) }
+                .map { Calendar.current.startOfDay(for: $0) }
+                .sorted()
             if assignedDates.isEmpty {
                 let alert = UIAlertController(title: "No Dates Selected", message: "Please select at least one date for your custom frequency.", preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "OK", style: .default))
@@ -437,6 +454,7 @@ class FrequencySelectionViewController: UIViewController {
         
         let successVC = HabitsScheduledViewController()
         successVC.scheduledHabits = successfullyScheduled
+        successVC.scheduledDateRangeText = dateRangeText(for: assignedDates)
         successVC.modalPresentationStyle = .fullScreen
         present(successVC, animated: true)
         
@@ -448,18 +466,66 @@ class FrequencySelectionViewController: UIViewController {
     private func generateDates(for days: Int) -> [Date] {
         var dates: [Date] = []
         let calendar = Calendar.current
-        let today = Date()
+        let startDate = Calendar.current.startOfDay(for: self.startDate)
         for day in 0..<days {
-            if let date = calendar.date(byAdding: .day, value: day, to: today) {
+            if let date = calendar.date(byAdding: .day, value: day, to: startDate) {
                 dates.append(date)
             }
         }
         return dates
     }
+
+    private func selectedDateRange() -> [Date] {
+        if selectedDays == -1 {
+            return customSelectedDates
+                .compactMap { Calendar.current.date(from: $0) }
+                .map { Calendar.current.startOfDay(for: $0) }
+                .sorted()
+        }
+
+        return generateDates(for: max(selectedDays, 1))
+    }
+
+    private func updateRangeSummary() {
+        guard rangeLabel != nil else { return }
+        let selectedDates = selectedDateRange()
+
+        if selectedDays == -1 && selectedDates.isEmpty {
+            rangeLabel.text = "Choose custom dates"
+            return
+        }
+
+        rangeLabel.text = dateRangeText(for: selectedDates)
+    }
+
+    private func dateRangeText(for dates: [Date]) -> String {
+        let sortedDates = dates.map { Calendar.current.startOfDay(for: $0) }.sorted()
+        guard let start = sortedDates.first, let end = sortedDates.last else {
+            return "No dates selected"
+        }
+
+        let startFormatter = DateFormatter()
+        let endFormatter = DateFormatter()
+
+        if Calendar.current.component(.year, from: start) == Calendar.current.component(.year, from: end) {
+            startFormatter.dateFormat = "MMM d"
+            endFormatter.dateFormat = "MMM d, yyyy"
+        } else {
+            startFormatter.dateFormat = "MMM d, yyyy"
+            endFormatter.dateFormat = "MMM d, yyyy"
+        }
+
+        if Calendar.current.isDate(start, inSameDayAs: end) {
+            return endFormatter.string(from: start)
+        }
+
+        return "\(startFormatter.string(from: start)) - \(endFormatter.string(from: end))"
+    }
 }
 
 class CustomCalendarViewController: UIViewController, UICalendarSelectionMultiDateDelegate, UITextFieldDelegate {
     var initialDates: [DateComponents] = []
+    var startDate: Date = Calendar.current.startOfDay(for: Date())
     var onDone: (([DateComponents]) -> Void)?
     
     private let calendarView = UICalendarView()
@@ -468,6 +534,7 @@ class CustomCalendarViewController: UIViewController, UICalendarSelectionMultiDa
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        startDate = Calendar.current.startOfDay(for: startDate)
         view.backgroundColor = .systemBackground
         title = "Select Custom Dates"
         
@@ -543,10 +610,10 @@ class CustomCalendarViewController: UIViewController, UICalendarSelectionMultiDa
         guard let text = daysTextField.text, let days = Int(text), days > 0 else { return }
         var dates: [DateComponents] = []
         let calendar = Calendar.current
-        let today = Date()
+        let startDate = Calendar.current.startOfDay(for: self.startDate)
         
         for i in 0..<days {
-            if let date = calendar.date(byAdding: .day, value: i, to: today) {
+            if let date = calendar.date(byAdding: .day, value: i, to: startDate) {
                 let comps = calendar.dateComponents([.year, .month, .day], from: date)
                 dates.append(comps)
             }

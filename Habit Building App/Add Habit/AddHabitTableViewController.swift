@@ -18,12 +18,17 @@ final class AddHabitTableViewController: UITableViewController {
     var mode: HabitFormMode = .add
     var habitTemplate: HabitList?
     var initialSelectedPeriod: Int?
+    var initialStartDate: Date?
 
     private var selectedPeriod: Int = 21
 
     @IBOutlet weak var habitNameTextField: UITextField!
     @IBOutlet weak var habitDescriptionTextField: UITextField!
     @IBOutlet weak var periodButton: UIButton!
+
+    private var scheduleStartDate: Date {
+        Calendar.current.startOfDay(for: initialStartDate ?? Date())
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -142,9 +147,9 @@ final class AddHabitTableViewController: UITableViewController {
     private func generateDates(for days: Int) -> [Date] {
         var dates: [Date] = []
         let calendar = Calendar.current
-        let today = Date()
+        let startDate = scheduleStartDate
         for i in 0..<days {
-            if let date = calendar.date(byAdding: .day, value: i, to: today) {
+            if let date = calendar.date(byAdding: .day, value: i, to: startDate) {
                 dates.append(date)
             }
         }
@@ -194,9 +199,10 @@ final class AddHabitTableViewController: UITableViewController {
     }
 
     private func showHabitAddedAlert(named name: String) {
+        let dates = generateDates(for: selectedPeriod)
         let alert = UIAlertController(
             title: "Habit Added",
-            message: "\(name) has been added for \(selectedPeriod) days.",
+            message: "\(name) has been added for \(selectedPeriod) days (\(dateRangeText(for: dates))).",
             preferredStyle: .alert
         )
 
@@ -206,6 +212,30 @@ final class AddHabitTableViewController: UITableViewController {
             })
 
         present(alert, animated: true)
+    }
+
+    private func dateRangeText(for dates: [Date]) -> String {
+        let sortedDates = dates.map { Calendar.current.startOfDay(for: $0) }.sorted()
+        guard let start = sortedDates.first, let end = sortedDates.last else {
+            return "no dates"
+        }
+
+        let startFormatter = DateFormatter()
+        let endFormatter = DateFormatter()
+
+        if Calendar.current.component(.year, from: start) == Calendar.current.component(.year, from: end) {
+            startFormatter.dateFormat = "MMM d"
+            endFormatter.dateFormat = "MMM d, yyyy"
+        } else {
+            startFormatter.dateFormat = "MMM d, yyyy"
+            endFormatter.dateFormat = "MMM d, yyyy"
+        }
+
+        if Calendar.current.isDate(start, inSameDayAs: end) {
+            return endFormatter.string(from: start)
+        }
+
+        return "\(startFormatter.string(from: start)) - \(endFormatter.string(from: end))"
     }
 }
 
