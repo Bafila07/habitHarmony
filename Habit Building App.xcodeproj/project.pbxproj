@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		D6EA41C92F99D2A60015613C /* DGCharts in Frameworks */ = {isa = PBXBuildFile; productRef = D6EA41C82F99D2A60015613C /* DGCharts */; };
+		D6FB00042F99E1000015613C /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = D6FB00012F99E1000015613C /* FirebaseAuth */; };
+		D6FB00052F99E1000015613C /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = D6FB00022F99E1000015613C /* FirebaseCore */; };
+		D6FB00062F99E1000015613C /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D6FB00032F99E1000015613C /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +44,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				D6EA41C92F99D2A60015613C /* DGCharts in Frameworks */,
+				D6FB00042F99E1000015613C /* FirebaseAuth in Frameworks */,
+				D6FB00052F99E1000015613C /* FirebaseCore in Frameworks */,
+				D6FB00062F99E1000015613C /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +90,9 @@
 			name = "Habit Building App";
 			packageProductDependencies = (
 				D6EA41C82F99D2A60015613C /* DGCharts */,
+				D6FB00012F99E1000015613C /* FirebaseAuth */,
+				D6FB00022F99E1000015613C /* FirebaseCore */,
+				D6FB00032F99E1000015613C /* FirebaseFirestore */,
 			);
 			productName = "Habit Building App";
 			productReference = D655C18C2F6928C000038E4D /* Habit Harmony.app */;
@@ -115,6 +124,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D6EA41C72F99D2A60015613C /* XCRemoteSwiftPackageReference "Charts" */,
+				D6FB00002F99E1000015613C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D655C18D2F6928C000038E4D /* Products */;
@@ -362,6 +372,14 @@
 				minimumVersion = 5.1.0;
 			};
 		};
+		D6FB00002F99E1000015613C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -369,6 +387,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D6EA41C72F99D2A60015613C /* XCRemoteSwiftPackageReference "Charts" */;
 			productName = DGCharts;
+		};
+		D6FB00012F99E1000015613C /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D6FB00002F99E1000015613C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		D6FB00022F99E1000015613C /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D6FB00002F99E1000015613C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		D6FB00032F99E1000015613C /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D6FB00002F99E1000015613C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

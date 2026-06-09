@@ -5,22 +5,7 @@ final class TodayViewController: UIViewController {
     @IBOutlet private weak var tableView: UITableView!
     @IBOutlet private weak var parentProfileButton: UIButton!
 
-<<<<<<< HEAD
-    private let sectionContentInset: CGFloat = 20
-    private let homeTitleContentInset: CGFloat = 36
-    private let homeHeaderView = UIView()
-    private let homeTitleLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Home"
-        label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
-        label.textColor = AppTheme.darkGreen
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
-
-=======
     private let sectionContentInset: CGFloat = 32
->>>>>>> main
 
     private enum Section: Int, CaseIterable {
         case memories = 0
@@ -59,11 +44,6 @@ final class TodayViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-<<<<<<< HEAD
-        navigationItem.title = nil
-        navigationItem.largeTitleDisplayMode = .never
-        navigationController?.navigationBar.prefersLargeTitles = false
-=======
         navigationItem.title = "Home"
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -74,7 +54,6 @@ final class TodayViewController: UIViewController {
         )
         setNeedsStatusBarAppearanceUpdate()
         selectedDate = Calendar.current.startOfDay(for: Date())
->>>>>>> main
         loadMemories()
         reloadHabits()
     }
@@ -128,42 +107,6 @@ final class TodayViewController: UIViewController {
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
         tableView.backgroundColor = AppTheme.background
         tableView.separatorStyle = .none
-<<<<<<< HEAD
-        configureHomeHeader()
-    }
-
-    private func configureHomeHeader() {
-        homeHeaderView.backgroundColor = .clear
-        homeHeaderView.addSubview(homeTitleLabel)
-
-        NSLayoutConstraint.activate([
-            homeTitleLabel.leadingAnchor.constraint(equalTo: homeHeaderView.leadingAnchor, constant: homeTitleContentInset),
-            homeTitleLabel.trailingAnchor.constraint(equalTo: homeHeaderView.trailingAnchor, constant: -homeTitleContentInset),
-            homeTitleLabel.topAnchor.constraint(equalTo: homeHeaderView.topAnchor, constant: 6),
-            homeTitleLabel.bottomAnchor.constraint(equalTo: homeHeaderView.bottomAnchor, constant: -8)
-        ])
-
-        tableView.tableHeaderView = homeHeaderView
-        updateHomeHeader()
-    }
-
-    private func updateHomeHeader() {
-        guard tableView.tableHeaderView === homeHeaderView else { return }
-        let targetWidth = tableView.bounds.width
-        guard targetWidth > 0 else { return }
-
-        let size = homeHeaderView.systemLayoutSizeFitting(
-            CGSize(width: targetWidth, height: UIView.layoutFittingCompressedSize.height),
-            withHorizontalFittingPriority: .required,
-            verticalFittingPriority: .fittingSizeLevel
-        )
-
-        if homeHeaderView.frame.width != targetWidth || homeHeaderView.frame.height != size.height {
-            homeHeaderView.frame = CGRect(x: 0, y: 0, width: targetWidth, height: size.height)
-            tableView.tableHeaderView = homeHeaderView
-        }
-=======
->>>>>>> main
     }
 
     private func observeMemoryChanges() {

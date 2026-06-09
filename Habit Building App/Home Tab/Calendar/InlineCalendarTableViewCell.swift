@@ -271,11 +271,8 @@ extension InlineCalendarTableViewCell: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         let date = Calendar.current.startOfDay(for: dates[indexPath.item])
-<<<<<<< HEAD
-=======
         let isFuture = date > Calendar.current.startOfDay(for: Date())
         guard !isFuture else { return }
->>>>>>> main
 
         selectedIndex = indexPath.item
         selectedDate = date
