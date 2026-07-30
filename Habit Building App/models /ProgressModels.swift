@@ -32,7 +32,12 @@ struct CategoryProgressSummary {
     let category: HabitPhase
     let activeHabits: Int
     let trackedDays: Int
+    let totalDays: Int
     let completedDays: Int
+    let assignedHabits: Int
+    let availableHabits: Int
+    let dayCompletionPercent: Double
+    let phaseCoveragePercent: Double
     let percent: Double
 }
 
@@ -56,6 +61,7 @@ enum ProgressHabitFilter {
     case active
     case needsAttention
     case highConsistency
+    case focusNext(trait: String?, phase: HabitPhaseType?, title: String?)
     case phase(HabitPhaseType, String)
     case trait(String)
 
@@ -69,6 +75,14 @@ enum ProgressHabitFilter {
             return "Needs Attention"
         case .highConsistency:
             return "High Consistency"
+        case .focusNext(let trait, _, let title):
+            if let trait {
+                return "\(trait) Focus"
+            }
+            if let title {
+                return "\(title) Focus"
+            }
+            return "Focus Next"
         case .phase(_, let title):
             return "\(title) Habits"
         case .trait(let trait):
@@ -86,6 +100,8 @@ enum ProgressHabitFilter {
             return "No habits need attention right now."
         case .highConsistency:
             return "Complete more habit days to build a high-consistency list."
+        case .focusNext:
+            return "No focus habits need extra support right now."
         case .phase(_, let title):
             return "No \(title.lowercased()) habits match this insight yet."
         case .trait(let trait):
@@ -184,12 +200,29 @@ final class ProgressManager {
     func topCategorySummaries(through date: Date = Date()) -> [CategoryProgressSummary] {
         dataModel.getPhases().map { phase in
             let summary = dataModel.phaseProgressSummary(for: phase.type, through: date)
+            let availableHabits = dataModel.getHabits(for: phase.type).count
+            let assignedHabits = summary.totalHabits
+            let dayCompletionPercent = summary.scheduledDays == 0
+                ? 0
+                : (Double(summary.completedDays) / Double(summary.scheduledDays)) * 100
+            let phaseCoveragePercent = availableHabits == 0
+                ? 0
+                : (Double(assignedHabits) / Double(availableHabits)) * 100
+            let phaseScore = summary.scheduledDays == 0 || assignedHabits == 0
+                ? 0
+                : (dayCompletionPercent * 0.7) + (phaseCoveragePercent * 0.3)
+
             return CategoryProgressSummary(
                 category: phase,
                 activeHabits: summary.activeHabits,
                 trackedDays: summary.elapsedDays,
+                totalDays: summary.scheduledDays,
                 completedDays: summary.completedDays,
-                percent: Double(summary.percent)
+                assignedHabits: assignedHabits,
+                availableHabits: availableHabits,
+                dayCompletionPercent: dayCompletionPercent,
+                phaseCoveragePercent: phaseCoveragePercent,
+                percent: phaseScore
             )
         }
     }
@@ -231,9 +264,13 @@ final class ProgressManager {
     func insights(through date: Date = Date()) -> [ProgressInsight] {
         let overview = overview(through: date)
         let categories = topCategorySummaries(through: date)
-        let trackedCategories = categories.filter { $0.trackedDays > 0 }
+        let trackedCategories = categories.filter { $0.totalDays > 0 }
         let traits = traitSummaries(through: date)
         let trackedTraits = traits.filter { $0.weightedElapsedScore > 0 }
+        let details = habitDetails(through: date)
+        let needsAttentionCount = details.filter {
+            $0.elapsedDays > 0 && $0.completedDays == 0
+        }.count
 
         guard overview.elapsedDays > 0 else {
             return [
@@ -268,14 +305,16 @@ final class ProgressManager {
                 value: "\(Int(overview.percent.rounded()))%",
                 message: "\(overview.completedDays)/\(overview.elapsedDays) days completed.",
                 tintColor: AppTheme.progressColor(for: overview.percent),
-                habitFilter: .all
+                habitFilter: .highConsistency
             ),
             ProgressInsight(
                 kind: .missedHabits,
                 title: "Needs attention",
-                value: "\(overview.missedDays)",
-                message: "\(overview.missedDays) missed or rejected days.",
-                tintColor: overview.missedDays == 0 ? AppTheme.primaryGreen : AppTheme.warning,
+                value: "\(needsAttentionCount)",
+                message: needsAttentionCount == 1
+                    ? "1 habit has no completed days."
+                    : "\(needsAttentionCount) habits have no completed days.",
+                tintColor: needsAttentionCount == 0 ? AppTheme.primaryGreen : AppTheme.warning,
                 habitFilter: .needsAttention
             ),
             ProgressInsight(
@@ -303,9 +342,11 @@ final class ProgressManager {
                 tintColor: focusTrait.map { AppTheme.progressColor(for: $0.percent) }
                     ?? focusCategory?.category.color
                     ?? AppTheme.neutral,
-                habitFilter: focusTrait.map { .trait($0.trait) }
-                    ?? focusCategory.map { .phase($0.category.type, $0.category.displayTitle) }
-                    ?? .all
+                habitFilter: .focusNext(
+                    trait: focusTrait?.trait,
+                    phase: focusCategory?.category.type,
+                    title: focusCategory?.category.displayTitle
+                )
             )
         ]
     }

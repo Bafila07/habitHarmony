@@ -214,9 +214,9 @@ final class ProgressViewController: UIViewController {
             return
         }
 
-        let percent = Int(overview.percent.rounded())
-        headerMetricLabel.text = "\(overview.activeHabits) active - \(percent)%"
-        headerView.accessibilityValue = "\(overview.activeHabits) active habits, \(percent) percent complete"
+        let habitText = overview.activeHabits == 1 ? "1 active habit" : "\(overview.activeHabits) active habits"
+        headerMetricLabel.text = habitText
+        headerView.accessibilityValue = habitText
     }
 
     @objc private func openAllHabits() {

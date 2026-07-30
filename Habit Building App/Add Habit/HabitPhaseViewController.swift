@@ -32,6 +32,7 @@ class HabitPhaseViewController: UIViewController {
         phaseCollectionView.backgroundColor = AppTheme.groupedBackground
         
         registerCell()
+        configureAddButton()
 
         // Apply compositional layout
         phaseCollectionView.setCollectionViewLayout(generateLayout(), animated: false)
@@ -72,7 +73,54 @@ class HabitPhaseViewController: UIViewController {
     }
 
     @objc private func habitDataChanged() {
+        phases = dataModel.getPhases()
         phaseCollectionView.reloadData()
+    }
+
+    private func configureAddButton() {
+        let addButton = navigationItem.rightBarButtonItem ?? UIBarButtonItem(
+            barButtonSystemItem: .add,
+            target: nil,
+            action: nil
+        )
+        addButton.target = self
+        addButton.action = #selector(addCustomHabitTapped)
+        navigationItem.rightBarButtonItem = addButton
+    }
+
+    @objc private func addCustomHabitTapped() {
+        let customHabitVC = CustomHabitFormViewController()
+        customHabitVC.onHabitCreated = { [weak self] habit in
+            self?.phaseCollectionView.reloadData()
+            self?.presentDurationSheet(for: habit)
+        }
+
+        let navigation = UINavigationController(rootViewController: customHabitVC)
+        navigation.modalPresentationStyle = .pageSheet
+
+        if let sheet = navigation.sheetPresentationController {
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
+        }
+
+        present(navigation, animated: true)
+    }
+
+    private func presentDurationSheet(for habit: HabitList) {
+        let frequencyVC = FrequencySelectionViewController()
+        frequencyVC.selectedHabits = [habit]
+        frequencyVC.startDate = Calendar.current.startOfDay(for: initialStartDate ?? Date())
+        frequencyVC.onSuccess = { [weak self] in
+            self?.phaseCollectionView.reloadData()
+        }
+        frequencyVC.modalPresentationStyle = .pageSheet
+
+        if let sheet = frequencyVC.sheetPresentationController {
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
+        }
+
+        present(frequencyVC, animated: true)
     }
 }
 

@@ -45,13 +45,13 @@ final class TraitChartView: UIView {
         setupUIIfNeeded()
         self.summaries = Array(summaries.prefix(4))
 
-        let tracked = summaries.filter { $0.trackedDays > 0 }
+        let tracked = summaries.filter { $0.totalDays > 0 }
         let avg = tracked.isEmpty ? 0 : tracked.map(\.percent).reduce(0, +) / Double(tracked.count)
         centerTitleLabel?.text = "\(Int(avg.rounded()))%"
         centerTitleLabel?.textColor = AppTheme.progressColor(for: avg)
         trendLabel?.text = tracked.isEmpty
             ? "Add and complete habits to fill this"
-            : "Based on completed habit days"
+            : "Based on completed habits"
 
         updateTraitLabels()
         setNeedsLayout()

@@ -306,6 +306,9 @@ extension HabitListViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        if let phase = selectedPhase {
+            filteredHabits = dataModel.getHabits(for: phase)
+        }
         habitsCollectionView.reloadData() // Refresh to dim any newly running habits
     }
     

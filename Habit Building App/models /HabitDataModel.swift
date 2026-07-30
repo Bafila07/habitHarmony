@@ -17,6 +17,8 @@ final class HabitDataModel {
 
     private let userHabitsStorageKey = "habitHarmony.userHabits"
     private let habitLogsStorageKey = "habitHarmony.habitLogs"
+    private let customHabitsStorageKey = "habitHarmony.customHabitTemplates"
+    private let customHabitIdPrefix = "custom-habit-"
 
     private var habitsListener: ListenerRegistration?
     private var logsListener: ListenerRegistration?
@@ -63,6 +65,25 @@ final class HabitDataModel {
 
     func getUserAddedHabits() -> [Habit] {
         return userHabits.map { makeDisplayHabit(from: $0, for: Date()) }
+    }
+
+    func addCustomHabitTemplate(_ habit: HabitList) {
+        if let index = habits.firstIndex(where: { $0.id == habit.id }) {
+            habits[index] = habit
+        } else {
+            habits.append(habit)
+        }
+
+        saveCustomHabitTemplates()
+        notifyDataChanged()
+    }
+
+    func customHabitExists(named name: String, in phase: HabitPhaseType) -> Bool {
+        let normalizedName = normalize(name)
+
+        return habits.contains { habit in
+            habit.phase == phase && normalize(habit.title) == normalizedName
+        }
     }
 
     func removeUserHabit(habitId: String) {
@@ -325,6 +346,40 @@ final class HabitDataModel {
         return habits.filter { $0.phase == phase }
     }
 
+    func availableTraitOptions() -> [HabitTrait] {
+        var seenTitles = Set<String>()
+        var options: [HabitTrait] = []
+
+        for habit in habits {
+            for trait in habit.traits {
+                let key = normalize(trait.title)
+                guard !seenTitles.contains(key) else { continue }
+
+                seenTitles.insert(key)
+                options.append(
+                    HabitTrait(
+                        title: trait.title,
+                        subtitle: trait.subtitle,
+                        icon: trait.icon,
+                        weight: 0
+                    )
+                )
+            }
+        }
+
+        if options.isEmpty {
+            return [
+                HabitTrait(title: "Consistency", subtitle: "Repeat regularly", icon: "calendar", weight: 0),
+                HabitTrait(title: "Responsibility", subtitle: "Own the habit", icon: "checkmark.circle", weight: 0),
+                HabitTrait(title: "Focus", subtitle: "Stay attentive", icon: "scope", weight: 0)
+            ]
+        }
+
+        return options.sorted {
+            $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+        }
+    }
+
     func updateHabit(_ habit: HabitList) {
         guard let index = habits.firstIndex(where: { $0.id == habit.id }) else { return }
         habits[index] = habit
@@ -375,6 +430,9 @@ final class HabitDataModel {
 
     private func loadHabits() {
         habits = load("habits")
+        let customHabits = loadStored([HabitList].self, key: customHabitsStorageKey) ?? []
+        let existingIds = Set(habits.map(\.id))
+        habits.append(contentsOf: customHabits.filter { !existingIds.contains($0.id) })
     }
 
     private func load<T: Decodable>(_ filename: String) -> [T] {
@@ -422,6 +480,11 @@ final class HabitDataModel {
     private func saveHabitLogs() {
         habitLogs.forEach { persistence.upsertHabitLog($0) }
         saveStored(habitLogs, key: habitLogsStorageKey)
+    }
+
+    private func saveCustomHabitTemplates() {
+        let customHabits = habits.filter { $0.id.hasPrefix(customHabitIdPrefix) }
+        saveStored(customHabits, key: customHabitsStorageKey)
     }
 
     private func saveStored<T: Encodable>(_ value: T, key: String) {

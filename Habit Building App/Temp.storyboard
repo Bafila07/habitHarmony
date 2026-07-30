@@ -13,13 +13,13 @@
         <!--HabitHub-->
         <scene sceneID="hh4-De-KPH">
             <objects>
-                <viewController storyboardIdentifier="Add" useStoryboardIdentifierAsRestorationIdentifier="YES" id="2Rg-1f-KWB" customClass="HabitPhaseViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="Add" useStoryboardIdentifierAsRestorationIdentifier="YES" id="2Rg-1f-KWB" customClass="HabitPhaseViewController" customModule="Habit_Harmony" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="10S-gH-pqY">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="C7d-o1-k15">
-                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="563"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="CXR-pd-jkD">
                                     <size key="itemSize" width="128" height="128"/>
@@ -48,7 +48,10 @@
                             <constraint firstItem="C7d-o1-k15" firstAttribute="leading" secondItem="KTH-uw-0qI" secondAttribute="leading" id="x31-4B-g6x"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="HabitHub" largeTitleDisplayMode="never" id="arg-SN-B96"/>
+                    <navigationItem key="navigationItem" title="HabitHub" largeTitleDisplayMode="never" id="arg-SN-B96">
+                        <barButtonItem key="rightBarButtonItem" systemItem="add" id="rrR-rB-cmC"/>
+                    </navigationItem>
+                    <simulatedTabBarMetrics key="simulatedBottomBarMetrics"/>
                     <connections>
                         <outlet property="phaseCollectionView" destination="C7d-o1-k15" id="LQT-zP-jxI"/>
                         <segue destination="fYB-CG-OyS" kind="show" identifier="phases_to_habits" id="9Yr-p8-c9e"/>
@@ -61,13 +64,13 @@
         <!--Habit List View Controller-->
         <scene sceneID="nQg-kc-RwZ">
             <objects>
-                <viewController id="fYB-CG-OyS" customClass="HabitListViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController id="fYB-CG-OyS" customClass="HabitListViewController" customModule="Habit_Harmony" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="SHY-tN-jA4">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="CT8-oO-zU7">
-                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="563"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="9n8-bl-Gim">
                                     <size key="itemSize" width="128" height="128"/>
@@ -109,13 +112,13 @@
         <!--Habit Description-->
         <scene sceneID="NNe-Ej-30v">
             <objects>
-                <viewController id="Sp9-qU-G4m" customClass="HabitDescription" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController id="Sp9-qU-G4m" customClass="HabitDescription" customModule="Habit_Harmony" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="UML-tJ-NBG">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ceU-sl-D0n">
-                                <rect key="frame" x="0.0" y="172" width="393" height="612"/>
+                                <rect key="frame" x="0.0" y="172" width="393" height="563"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="XbA-Qo-FJd">
                                     <size key="itemSize" width="128" height="128"/>
@@ -156,7 +159,7 @@
         <!--Title-->
         <scene sceneID="wKs-tX-fhq">
             <objects>
-                <tableViewController id="paw-Us-ya4" customClass="AddHabitTableViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                <tableViewController id="paw-Us-ya4" customClass="AddHabitTableViewController" customModule="Habit_Harmony" customModuleProvider="target" sceneMemberID="viewController">
                     <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" id="Ap4-km-1Dm">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -232,7 +235,7 @@
                                                             <nil key="highlightedColor"/>
                                                         </label>
                                                         <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mQF-tU-rie">
-                                                            <rect key="frame" x="239.33333333333334" y="5.3333333333333321" width="101.66666666666666" height="34.333333333333343"/>
+                                                            <rect key="frame" x="239.33333333333334" y="2.3333333333333321" width="101.66666666666666" height="40.333333333333343"/>
                                                             <color key="tintColor" red="0.1235742187" green="0.1235742187" blue="0.1235742187" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                                             <state key="normal" title="Button"/>
                                                             <buttonConfiguration key="configuration" style="plain" imagePlacement="trailing" title="21 days" imagePadding="5">
@@ -348,7 +351,7 @@
         <!--Title-->
         <scene sceneID="9gW-9Z-uSy">
             <objects>
-                <tableViewController id="ea3-kF-JKM" customClass="AddHabitTableViewController" customModule="Habit_Building_App" customModuleProvider="target" sceneMemberID="viewController">
+                <tableViewController id="ea3-kF-JKM" customClass="AddHabitTableViewController" customModule="Habit_Harmony" customModuleProvider="target" sceneMemberID="viewController">
                     <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" id="v0B-md-3hC">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -424,7 +427,7 @@
                                                             <nil key="highlightedColor"/>
                                                         </label>
                                                         <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mAH-74-hhA">
-                                                            <rect key="frame" x="239.33333333333334" y="5.3333333333333321" width="101.66666666666666" height="34.333333333333343"/>
+                                                            <rect key="frame" x="239.33333333333334" y="2.3333333333333321" width="101.66666666666666" height="40.333333333333343"/>
                                                             <color key="tintColor" red="0.1235742187" green="0.1235742187" blue="0.1235742187" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                                             <state key="normal" title="Button"/>
                                                             <buttonConfiguration key="configuration" style="plain" imagePlacement="trailing" title="21 days" imagePadding="5">
